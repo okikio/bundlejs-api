@@ -5,6 +5,7 @@ import { getPackageResultKey, headers } from "../../edge/constants.ts";
 import { generateHTMLMessages, generateWorkerResult } from "./result.ts";
 import type { Env } from "./types.ts";
 import ESBUILD_WASM_MODULE from "../../core/esbuild.wasm";
+import BROTLI_WASM_MODULE from "../../compress/deno/brotli/deno_brotli_bg.wasm";
 import {
   createCachedBadgeResponse,
   deleteCachedBadgeKey,
@@ -287,7 +288,10 @@ export default {
         console.warn("error-using-cache:", error);
       }
 
-      const [response, resultText] = await executePreparedBundle(url, preparedRequest, { wasmModule: ESBUILD_WASM_MODULE });
+      const [response, resultText] = await executePreparedBundle(url, preparedRequest, {
+        wasmModule: ESBUILD_WASM_MODULE,
+        compressionModules: { brotli: BROTLI_WASM_MODULE },
+      });
 
       if (!response.ok) {
         const responseHeaders = response.headers;

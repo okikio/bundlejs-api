@@ -1,3 +1,4 @@
+import type { CompressionModules } from "@bundle/compress";
 import ESBUILD_WASM from "@bundle/core/wasm";
 
 import { bundle } from "./bundle.ts";
@@ -7,8 +8,13 @@ import type { Config } from "./types.ts";
 let WASM_BYTES: Uint8Array | undefined;
 let WASM_MODULE: WebAssembly.Module | undefined;
 
+/** Runtime-specific dependencies used while executing a prepared bundle. */
 export type ExecutePreparedBundleOptions = {
+  /** Precompiled esbuild module for runtimes that forbid dynamic WASM compilation. */
   wasmModule?: WebAssembly.Module;
+
+  /** Precompiled compression modules supplied by the runtime composition root. */
+  compressionModules?: CompressionModules;
 };
 
 /**
@@ -18,9 +24,10 @@ export type ExecutePreparedBundleOptions = {
  * - Lazily initialize/cached esbuild's wasm bytes and `WebAssembly.Module`.
  * - Inject the `wasmModule` into the config's init block.
  * - Generate a stable entrypoint filename using `prepared.bundleKey`.
+ * - Forward runtime-owned compression modules without putting them in URL config.
  *
  * This split lets both Deno Deploy and Workers share the same execution path
- * without importing either runtime's storage/cache layer.
+ * without importing either runtime's storage/cache or WASM binding layer.
  */
 export async function executePreparedBundle(
   url: URL,
@@ -59,7 +66,8 @@ export async function executePreparedBundle(
     configObj,
     prepared.versions,
     prepared.modules,
-    prepared.query
+    prepared.query,
+    options.compressionModules
   );
 
   return [response, resultText] as const;

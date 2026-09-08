@@ -1,6 +1,6 @@
 // https://deno.land/x/brotli@v0.1.7/mod.ts
 // Copyright 2020-present the denosaurs team. All rights reserved. MIT license.
-import _init, { compress as wasm_compress, decompress as wasm_decompress } from "./brotli.ts";
+import _init, { compress as wasm_compress, decompress as wasm_decompress, initSync } from "./brotli.ts";
 
 let initWASM: Uint8Array;
 export const getWASM = async () => {
@@ -11,13 +11,26 @@ export const getWASM = async () => {
   return (initWASM);
 };
 
-let initialized: typeof import("./brotli.ts");
-export const init = async () => {
+/** Brotli exports initialized once from either a compiled module or the portable byte source. */
+let initialized: ReturnType<typeof initSync> | undefined;
+
+/**
+ * Initialize Brotli without forcing every runtime to compile WASM from bytes.
+ *
+ * Pass a precompiled `deno_brotli_bg.wasm` module in runtimes such as Cloudflare
+ * Workers. Omit it in Deno and other runtimes that can keep the embedded-byte path.
+ */
+export const init = async (wasmModule?: WebAssembly.Module) => {
   if (initialized) return initialized;
 
+  if (wasmModule) {
+    initialized = initSync(wasmModule);
+    return initialized;
+  }
+
   const bytes = await getWASM();
-  initialized = await _init(bytes);
-  return (initialized);
+  initialized = await _init(bytes) as ReturnType<typeof initSync>;
+  return initialized;
 };
 
 /**

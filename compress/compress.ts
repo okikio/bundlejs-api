@@ -1,4 +1,4 @@
-import type { CompressConfig, CompressionOptions, CompressionType } from "./types.ts";
+import type { CompressConfig, CompressionOptions, CompressionModules, CompressionType } from "./types.ts";
 import { createCompressConfig } from "./config.ts";
 
 import { encode } from "@bundle/utils/encode-decode";
@@ -23,9 +23,14 @@ import { bytes } from "@bundle/utils/fmt";
  * }
  * ```
  * 
+ * @param modules Precompiled compression modules supplied by runtimes that forbid WASM compilation from bytes
  * @returns The compressed size, the initial size, and the compression format used
  */
-export async function compress(inputs: Uint8Array[] | string[] = [], opts: CompressConfig = {} as CompressionOptions) {
+export async function compress(
+  inputs: Uint8Array[] | string[] = [],
+  opts: CompressConfig = {} as CompressionOptions,
+  modules: CompressionModules = {}
+) {
   const { type, quality } = createCompressConfig(opts);
 
   // Convert inputs to binary in Uint8Array form
@@ -41,8 +46,8 @@ export async function compress(inputs: Uint8Array[] | string[] = [], opts: Compr
   const compressionMap = await (async (type?: CompressionType) => {
     switch (type) {
       case "brotli": {
-        const { compress, getWASM } = await import("./deno/brotli/mod.ts");
-        await getWASM();
+        const { compress, init } = await import("./deno/brotli/mod.ts");
+        await init(modules.brotli);
 
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code, code.length, quality ?? undefined);
       }

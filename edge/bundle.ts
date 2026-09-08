@@ -3,7 +3,7 @@ import type { Config } from "./types.ts";
 import { headers } from "./constants.ts";
 
 
-import { compress } from "@bundle/compress";
+import { compress, type CompressionModules } from "@bundle/compress";
 import { build, setFile, useFileSystem, createConfig, createNotice } from "@bundle/core";
 import { debounce, resolveVersion } from "@bundle/utils";
 
@@ -36,7 +36,21 @@ export const inputModelResetValue = [
   'export { default } from "spring-easing";'
 ].join("\n");
 
-export async function bundle(url: URL, initialValue: string, configObj: Config, versions: string[], modules: [string, "import" | "export" | (string & {})][], query: string) {
+/**
+ * Bundle prepared input and measure the configured compressed output size.
+ *
+ * `compressionModules` is runtime state. It stays separate from the serializable
+ * bundle config so URLs and cache keys never contain `WebAssembly.Module` values.
+ */
+export async function bundle(
+  url: URL,
+  initialValue: string,
+  configObj: Config,
+  versions: string[],
+  modules: [string, "import" | "export" | (string & {})][],
+  query: string,
+  compressionModules: CompressionModules = {}
+) {
   const fs = await FileSystem;
   const start = performance.now();
   const versionsArr = Array.from(new Set(versions))
@@ -78,7 +92,8 @@ export async function bundle(url: URL, initialValue: string, configObj: Config, 
       if (x.path === entryPointInputFile) resultValue = x.text;
       return x.contents
     }),
-    configObj.compression
+    configObj.compression,
+    compressionModules
   );
 
   const { init: _init, ...printableConfig } = createConfig("build", configObj);

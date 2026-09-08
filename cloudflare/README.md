@@ -42,6 +42,7 @@ Cloudflare Git deployment settings:
 Implementation notes:
 
 - The current scaffold keeps the Deno deploy target intact while creating a clean place for Cloudflare-specific runtime adapters.
+- Wrangler imports esbuild and Brotli `.wasm` files as precompiled modules. The Worker passes those modules into the shared pipeline so request handling never compiles those WASM binaries from bytes.
 - Durable Objects are modeled per bundle key, not as one global singleton.
 - The Worker now runs the shared bundle pipeline directly and persists finished metadata in KV. R2 artifact storage is optional and currently disabled in config.
 - With R2 disabled, cached `?file` requests rebuild the bundle on demand instead of serving a persisted artifact.

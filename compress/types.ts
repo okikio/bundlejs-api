@@ -14,6 +14,12 @@ export type CompressionOptions = {
 
 export type CompressConfig = CompressionOptions | CompressionType;
 
+/** Precompiled modules that compression implementations can use instead of compiling WASM bytes. */
+export type CompressionModules = {
+  /** Precompiled module for `deno_brotli_bg.wasm`. */
+  brotli?: WebAssembly.Module;
+};
+
 /**
  * An API for compressing a stream of data.
  *
