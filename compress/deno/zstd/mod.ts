@@ -6,39 +6,53 @@ const initialized = (() =>
     Module.onRuntimeInitialized = resolve;
   }))();
 
-
 let initWASM: Uint8Array;
 export const getWASM = async () => {
   if (initWASM) return initWASM;
 
   const { source } = await import("./zstd.encoded.wasm.ts");
   initWASM = await source();
-  return (initWASM);
+  return initWASM;
 };
 
 let initResolved = false;
-export const init = async () => {
+
+/**
+ * Initialize Zstd from either a precompiled module or the portable embedded bytes.
+ *
+ * Emscripten checks `Module.instantiateWasm` before its normal
+ * `WebAssembly.instantiate(bytes, imports)` path. Cloudflare supplies a compiled
+ * `WebAssembly.Module`, so instantiate it directly and hand the instance back to
+ * Emscripten without compiling WASM at request time.
+ */
+export const init = async (wasmModule?: WebAssembly.Module) => {
   if (initResolved) return;
 
-  const bytes = await getWASM();
-  Module['init'](bytes);
+  if (wasmModule) {
+    Module["instantiateWasm"] = (
+      imports: WebAssembly.Imports,
+      receiveInstance: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
+    ) => {
+      const instance = new WebAssembly.Instance(wasmModule, imports);
+      receiveInstance(instance, wasmModule);
+      return instance.exports;
+    };
+
+    Module["init"](wasmModule);
+  } else {
+    const bytes = await getWASM();
+    Module["init"](bytes);
+  }
+
   await initialized;
   initResolved = true;
 };
-
 
 export const isError = async (code: number): Promise<number> => {
   await init();
   const _isError = Module["_ZSTD_isError"];
   return _isError(code);
 };
-
-// @See https://github.com/facebook/zstd/blob/12c045f74d922dc934c168f6e1581d72df983388/lib/common/error_private.c#L24-L53
-// export const getErrorName = (code: number): string => {
-//   const _getErrorName = Module.cwrap('ZSTD_getErrorName', 'string', ['number']);
-//   return _getErrorName(code);
-// };
-
 
 const compressBound = async (size: number): Promise<number> => {
   await init();
@@ -64,25 +78,16 @@ export const compressUsingDict = async (
   level?: number
 ) => {
   await init();
-  
+
   const bound = await compressBound(buf.byteLength);
   const malloc = Module["_malloc"];
   const compressed = malloc(bound);
   const src = malloc(buf.byteLength);
   Module.HEAP8.set(buf, src);
-  // Setup dict
   const pdict = malloc(dict.byteLength);
   Module.HEAP8.set(dict, pdict);
   const free = Module["_free"];
   try {
-    /*
-      @See https://zstd.docsforge.com/dev/api/ZSTD_compress_usingDict/
-      size_t ZSTD_compress_usingDict(ZSTD_CCtx* cctx,
-                         void* dst, size_t dstCapacity,
-                         const void* src, size_t srcSize,
-                         const void* dict, size_t dictSize,
-                         int compressionLevel)
-    */
     const _compress = Module["_ZSTD_compress_usingDict"];
     const sizeOrError = _compress(
       cctx,
@@ -97,8 +102,6 @@ export const compressUsingDict = async (
     if (await isError(sizeOrError)) {
       throw new Error(`Failed to compress with code ${sizeOrError}`);
     }
-    // // Copy buffer
-    // // Uint8Array.prototype.slice() return copied buffer.
     const data = new Uint8Array(
       Module.HEAPU8.buffer,
       compressed,
@@ -126,14 +129,6 @@ export const compress = async (buf: BufferSource, level?: number) => {
   Module.HEAP8.set(buf, src);
   const free = Module["_free"];
   try {
-    /*
-      @See https://zstd.docsforge.com/dev/api/ZSTD_compress/
-      size_t ZSTD_compress( void* dst, size_t dstCapacity, const void* src, size_t srcSize, int compressionLevel);
-      Compresses `src` content as a single zstd compressed frame into already allocated `dst`.
-      Hint : compression runs faster if `dstCapacity` >=  `ZSTD_compressBound(srcSize)`.
-      @return : compressed size written into `dst` (<= `dstCapacity),
-                or an error code if it fails (which can be tested using ZSTD_isError()).
-    */
     const _compress = Module["_ZSTD_compress"];
     const sizeOrError = _compress(
       compressed,
@@ -145,8 +140,6 @@ export const compress = async (buf: BufferSource, level?: number) => {
     if (await isError(sizeOrError)) {
       throw new Error(`Failed to compress with code ${sizeOrError}`);
     }
-    // // Copy buffer
-    // // Uint8Array.prototype.slice() return copied buffer.
     const data = new Uint8Array(
       Module.HEAPU8.buffer,
       compressed,
@@ -161,7 +154,6 @@ export const compress = async (buf: BufferSource, level?: number) => {
     throw e;
   }
 };
-
 
 const getFrameContentSize = (src: number, size: number): number => {
   const getSize = Module["_ZSTD_getFrameContentSize"];
@@ -182,7 +174,7 @@ export const decompressUsingDict = async (
   dctx: number,
   buf: ArrayBuffer,
   dict: ArrayBuffer,
-  opts: DecompressOption = { defaultHeapSize: 1024 * 1024 } // Use 1MB on default if it is failed to get content size.
+  opts: DecompressOption = { defaultHeapSize: 1024 * 1024 }
 ): Promise<Uint8Array> => {
   await init();
 
@@ -209,8 +201,6 @@ export const decompressUsingDict = async (
     if (await isError(sizeOrError)) {
       throw new Error(`Failed to compress with code ${sizeOrError}`);
     }
-    // Copy buffer
-    // Uint8Array.prototype.slice() return copied buffer.
     const data = new Uint8Array(
       Module.HEAPU8.buffer,
       heap,
@@ -234,10 +224,10 @@ export type DecompressOption = {
 
 export const decompress = async (
   buf: BufferSource,
-  opts: DecompressOption = { defaultHeapSize: 1024 * 1024 } // Use 1MB on default if it is failed to get content size.
+  opts: DecompressOption = { defaultHeapSize: 1024 * 1024 }
 ): Promise<Uint8Array> => {
   await init();
-  
+
   const malloc = Module["_malloc"];
   const src = malloc(buf.byteLength);
   Module.HEAP8.set(buf, src);
@@ -246,20 +236,11 @@ export const decompress = async (
   const free = Module["_free"];
   const heap = malloc(size);
   try {
-    /*
-      @See https://zstd.docsforge.com/dev/api/ZSTD_decompress/
-      compressedSize : must be the exact size of some number of compressed and/or skippable frames.
-      dstCapacity is an upper bound of originalSize to regenerate.
-      If user cannot imply a maximum upper bound, it's better to use streaming mode to decompress data.
-      @return: the number of bytes decompressed into dst (<= dstCapacity), or an errorCode if it fails (which can be tested using ZSTD_isError()).
-    */
     const _decompress = Module["_ZSTD_decompress"];
     const sizeOrError = _decompress(heap, size, src, buf.byteLength);
     if (await isError(sizeOrError)) {
       throw new Error(`Failed to compress with code ${sizeOrError}`);
     }
-    // Copy buffer
-    // Uint8Array.prototype.slice() return copied buffer.
     const data = new Uint8Array(
       Module.HEAPU8.buffer,
       heap,

@@ -18,6 +18,12 @@ export type CompressConfig = CompressionOptions | CompressionType;
 export type CompressionModules = {
   /** Precompiled module for `deno_brotli_bg.wasm`. */
   brotli?: WebAssembly.Module;
+
+  /** Precompiled module for `deno_lz4_bg.wasm`. */
+  lz4?: WebAssembly.Module;
+
+  /** Precompiled module for `zstd.wasm`. */
+  zstd?: WebAssembly.Module;
 };
 
 /**

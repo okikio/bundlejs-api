@@ -17,6 +17,7 @@ import {
   putBundleArtifact,
   putCachedBundleResult
 } from "./storage.ts";
+import { compressionModules } from "./compression.ts";
 
 export { BundleCoordinator } from "./durable-objects/bundle-coordinator.ts";
 
@@ -290,7 +291,7 @@ export default {
 
       const [response, resultText] = await executePreparedBundle(url, preparedRequest, {
         wasmModule: ESBUILD_WASM_MODULE,
-        compressionModules: { brotli: BROTLI_WASM_MODULE },
+        compressionModules,
       });
 
       if (!response.ok) {

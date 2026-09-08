@@ -11,7 +11,7 @@ import { bytes } from "@bundle/utils/fmt";
  * @param opts 
  * The compression algorithim to use, there are currently 4 options "gzip", "zstd", "brotli", and "lz4". 
  * You can also configure the quality of the compression using an object,
- * 
+ *
  * e.g.
  * ```ts
  * {
@@ -52,14 +52,14 @@ export async function compress(
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code, code.length, quality ?? undefined);
       }
       case "zstd": {
-        const { compress, getWASM } = await import("./deno/zstd/mod.ts");
-        await getWASM();
+        const { compress, init } = await import("./deno/zstd/mod.ts");
+        await init(modules.zstd);
 
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code, quality ?? undefined);
       }
       case "lz4": {
-        const { compress, getWASM } = await import("./deno/lz4/mod.ts");
-        await getWASM();
+        const { compress, init } = await import("./deno/lz4/mod.ts");
+        await init(modules.lz4);
 
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code);
       }
