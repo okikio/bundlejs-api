@@ -37,11 +37,11 @@
   "dependencies": {
     "@bundle/compress": "workspace:*",
     "@bundle/utils": "workspace:*",
-    "@logtape/logtape": "npm:@jsr/logtape__logtape@^2",
-    "@std/tar": "npm:@jsr/std__tar@^0",
-    "esbuild": "^0.28.0",
-    "esbuild-wasm": "^0.28.0",
-    "flow-remove-types": "^2.309.0"
+    "@logtape/logtape": "npm:@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f",
+    "@std/tar": "npm:@jsr/std__tar@^0.1.10",
+    "esbuild": "^0.28.2",
+    "esbuild-wasm": "^0.28.2",
+    "flow-remove-types": "^2.331.0"
   },
   "scripts": {
     "dev": "deno run -A --watch _repl.ts",

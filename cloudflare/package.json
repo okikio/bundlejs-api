@@ -7,14 +7,14 @@
     "@bundle/compress": "workspace:*",
     "@bundle/core": "workspace:*",
     "@bundle/utils": "workspace:*",
-    "@nick/dispose": "npm:@jsr/nick__dispose@^1"
+    "@nick/dispose": "npm:@jsr/nick__dispose@^1.1.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.8.34",
-    "@cloudflare/workers-types": "^4.20260410.0",
-    "typescript": "^5.8.3",
-    "vitest": "^3.1.2",
-    "wrangler": "^4.98.0"
+    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/workers-types": "^5.20260908.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0",
+    "wrangler": "^4.130.0"
   },
   "scripts": {
     "dev": "wrangler dev",
