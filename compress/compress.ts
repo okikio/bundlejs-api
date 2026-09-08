@@ -54,7 +54,7 @@ export async function compress(
       case "zstd": {
         const { compress, init } = await import("./deno/zstd/mod.ts");
         await init(modules.zstd);
-
+        
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code, quality ?? undefined);
       }
       case "lz4": {
