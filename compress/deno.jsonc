@@ -10,7 +10,10 @@
     "./brotli": "./deno/brotli/mod.ts",
     "./gzip": "./deno/gzip/mod.ts",
     "./lz4": "./deno/lz4/mod.ts",
-    "./zstd": "./deno/zstd/mod.ts"
+    "./zstd": "./deno/zstd/mod.ts",
+    "./brotli/wasm": "./deno/brotli/wasm.ts",
+    "./lz4/wasm": "./deno/lz4/wasm.ts",
+    "./zstd/wasm": "./deno/zstd/zstd.encoded.wasm.ts"
   },
   "tasks": {
     "dev": "deno run -A --watch _repl.ts",

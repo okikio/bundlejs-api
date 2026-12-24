@@ -11,7 +11,10 @@
     "./init": "./init.ts",
     "./transform": "./transform.ts",
     "./types": "./types.ts",
-    "./wasm": "./wasm.ts",
+    "./wasm": {
+      "workerd": "./wasm.workerd.ts",
+      "default": "./wasm.ts"
+    },
     "./esbuild.wasm": "./esbuild.wasm",
     "./configs/config": "./configs/config.ts",
     "./configs/events": "./configs/events.ts",
