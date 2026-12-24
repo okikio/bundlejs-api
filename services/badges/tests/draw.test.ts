@@ -1,6 +1,7 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { create } from "@bundle/badges/handlers";
+import { png } from "./fixtures.ts";
 
 const done = { state: "done", size: { raw: 12_345, compressed: 4_210, compression: "gzip" }, added: "later" };
 const problem = (status: number, title: string) => Response.json({ type: "x", title, status }, { status });
@@ -8,7 +9,7 @@ const problem = (status: number, title: string) => Response.json({ type: "x", ti
 /** The badge for a query, when the builds service gives this reply. */
 async function draw(query: string, reply: Response = Response.json(done)) {
   const seen: URL[] = [];
-  await using service = create({ builds: (request) => (seen.push(new URL(request.url)), reply) });
+  await using service = create({ builds: (request) => (seen.push(new URL(request.url)), reply), png });
   const response = await service.fetch(new Request(`https://badges.internal/v1/badge?${query}`));
   const image = await response.text();
   return { response, image, title: /<title>(.*)<\/title>/u.exec(image)?.[1], cache: response.headers.get("cache-control"), seen };
@@ -49,5 +50,37 @@ describe("GET /v1/badge", () => {
     const { image } = await draw(`q=react&label=${encodeURIComponent(`"/><script>alert(1)</script>`)}`);
     expect(image).not.toContain("<script");
     expect(image).not.toContain(`label=""`);
+  });
+});
+
+describe("GET /v1/badge.png", () => {
+  /** Width and height from the header of a PNG file. */
+  async function raster(query: string, reply = Response.json(done)) {
+    await using service = create({ builds: () => reply, png });
+    const response = await service.fetch(new Request(`https://badges.internal/v1/badge.png?${query}`));
+    const bytes = await response.bytes();
+    const header = new DataView(bytes.buffer, bytes.byteOffset);
+    return { response, bytes, size: [header.getUint32(16), header.getUint32(20)] };
+  }
+
+  it("has the size of the SVG, times the scale", async () => {
+    const { image } = await draw("q=react");
+    const width = Number(/width="(\d+)"/u.exec(image)![1]);
+    const { response, bytes, size } = await raster("q=react");
+    expect([response.status, response.headers.get("content-type")]).toEqual([200, "image/png"]);
+    expect(Array.from(bytes.subarray(1, 4))).toEqual(Array.from(new TextEncoder().encode("PNG")));
+    expect(size).toEqual([width, 20]);
+    expect((await raster("q=react&scale=3")).size).toEqual([3 * width, 60]);
+  });
+
+  it("shows text, also when the server has no fonts", async () => {
+    // Same number of letters, so only the shapes of the letters can differ
+    const [one, two] = await Promise.all(["aaaa", "bbbb"].map((label) => raster(`q=react&label=${label}`)));
+    expect(one!.bytes).not.toEqual(two!.bytes);
+  });
+
+  it("is an image for a failed build too", async () => {
+    const { response } = await raster("q=react", problem(422, "Build failed"));
+    expect([response.status, response.headers.get("cache-control")]).toEqual([200, "public, max-age=300"]);
   });
 });

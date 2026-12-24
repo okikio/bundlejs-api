@@ -31,7 +31,7 @@ describe("each URL has one owner", () => {
     builds: ["/v1/builds?q=react", `/v1/builds/${id}`, `/v1/builds/${id}/output`, `/v1/builds/${id}/files/index.css`, `/v1/builds/${id}/modules`, `/v1/builds/${id}/analysis`,
       `/v1/builds/${id}/metafile`, `/v1/builds/${id}/warnings`, `/v1/builds/${id}/source`, "/v1/engines"],
     packages: ["/v1/packages/react/19", "/v1/packages/@scope%2Fname/latest/files/dist%2Findex.js"],
-    badges: ["/v1/badge?q=react"],
+    badges: ["/v1/badge?q=react", "/v1/badge.png?q=react&scale=2"],
     // Sections 1 and 2 of the behavior document
     legacy: [
       "/", "/file", "/raw", "/warnings", "/metafile", "/analysis", "/analyze",
@@ -135,7 +135,7 @@ describe("GET /openapi.json", () => {
     expect(Object.keys(document.paths).sort()).toEqual([
       "/", "/analysis", "/analyze", "/badge", "/badge-raster", "/badge/raster", "/clear-all-cache-123", "/clear-cache",
       "/delete-cache", "/file", "/metafile", "/no-cache", "/raw",
-      "/v1/badge", "/v1/builds", "/v1/builds/{id}", "/v1/builds/{id}/analysis", "/v1/builds/{id}/files/{path}", "/v1/builds/{id}/metafile",
+      "/v1/badge", "/v1/badge.png", "/v1/builds", "/v1/builds/{id}", "/v1/builds/{id}/analysis", "/v1/builds/{id}/files/{path}", "/v1/builds/{id}/metafile",
       "/v1/builds/{id}/modules", "/v1/builds/{id}/output", "/v1/builds/{id}/source", "/v1/builds/{id}/warnings", "/v1/engines",
       "/v1/packages/{name}/{version}", "/v1/packages/{name}/{version}/files/{path}",
       "/warnings",

@@ -1,8 +1,15 @@
-import { bind as draw, type Host } from "./draw.handler.ts";
+import type { PngType } from "#/resources/png.ts";
+import type { BuildsType } from "./size.ts";
+import { bind as draw } from "./draw.handler.ts";
+import { bind as raster } from "./raster.handler.ts";
 
-export type { Host } from "./draw.handler.ts";
+/** What this service borrows from its host. */
+export interface Host {
+  readonly builds: BuildsType;
+  readonly png: PngType;
+}
 
-/** Connect the operation to what it borrows. */
-export function bind(host: Host) {
-  return [draw(host)] as const;
+/** Connect the operations to what they borrow. */
+export function bind({ builds, png }: Host) {
+  return [draw(builds), raster(builds, png)] as const;
 }

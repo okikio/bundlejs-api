@@ -10,7 +10,8 @@ export type { Host } from "./badges/handler.ts";
  *
  * @example
  * ```ts
- * await using badges = create({ builds: (request) => builds.fetch(request) });
+ * const png = await createPng({ wasm, font });
+ * await using badges = create({ builds: (request) => builds.fetch(request), png });
  * const image = await badges.fetch(new Request("https://badges.internal/v1/badge?q=react"));
  * ```
  */

@@ -8,7 +8,8 @@
     ".": "./service.definitions.ts",
     "./endpoints": "./endpoints/endpoint.definitions.ts",
     "./endpoints/badges": "./endpoints/badges/definition.ts",
-    "./handlers": "./endpoints/endpoint.handlers.ts"
+    "./handlers": "./endpoints/endpoint.handlers.ts",
+    "./resources/png": "./resources/png.ts"
   },
   "imports": {
     "#/*": "./*"
@@ -18,6 +19,8 @@
     "@okikio/schema": "0.1.4",
     "@okikio/server": "0.1.4",
     "@bundle/builds": "workspace:*",
-    "@bundle/utils": "workspace:*"
+    "@bundle/utils": "workspace:*",
+    "@resvg/resvg-wasm": "2.6.2",
+    "dejavu-fonts-ttf": "2.37.3"
   }
 }
