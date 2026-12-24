@@ -4,11 +4,15 @@ import type { Platform } from "../configs/platform.ts";
 import { resolveVersion } from "@bundle/utils/npm-search";
 
 import { PLATFORM_AUTO } from "../configs/platform.ts";
-// import pkg from "esbuild-wasm/package.json" with { type: "json" };
-// export const { version: defaultVersion } = pkg;
-export const defaultVersion = "0.28.0";
-
 import * as ESBUILD_DENO_WASM from "esbuild-wasm"
+
+/**
+ * Version of the esbuild JavaScript host that this package imports.
+ *
+ * esbuild refuses to start when its host and its WASM binary have different
+ * versions. Read it from the host, because a copied number can go stale.
+ */
+export const defaultVersion: string = ESBUILD_DENO_WASM.version;
 
 /**
  * Determines which esbuild skew to use depending on the platform option supplied, 
