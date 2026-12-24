@@ -9,6 +9,7 @@ import { decodeBase64 } from "@std/encoding/base64";
 import { dispatchEvent, Esbuild, LOGGER_INFO, BUILD_CONFIG } from "@bundle/core";
 
 import { generateHTMLMessages, generateResult } from "./generate-result.ts";
+import { logToConsole } from "@bundle/core/configs/console";
 import { deleteFile, deleteFile as deleteGist, listFiles } from "./gist.ts";
 
 import { executePreparedBundle } from "./execute.ts";
@@ -22,6 +23,7 @@ let redis: Redis | undefined | null;
 
 /** One engine for the whole process. It starts with the first build. */
 const engine = new Esbuild();
+logToConsole();
 
 const __dirname = dirname(fromFileUrl(import.meta.url))
 

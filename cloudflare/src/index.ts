@@ -17,10 +17,12 @@ import {
   putCachedBundleResult
 } from "./storage.ts";
 import { compressionModules } from "./compression.ts";
+import { logToConsole } from "@bundle/core/configs/console";
 import { Esbuild } from "@bundle/core/engine/esbuild";
 
 /** One engine for each isolate. Wrangler compiled its WASM, because a Worker cannot. */
 const engine = new Esbuild({ wasm: ESBUILD_WASM_MODULE });
+logToConsole();
 
 export { BundleCoordinator } from "./durable-objects/bundle-coordinator.ts";
 
