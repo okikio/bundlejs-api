@@ -4,7 +4,10 @@ import type { ModuleSchema } from "#/endpoints/builds/modules.definition.ts";
 import type { WarningSchema } from "#/endpoints/builds/warnings.definition.ts";
 import type { OptionsSchema } from "#/endpoints/builds/create.definition.ts";
 
-export type OptionsType = schema.Output<typeof OptionsSchema>;
+type TextMap = Readonly<Record<string, string>>;
+type ParsedType = schema.Output<typeof OptionsSchema>;
+/** The options of a request, with every default filled in. */
+export type OptionsType = Omit<ParsedType, "alias" | "define" | "registries"> & { readonly alias: TextMap; readonly define: TextMap; readonly registries: TextMap };
 export type ModuleType = schema.Output<typeof ModuleSchema>;
 export type WarningType = schema.Output<typeof WarningSchema>;
 
@@ -24,6 +27,8 @@ export interface PlanType {
 
 export interface ResultType {
   readonly size: { readonly raw: number; readonly compressed: number; readonly compression: string };
+  /** Each output file with its size, also source maps. */
+  readonly files: readonly { readonly path: string; readonly bytes: number }[];
   /** Milliseconds in the engine. */
   readonly duration: number;
   /** What npm would put on disk. Packages from JSR and URLs have no size there. */
@@ -36,6 +41,8 @@ export interface ResultType {
 export interface ArtifactsType {
   /** The bundled JavaScript. */
   readonly output: string;
+  /** Every output file by path, also the JavaScript. */
+  readonly files: Readonly<Record<string, Uint8Array<ArrayBuffer>>>;
   /** What is in it, largest first. */
   readonly modules: readonly ModuleType[];
   readonly warnings: readonly WarningType[];

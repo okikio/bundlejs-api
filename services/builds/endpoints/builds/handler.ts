@@ -1,5 +1,6 @@
 import { bind as analysis } from "./analysis.handler.ts";
 import { bind as create } from "./create.handler.ts";
+import { bind as file } from "./file.handler.ts";
 import { bind as inspect } from "./inspect.handler.ts";
 import { bind as link } from "./link.handler.ts";
 import { bind as metafile } from "./metafile.handler.ts";
@@ -19,6 +20,7 @@ export function bind(host: Host) {
     link(start),
     inspect(host.builds),
     output(host.builds),
+    file(host.builds),
     modules(host.builds),
     analysis(host.builds),
     metafile(host.builds),

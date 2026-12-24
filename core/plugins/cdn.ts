@@ -85,7 +85,8 @@ import { extname, isBareImport, join } from "@bundle/utils/path";
 import { fetchWithCache } from "@bundle/utils/fetch-and-cache";
 import { deepMerge } from "@bundle/utils/deep-object";
 
-import { determineExtension, HTTP_NAMESPACE } from "./http.ts";
+import { determineExtension, fetchPkg, HTTP_NAMESPACE } from "./http.ts";
+import { satisfies, tryParse, tryParseRange } from "@bundle/utils/semver";
 import { EXCLUDED_MODULE_NAMESPACE } from "./external.ts";
 import { dispatchEvent, LOGGER_WARN } from "../configs/events.ts";
 
@@ -422,6 +423,12 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
         effectiveName = spec.target.name;
         effectiveAssumedVersion = spec.target.version;
         effectiveExtraSubpath = spec.target.path;
+      }
+
+      // Skypack chooses the file and the version itself, and has no other files of the package.
+      if (new URL(origin).hostname === "cdn.skypack.dev") {
+        const target = `${effectiveName}${effectiveAssumedVersion === "latest" ? "" : `@${effectiveAssumedVersion}`}`;
+        return await skypack(target, joinSubpath(effectiveExtraSubpath, parsedSubpath), args, StateContext);
       }
 
       // Resolve the appropriate registry for this package's scope, e.g.:
@@ -885,6 +892,31 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
     }
   };
 };
+
+/**
+ * Resolve a package on Skypack.
+ *
+ * Skypack does not have every version, and sends an old one without an error: `react-dom@18` is 17.0.1. A size of the
+ * wrong version is worse than no size, so this stops when the version does not match the request.
+ */
+async function skypack<T>(
+  target: string,
+  subpath: string,
+  args: ESBUILD.OnResolveArgs,
+  StateContext: Context<LocalState<T> & { origin: string; build?: PluginBuild }>,
+): Promise<ESBUILD.OnResolveResult> {
+  const { url } = getCDNUrl(`${target}${subpath}`, "https://cdn.skypack.dev");
+  const { content } = await fetchPkg(url.href, { cache: fromContext("cache", StateContext) });
+  const sent = /Skypack CDN - (?<specifier>\S+)/u.exec(new TextDecoder().decode(content))?.groups?.specifier;
+  const wanted = tryParseRange(parsePackageName(target).version ?? "");
+  const found = tryParse(sent ? parsePackageName(sent).version ?? "" : "");
+  if (wanted && found && !satisfies(found, wanted)) {
+    return { errors: [{ text: `Skypack sent ${sent} for ${target}. Use unpkg: or esm.sh: for this version.` }] };
+  }
+
+  const resolved = await fromContext("build", StateContext)!.resolve(url.href, { kind: args.kind, importer: args.importer, resolveDir: args.resolveDir });
+  return { ...resolved, warnings: [...resolved.warnings, { text: `Skypack sent ${sent ?? target}, which can be an old version.` }] };
+}
 
 /**
  * Esbuild CDN plugin

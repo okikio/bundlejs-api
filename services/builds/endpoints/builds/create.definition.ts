@@ -2,11 +2,30 @@ import * as endpoint from "@okikio/server/endpoint";
 import * as schema from "@okikio/schema";
 import { started } from "./contracts.ts";
 
-/** npm package with an optional range and subpath: `react@19`, `date-fns@4/addDays`. `jsr:` selects JSR. */
-export const SpecifierSchema = schema.string({
-  pattern: /^(jsr:)?(@[\w.-]+\/)?[\w.-]+(@[\w.^~<>=*|-]+)?(\/[\w.@/-]+)?$/u,
-  maxLength: 300,
-});
+/** A name that only a private network knows is refused, because a server could read a page that the client cannot. */
+const HOST = String.raw`(?![^/:]*\.(?:internal|local|localhost|lan|arpa)(?:[/:]|$))(?:[a-z0-9-]+\.)+[a-z]{2,}`;
+
+/** `https` only, with a public name. */
+export const UrlSchema = schema.string({ pattern: new RegExp(`^https://${HOST}(?::\\d+)?(?:/[^\\s"'<>\\\\]*)?$`, "u"), maxLength: 2_000 });
+
+/** npm package with an optional range and subpath: `react@19`, `date-fns@4/addDays`. A prefix chooses who sends it. */
+const PACKAGE = String.raw`(?:(?:jsr|jsr\.registry|unpkg|esm|esm\.sh|jsdelivr|esm\.run|skypack|npm|npm\.registry):)?(?:@[\w-][\w.-]*/)?[\w-][\w.-]*(?:@[\w.^~<>=*|+-]+)?(?:/[\w.@/-]+)?`;
+/** One file in a repository: `github:lukeed/clsx/master/src/index.js`. */
+const FILE = String.raw`(?:github|jsdelivr\.gh|deno):[\w-][\w.-]*(?:[@/][\w.@/+-]+)?`;
+
+/** A package, a file in a repository, or any public `https` URL. */
+export const SpecifierSchema = schema.union([
+  schema.string({ pattern: new RegExp(`^(?:${PACKAGE}|${FILE})$`, "u"), maxLength: 300 }),
+  UrlSchema,
+]);
+
+/** Who sends the files of npm packages. `npm` reads tarballs from the registry, with the fewest requests. */
+const CdnSchema = schema.union([
+  schema.oneOf(["unpkg", "esm.sh", "jsdelivr", "skypack", "npm"]),
+  UrlSchema,
+]);
+
+const NameSchema = schema.string({ minLength: 1, maxLength: 200 });
 
 /** Name of an export. `default` is a name too. */
 const ExportSchema = schema.string({ pattern: /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u, maxLength: 200 });
@@ -29,6 +48,22 @@ export const OptionsSchema = schema.object({
     schema.string({ pattern: /^(esnext|es\d{4}|(chrome|deno|edge|firefox|ios|node|opera|safari)[\d.]+)$/u }),
     () => "esnext",
   ),
+  cdn: schema.defaults(CdnSchema, () => "unpkg" as const),
+  /** Another npm registry. It must be public, because a build is saved and must not contain a token. */
+  registry: schema.optional(UrlSchema),
+  /** Registry for each scope: `{ "@jsr": "https://npm.jsr.io" }`. */
+  registries: schema.defaults(schema.record(schema.string({ pattern: /^@[\w.-]+$/u }), UrlSchema), () => ({})),
+  /** Replace one package with another: `{ "react": "preact/compat" }`. */
+  alias: schema.defaults(schema.record(NameSchema, SpecifierSchema), () => ({})),
+  /** Replace a global name with a JavaScript expression: `{ "__DEV__": "false" }`. */
+  define: schema.defaults(schema.record(NameSchema, schema.string({ maxLength: 10_000 })), () => ({})),
+  /** Replace the built-in modules of Node with packages for a browser. */
+  polyfill: schema.defaults(schema.boolean(), () => false),
+  jsx: schema.defaults(schema.oneOf(["transform", "automatic", "preserve"]), () => "transform" as const),
+  /** Package that has the JSX functions, for `automatic`. */
+  jsxImportSource: schema.defaults(NameSchema, () => "react"),
+  /** Add a source map to the files of the build. It is not part of the size. */
+  sourcemap: schema.defaults(schema.boolean(), () => false),
   /** Packages to leave out of the output. */
   external: schema.defaults(schema.array(SpecifierSchema, { maxLength: 100 }), () => []),
   compression: schema.defaults(schema.oneOf(["gzip", "brotli", "zstd", "lz4"]), () => "gzip" as const),

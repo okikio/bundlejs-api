@@ -2,6 +2,7 @@
 import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import { JSR_NPM_REGISTRY, parseJSRSpec, toNpmCompatName } from "@bundle/utils/jsr-spec";
 import { getPackage, getPackageOfVersion } from "@bundle/utils/npm-search";
+import type { PinnedType } from "@bundle/utils/pin";
 import { ask, pin, REGISTRY } from "@bundle/utils/pin";
 import { untar } from "@bundle/utils/untar";
 
@@ -31,7 +32,7 @@ export interface TarballType {
  * @throws {SizeError} When the package is too large.
  */
 export async function open(name: string, range: string, cache: FetchCache): Promise<TarballType> {
-  const { registry, version, specifier } = await pin(`${name}@${range}`, cache);
+  const { registry, version, specifier } = await pin(`${name}@${range}`, { cache });
   const { tarball, unpackedSize = 0 } = await ask(specifier, () => locate(registry, name, version, cache));
   if (unpackedSize > MAX_BYTES) throw new SizeError(specifier);
 
@@ -44,8 +45,8 @@ export async function open(name: string, range: string, cache: FetchCache): Prom
 }
 
 /** Ask the registry where the archive is. JSR has an npm registry, where `@std/bytes` is `@jsr/std__bytes`. */
-async function locate(registry: "npm" | "jsr", name: string, version: string, cache: FetchCache) {
-  if (registry === "npm") return (await getPackageOfVersion(`${name}@${version}`, REGISTRY, { cache })).dist;
+async function locate(registry: PinnedType["registry"], name: string, version: string, cache: FetchCache) {
+  if (registry !== "jsr") return (await getPackageOfVersion(`${name}@${version}`, REGISTRY, { cache })).dist;
   const spec = parseJSRSpec(name)!;
   const found = await getPackage(toNpmCompatName(spec.scope, spec.name), JSR_NPM_REGISTRY, { cache });
   return found.versions[version]?.dist ?? null;

@@ -22,6 +22,6 @@ export function status(job: JobType): schema.Output<typeof StatusSchema> {
   };
   if (job.state === "running") return { ...about, state: "running" };
   if (job.state === "failed") return { ...about, state: "failed", messages: [...job.messages] };
-  const { size, install, duration, warnings } = job.result;
-  return { ...about, state: "done", size: { ...size }, install: { bytes: install.bytes, packages: [...install.packages] }, duration, warnings };
+  const { size, files, install, duration, warnings } = job.result;
+  return { ...about, state: "done", size: { ...size }, files: [...files], install: { bytes: install.bytes, packages: [...install.packages] }, duration, warnings };
 }

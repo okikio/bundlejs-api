@@ -32,6 +32,8 @@ export const BuildSchema = schema.object({
   state: schema.literal("done"),
   /** In bytes, so that a client can choose the unit. */
   size: schema.object({ raw: BytesSchema, compressed: BytesSchema, compression: schema.string() }),
+  /** Each file with its size. `/v1/builds/{id}/files/{path}` has its content. A source map does not count in `size`. */
+  files: schema.array(schema.object({ path: schema.string(), bytes: BytesSchema })),
   /** What npm would put on disk, largest package first. Packages from JSR and URLs have no size there. */
   install: schema.object({
     bytes: BytesSchema,
