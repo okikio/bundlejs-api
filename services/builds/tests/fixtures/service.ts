@@ -10,7 +10,7 @@ import * as rolldown from "rolldown";
 /** The real service and engine, with a cache that the test chooses. `execute` replaces the engine. */
 export function open(cache: FetchCache, { wait = 30_000, execute, engines: names = ["esbuild", "rolldown"] }: { wait?: number; engines?: string[]; execute?: (plan: PlanType) => Promise<OutcomeType> } = {}) {
   const esbuild = new Esbuild();
-  const engines = [esbuild, new Rolldown(rolldown)].filter(({ name }) => names.includes(name));
+  const engines = [esbuild, new Rolldown(rolldown, { css: esbuild })].filter(({ name }) => names.includes(name));
   const builds = new MemoryBuilds(execute ?? ((plan) => run(plan, { engines, cache })));
   const service = create({ builds, engines, cache, wait });
   const send = (path: string, init?: RequestInit) => service.fetch(new Request(`https://builds.internal${path}`, init));

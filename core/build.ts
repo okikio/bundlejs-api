@@ -7,6 +7,7 @@ import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
 import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
 import { PackagePlugin } from "./plugins/package.ts";
+import { StylePlugin } from "./plugins/style.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
 import { HttpPlugin } from "./plugins/http.ts";
 import { CdnPlugin } from "./plugins/cdn.ts";
@@ -223,6 +224,7 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
         },
         outdir: "/",
         plugins: [
+          StylePlugin(StateContext),
           AliasPlugin(StateContext),
           ExternalPlugin(StateContext),
           TarballPlugin(StateContext),

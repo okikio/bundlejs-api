@@ -80,7 +80,7 @@ export {
  *
  * `ENGINE=rolldown deno test -A core/tests` runs every scenario on rolldown.
  */
-export const engine: Engine = Deno.env.get("ENGINE") === "rolldown" ? new Rolldown(rolldown) : new Esbuild();
+export const engine: Engine = Deno.env.get("ENGINE") === "rolldown" ? new Rolldown(rolldown, { css: new Esbuild() }) : new Esbuild();
 
 /**
  * Build a package with given config and return the result.
