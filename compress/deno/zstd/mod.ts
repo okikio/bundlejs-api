@@ -10,7 +10,7 @@ let initWASM: Uint8Array;
 export const getWASM = async () => {
   if (initWASM) return initWASM;
 
-  const { source } = await import("./zstd.encoded.wasm.ts");
+  const { source } = await import("@bundle/compress/zstd/wasm");
   initWASM = await source();
   return initWASM;
 };

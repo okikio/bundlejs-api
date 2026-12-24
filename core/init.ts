@@ -51,7 +51,7 @@ export async function init(opts: Partial<ESBUILD.InitializeOptions> | null = {},
     if ("wasmModule" in options || "wasmURL" in options || version !== defaultVersion) {
       await esbuild.initialize(options);
     } else {
-      const { default: ESBUILD_WASM } = await import("./wasm.ts");
+      const { default: ESBUILD_WASM } = await import("@bundle/core/wasm");
       await esbuild.initialize({
         wasmModule: new WebAssembly.Module(await ESBUILD_WASM() as BufferSource),
         ...options

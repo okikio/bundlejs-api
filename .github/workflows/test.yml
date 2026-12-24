@@ -21,3 +21,22 @@ jobs:
           deno-version: v2.x
       - run: deno install --allow-import
       - run: deno task -f edge test
+
+  worker:
+    # Fails when the Worker cannot be built, or when index.js again contains
+    # WASM as text. Workers cannot compile it, so it only adds upload size.
+    name: Worker bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: deno install --allow-import
+      - run: node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
+        working-directory: cloudflare
+      - run: test "$(stat -c %s "$RUNNER_TEMP/worker/index.js")" -lt 4000000

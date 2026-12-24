@@ -12,7 +12,19 @@
     "./brotli": "./deno/brotli/mod.ts",
     "./gzip": "./deno/gzip/mod.ts",
     "./lz4": "./deno/lz4/mod.ts",
-    "./zstd": "./deno/zstd/mod.ts"
+    "./zstd": "./deno/zstd/mod.ts",
+    "./brotli/wasm": {
+      "workerd": "./wasm.workerd.ts",
+      "default": "./deno/brotli/wasm.ts"
+    },
+    "./lz4/wasm": {
+      "workerd": "./wasm.workerd.ts",
+      "default": "./deno/lz4/wasm.ts"
+    },
+    "./zstd/wasm": {
+      "workerd": "./wasm.workerd.ts",
+      "default": "./deno/zstd/zstd.encoded.wasm.ts"
+    }
   },
   "dependencies": {
     "@bundle/utils": "workspace:*"

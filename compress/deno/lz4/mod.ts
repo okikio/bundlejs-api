@@ -6,7 +6,7 @@ let initWASM: Uint8Array;
 export const getWASM = async () => {
   if (initWASM) return initWASM;
 
-  const { source } = await import("./wasm.ts");
+  const { source } = await import("@bundle/compress/lz4/wasm");
   initWASM = new Uint8Array(await source());
   return initWASM;
 };
