@@ -4,6 +4,7 @@
     "./edge",
     "./utils",
     "./compress",
+    "./services/badges",
     "./services/builds",
     "./services/packages"
   ],
