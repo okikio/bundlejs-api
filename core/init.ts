@@ -44,23 +44,18 @@ export async function init(opts: Partial<ESBUILD.InitializeOptions> | null = {},
     const esbuild = await getEsbuild(platform, version);
     toContext("esbuild", Context.opaque(esbuild));
 
-    if (
-      platform !== "node" &&
-      platform !== "deno"
-    ) {
-      if ("wasmModule" in opts!) {
-        await esbuild.initialize(opts!);
-      } else if ("wasmURL" in opts!) {
-        await esbuild.initialize(opts!);
-      } else if (version === defaultVersion) {
-        const { default: ESBUILD_WASM } = await import("./wasm.ts");
-        await esbuild.initialize({
-          wasmModule: new WebAssembly.Module(await ESBUILD_WASM() as BufferSource),
-          ...opts
-        });
-      } else {
-        await esbuild.initialize(opts!);
-      }
+    // esbuild starts a classic Web Worker by default. Deno only has module
+    // workers, so there the service runs in the current thread.
+    const options = platform.startsWith("deno") ? { worker: false, ...opts } : opts;
+
+    if ("wasmModule" in options || "wasmURL" in options || version !== defaultVersion) {
+      await esbuild.initialize(options);
+    } else {
+      const { default: ESBUILD_WASM } = await import("./wasm.ts");
+      await esbuild.initialize({
+        wasmModule: new WebAssembly.Module(await ESBUILD_WASM() as BufferSource),
+        ...options
+      });
     }
 
     dispatchEvent(INIT_COMPLETE);
@@ -112,9 +107,10 @@ export async function init(opts: Partial<ESBUILD.InitializeOptions> | null = {},
  * ```
  */
 export async function stop(): Promise<void> {
-  // Prevent any in-flight init from writing back initialized=true / esbuild
-  // after we tear everything down.
-  toContext("initPromise", null);
+  // esbuild cannot stop a service that is still starting, and it rejects a second
+  // `initialize()` until the first service stops. Wait for the pending start, or
+  // every later init() fails. init() resolves its promise on failure too.
+  await fromContext("initPromise");
 
   const esbuild = fromContext("esbuild");
   if (!esbuild) return;

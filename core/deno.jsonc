@@ -41,7 +41,8 @@
     "@logtape/logtape": "jsr:@logtape/logtape@^2",
     "flow-remove-types": "npm:flow-remove-types@^2",
     "@std/tar": "jsr:@std/tar@^0",
-    "esbuild-wasm": "https://deno.land/x/esbuild@v0.28.0/wasm.js",
-    "esbuild": "https://deno.land/x/esbuild@v0.28.0/mod.js"
+    "esbuild-wasm": "npm:esbuild-wasm@0.28.2/esm/browser.js",
+    "esbuild-wasm/esbuild.wasm": "npm:esbuild-wasm@0.28.2/esbuild.wasm",
+    "esbuild": "npm:esbuild@0.28.2"
   }
 }
