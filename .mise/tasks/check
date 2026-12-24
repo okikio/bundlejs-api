@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Check the types of the API and of the Worker"
+set -euo pipefail
+deno check core/mod.ts compress/mod.ts services tests
+tsc --noEmit -p cloudflare/tsconfig.json

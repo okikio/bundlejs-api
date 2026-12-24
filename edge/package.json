@@ -21,8 +21,5 @@
     "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@upstash/redis": "^1.38.4",
     "json5": "^2.2.3"
-  },
-  "scripts": {
-    "dev": "deno serve -A --watch mod.ts"
   }
 }

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Run the API on this computer"
+#USAGE flag "--host <host>" default="cloudflare" help="Runtime" { choices "cloudflare" "deno" }
+set -euo pipefail
+case "$usage_host" in
+  cloudflare) cd cloudflare && wrangler dev ;;
+  deno) deno serve -A --watch edge/mod.ts ;;
+esac

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Deploy the Worker"
+#USAGE flag "--preview" help="Upload a version without traffic"
+set -euo pipefail
+cd cloudflare
+if [ "${usage_preview:-}" = "true" ]; then wrangler versions upload; else wrangler deploy; fi

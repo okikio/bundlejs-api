@@ -15,9 +15,5 @@
     "./brotli/wasm": "./deno/brotli/wasm.ts",
     "./lz4/wasm": "./deno/lz4/wasm.ts",
     "./zstd/wasm": "./deno/zstd/zstd.encoded.wasm.ts"
-  },
-  "tasks": {
-    "dev": "deno run -A --watch _repl.ts",
-    "build:wasm": "deno run -A ./scripts/build-wasm.ts"
   }
 }

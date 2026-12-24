@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Save the replies of the old API again, after a change that is meant"
+set -euo pipefail
+BASELINE=record deno test -A edge/tests/legacy

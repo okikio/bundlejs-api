@@ -32,9 +32,5 @@
   },
   "devDependencies": {
     "@types/node": "^26.0.0"
-  },
-  "scripts": {
-    "dev": "deno run -A --watch _repl.ts",
-    "build:wasm": "deno run -A ./scripts/build-wasm.ts"
   }
 }

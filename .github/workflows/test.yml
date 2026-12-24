@@ -8,65 +8,24 @@ permissions:
   contents: read
 
 jobs:
-  edge:
-    # Fails when a change alters a reply that badges and API clients use, or lets
-    # requests see the files of other requests.
-    name: Edge API
+  test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Types, run: mise run check }
+          # Every service and engine, without a network
+          - { name: Unit, run: mise run test --suite unit }
+          # The replies that badges and clients of the old API use
+          - { name: Edge API, run: mise run test --suite edge }
+          # The runtime of Cloudflare, where WASM cannot be compiled from bytes
+          - { name: Workers, run: mise run test --suite workers }
+          - { name: Worker bundle, run: mise run build }
     steps:
       - uses: actions/checkout@v6
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno install --allow-import
-      - run: deno task -f edge test
-
-  worker:
-    # Fails when the Worker cannot be built, or when index.js again contains
-    # WASM as text. Workers cannot compile it, so it only adds upload size.
-    name: Worker bundle
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-      - run: deno install --allow-import
-      - run: node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
-        working-directory: cloudflare
-      - run: test "$(stat -c %s "$RUNNER_TEMP/worker/index.js")" -lt 4000000
-      # Every type of compression, in the runtime of Cloudflare
-      - run: node --test tests/*.test.ts
-        working-directory: cloudflare
-
-  services:
-    # Fails when a URL changes its owner, an operation has no handler, or a build breaks a rule of npm.
-    # `live.test.ts` needs the real registries, so it does not decide a pull request.
-    name: Services
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno install --allow-import
-      - run: deno test -A services tests --ignore=services/builds/tests/live.test.ts,services/packages/tests/live.test.ts
-
-  core:
-    # Fails when a build uses other versions than npm, or gives up after one failed download.
-    name: Core
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno install --allow-import
-      - run: deno test -A utils compress core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts core/tests/23-engines.test.ts core/tests/24-css.test.ts core/tests/25-engine-versions.test.ts
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      - run: mise run prepare
+      - run: ${{ matrix.run }}

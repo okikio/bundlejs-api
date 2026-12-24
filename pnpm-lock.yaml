@@ -25,7 +25,7 @@ importers:
     devDependencies:
       '@cloudflare/vitest-pool-workers':
         specifier: ^0.22.0
-        version: 0.22.0(@cloudflare/workers-types@5.20260908.1)(@vitest/runner@3.2.4)(@vitest/snapshot@3.2.4)(vitest@5.0.0(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)))
+        version: 0.22.0(@cloudflare/workers-types@5.20260908.1)(@vitest/runner@3.2.4)(@vitest/snapshot@3.2.4)(vitest@5.0.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)))
       '@cloudflare/workers-types':
         specifier: ^5.20260908.1
         version: 5.20260908.1
@@ -37,7 +37,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.0.0
-        version: 5.0.0(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12))
+        version: 5.0.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12))
       wrangler:
         specifier: ^4.130.0
         version: 4.130.0(@cloudflare/workers-types@5.20260908.1)
@@ -118,6 +118,120 @@ importers:
       json5:
         specifier: ^2.2.3
         version: 2.2.3
+
+  services/badges:
+    dependencies:
+      '@bundle/builds':
+        specifier: workspace:*
+        version: link:../builds
+      '@bundle/utils':
+        specifier: workspace:*
+        version: link:../../utils
+      '@okikio/http':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/schema':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/server':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@resvg/resvg-wasm':
+        specifier: 2.6.2
+        version: 2.6.2
+      dejavu-fonts-ttf:
+        specifier: 2.37.3
+        version: 2.37.3
+
+  services/builds:
+    dependencies:
+      '@bundle/compress':
+        specifier: workspace:*
+        version: link:../../compress
+      '@bundle/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@bundle/utils':
+        specifier: workspace:*
+        version: link:../../utils
+      '@logtape/logtape':
+        specifier: ^2.4.3
+        version: 2.4.3
+      '@okikio/collection':
+        specifier: 0.1.4
+        version: 0.1.4
+      '@okikio/hash':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/http':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/schema':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/server':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@std/async':
+        specifier: npm:@jsr/std__async@^1.5.1
+        version: '@jsr/std__async@1.5.1'
+      '@std/cache':
+        specifier: npm:@jsr/std__cache@^0.2.4
+        version: '@jsr/std__cache@0.2.4'
+
+  services/gateway:
+    dependencies:
+      '@bundle/badges':
+        specifier: workspace:*
+        version: link:../badges
+      '@bundle/builds':
+        specifier: workspace:*
+        version: link:../builds
+      '@bundle/legacy':
+        specifier: workspace:*
+        version: link:../legacy
+      '@bundle/packages':
+        specifier: workspace:*
+        version: link:../packages
+      '@okikio/http':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/schema':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/server':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+
+  services/legacy:
+    dependencies:
+      '@okikio/http':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/schema':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/server':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+
+  services/packages:
+    dependencies:
+      '@bundle/builds':
+        specifier: workspace:*
+        version: link:../builds
+      '@bundle/utils':
+        specifier: workspace:*
+        version: link:../../utils
+      '@okikio/http':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/schema':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
+      '@okikio/server':
+        specifier: 0.1.4
+        version: 0.1.4(zod@4.4.3)
 
   utils:
     dependencies:
@@ -914,17 +1028,29 @@ packages:
   '@jsr/std__async@1.5.0':
     resolution: {integrity: sha512-I2Qekl1oQYM+dpI2RQUCKi1TBuaA7Od3LNzxcqls9s1e2ytiZyREL4403qHJ6UbLNAwbqO2ZhdWAWDUQAajyiA==, tarball: https://npm.jsr.io/~/11/@jsr/std__async/1.5.0.tgz}
 
+  '@jsr/std__async@1.5.1':
+    resolution: {integrity: sha512-L6CfoI0FsWWTdnR6tWej3mcRObhmz7dthGj577uLwbDXpA1jZQTnIOL2PRdqgzqHzz9Q6Y8xvfOcEUpDNp8Wkw==, tarball: https://npm.jsr.io/~/11/@jsr/std__async/1.5.1.tgz}
+
   '@jsr/std__bytes@1.0.6':
     resolution: {integrity: sha512-St6yKggjFGhxS52IFLJWvkchRFbAKg2Xh8UxA4S1EGz7GJ2Ui+ssDDldj/w2c8vCxvl6qgR0HaYbKeFJNqujmA==, tarball: https://npm.jsr.io/~/11/@jsr/std__bytes/1.0.6.tgz}
 
   '@jsr/std__cache@0.2.4':
     resolution: {integrity: sha512-sn2DvH7Nog+7A0wTwUkBS6DP+TlqnlT8e6GiaJLEmMQ9hXUe1Sf9U1PWSjEzq0Q/Z2H2lDbzvmzlmszYFsOXSw==, tarball: https://npm.jsr.io/~/11/@jsr/std__cache/0.2.4.tgz}
 
+  '@jsr/std__cli@1.0.32':
+    resolution: {integrity: sha512-piaFso6urosCHGLkmy49pXXBJrW8zf1FlXXF4Zj0R2FGQdOGeoDDIfBejMzh+5W/GfJy3kbZGKqP8V2XHzZobQ==, tarball: https://npm.jsr.io/~/11/@jsr/std__cli/1.0.32.tgz}
+
   '@jsr/std__collections@1.3.0':
     resolution: {integrity: sha512-oJ5V5ZvsWyO5VLdGk3TaRHaVibfVKHvDC8KJdgmxIucHN2QzAXlMt36ApyTUBncfrhXdN/5Q3yMNvloAKym8RA==, tarball: https://npm.jsr.io/~/11/@jsr/std__collections/1.3.0.tgz}
 
+  '@jsr/std__crypto@1.1.0':
+    resolution: {integrity: sha512-3k5X+V01YqCgIu3tuvS6saFVUn39p+Xe0ITMigwyoDDZsRMUsZcyjwxJpyL6TZF7NFI5Do7alSsHQElZQH1OJg==, tarball: https://npm.jsr.io/~/11/@jsr/std__crypto/1.1.0.tgz}
+
   '@jsr/std__data-structures@1.1.2':
     resolution: {integrity: sha512-YaNAaUYGr3qBnq8LJ0/FSW6tsnDBMX7hcPuGU7Zi/+aWlAJsZ4OroBNSpRIflizbOvCJCycAnXe9yLjIwDF2KA==, tarball: https://npm.jsr.io/~/11/@jsr/std__data-structures/1.1.2.tgz}
+
+  '@jsr/std__data-structures@1.1.3':
+    resolution: {integrity: sha512-crPd/DvrElv0WDxCuDIlA4PDLvBgVbo+Ry3/XgOFKQTnWTNnpi/XC4znW6awQQZ0nbJLpWoo9AYc/+CxTYfUpQ==, tarball: https://npm.jsr.io/~/11/@jsr/std__data-structures/1.1.3.tgz}
 
   '@jsr/std__encoding@1.0.11':
     resolution: {integrity: sha512-4SmW8WXf4x4FjkxVpxbir06QYwxw/h/2+RU5A66iKXbJC9WAYCICZkH01mcOGj8FgSitF/lSTlT585RZfo8Ukg==, tarball: https://npm.jsr.io/~/11/@jsr/std__encoding/1.0.11.tgz}
@@ -932,8 +1058,14 @@ packages:
   '@jsr/std__fmt@1.0.10':
     resolution: {integrity: sha512-Q2N8XDNkh/c1IKTi+sO4Vm64M5m4W0o47qTURmMX0vgHm9AJ6jL7jEQ2kw0M1T2rBZiwAY78eUbYzFyOYWaCqQ==, tarball: https://npm.jsr.io/~/11/@jsr/std__fmt/1.0.10.tgz}
 
+  '@jsr/std__fs@1.0.24':
+    resolution: {integrity: sha512-UunW2Rg++9sA74NJnYMGTsMVQgoFRAwPP02wRRohL0PQBNorbyxHiyCMRaxYQCtLepTLkC4nUyMtcwrGKqTR6g==, tarball: https://npm.jsr.io/~/11/@jsr/std__fs/1.0.24.tgz}
+
   '@jsr/std__html@1.0.7':
     resolution: {integrity: sha512-GtiN92YolMLr3YGtuqkejQCclff+tSYvnHhJorSjw/C9OG+ua+zwpRA/Xcsvfe+otI/dCT4PcNEub6XzBTUNsA==, tarball: https://npm.jsr.io/~/11/@jsr/std__html/1.0.7.tgz}
+
+  '@jsr/std__http@1.1.4':
+    resolution: {integrity: sha512-Jl4RZ3G07r6SbSbxEtU9/fQusZKKW3s0q00J5pEEfnuOWNDp36XkOJfpMT1bfTvI/vM1JWTI2wRSpEcuFzNc+w==, tarball: https://npm.jsr.io/~/11/@jsr/std__http/1.1.4.tgz}
 
   '@jsr/std__internal@1.0.14':
     resolution: {integrity: sha512-JT8b/t40WcR9q0GDwRZUooY7aXeXnFal8iidE/5TckdAFtvpVAsaJ71/Xgf1SfoChs41s6CZkuCYM8toaNgdvA==, tarball: https://npm.jsr.io/~/11/@jsr/std__internal/1.0.14.tgz}
@@ -947,6 +1079,9 @@ packages:
   '@jsr/std__media-types@1.1.0':
     resolution: {integrity: sha512-dHvaxHL7ENWnltgL653uo3KnKFse3ZbopZop2gqsT7yrscx7irZEClu5Cba7gMPPRk4Lg1FbriNcaBViM2RSBw==, tarball: https://npm.jsr.io/~/11/@jsr/std__media-types/1.1.0.tgz}
 
+  '@jsr/std__net@1.0.7':
+    resolution: {integrity: sha512-f357wwHwSCYFjvAulpImH8ijkQoUws+afTIal4/gDbrtJeXhXTBG278cBMT9wejDb7Gy0aqaL8t3YV/Sx7vU8Q==, tarball: https://npm.jsr.io/~/11/@jsr/std__net/1.0.7.tgz}
+
   '@jsr/std__path@1.1.6':
     resolution: {integrity: sha512-H1Cmg6z8jFyIsQbVV+vZB4eOx4k6Qg8lyUM6l7nZysj5MZumg89kb0M1bsPBTGQis3fw6mJFkJELo5+AK6oCFA==, tarball: https://npm.jsr.io/~/11/@jsr/std__path/1.1.6.tgz}
 
@@ -956,8 +1091,17 @@ packages:
   '@jsr/std__streams@1.1.2':
     resolution: {integrity: sha512-TNg+Mr/vE2Wg+JDdZpVj9umEyzcmSAOtcp0ildlyVCjHy0/fJ2BJZgO8PQXA/SwJOchvKLaMafZzfFkm9PO13A==, tarball: https://npm.jsr.io/~/11/@jsr/std__streams/1.1.2.tgz}
 
+  '@jsr/std__streams@1.2.0':
+    resolution: {integrity: sha512-cQnU2wdP12rYRy+gGAiFarEK9YmWjVwnFMiOGIe0wMKmRLY68INH9hB/mqjKdPX/ruUhNYB70x5YRPLzUYIrbg==, tarball: https://npm.jsr.io/~/11/@jsr/std__streams/1.2.0.tgz}
+
   '@jsr/std__tar@0.1.10':
     resolution: {integrity: sha512-ikXNVN4gBptpqTctaF0j1El/vhxv1WVw4pMC+3TAFugCDFBe2OtG3DqeDFMkWMHvJ/JGITdk/B9O5bM0bxFdeA==, tarball: https://npm.jsr.io/~/11/@jsr/std__tar/0.1.10.tgz}
+
+  '@jsr/std__uuid@1.1.2':
+    resolution: {integrity: sha512-7s7l/gBzq85btrBUZ4wK6e2PR46mheEdADzUQbWQeRlSkz4hc9MyyQXUxb1OQ3j2xyahPPuOeyjbscsD1cbstg==, tarball: https://npm.jsr.io/~/11/@jsr/std__uuid/1.1.2.tgz}
+
+  '@logtape/logtape@2.4.2':
+    resolution: {integrity: sha512-YJyC1gEMgWmTqJTRtKkjgasEbi8/0gP7Dj8n6bL46gQIAhpTY8uXJ+1QYMOgF5asotlGMvy3G7ejXUe45Yd1MQ==}
 
   '@logtape/logtape@2.4.3':
     resolution: {integrity: sha512-EkXZ9QjKT3yTeA3HN3eCNlMJ0heTx3+WIC1RUAH68qvkqIZRwIbRSBzM7vBXSjtf4qSON9h0j9X1gvQeIywr+w==}
@@ -967,6 +1111,10 @@ packages:
     engines: {node: ^22.20 || ^24.12 || >=25}
     cpu: [x64]
     os: [linux]
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
+    engines: {node: '>= 20.19.0'}
 
   '@octokit/auth-token@6.0.0':
     resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
@@ -1038,9 +1186,184 @@ packages:
   '@octokit/types@18.0.0':
     resolution: {integrity: sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==}
 
+  '@okikio/authz@0.1.4':
+    resolution: {integrity: sha512-qv1Ib9/cwHByj9UIQbqnUTZnt7+TITXGXet3VuGnJ2dEnrmyYRy1lTI4GAYnUJ8LnDX4sqb7+zmmYdPnvm4M7g==}
+    engines: {node: '>=26'}
+
+  '@okikio/capability@0.2.0':
+    resolution: {integrity: sha512-pFb3QLUnBPyThr6zShN91pBTF9rkyxlR20X17DMcXzQyUW34exD0MVACiMc89BYaMxKc2e3eyejpiCIx/YC6lA==}
+    engines: {node: '>=26'}
+
+  '@okikio/collection@0.1.4':
+    resolution: {integrity: sha512-CJWBs7WQdYMdL98sApqUOEZkvSC5ggB9WwzGWY8sXyTwmC0LoMLQtwhykRiH+Ar/Xa+wLZijz5f+EEuoxbpUKQ==}
+    engines: {node: '>=26'}
+
+  '@okikio/context@0.1.4':
+    resolution: {integrity: sha512-KwkjSFbaL3qEgxtj/d5qiqzMVKB7HXHWnE/C4fIVQ0NMUeygGU69aLJZZ5COjQ8B9EXBJgv29fJIXVVVKf3tSA==}
+    engines: {node: '>=26'}
+
+  '@okikio/dispose@0.1.1':
+    resolution: {integrity: sha512-DtGFqnN9HJSXO60s+YJT/GiB+8ThVSBwWDHcaKfrHpaKSZyII0hAubhm2/vJR9v0hmSyEkgzOKF8UVvHKtw+qg==}
+    engines: {node: '>=26'}
+
+  '@okikio/duration@0.1.1':
+    resolution: {integrity: sha512-9btNBY2SFbJr7YU4vRL6aHAdlPc7ZuiHSPux7uZxTZQYCfrjqGnRgFMtqUOyCuuYAuNqTqKLZ/DBPhPxjYFUaA==}
+    engines: {node: '>=26'}
+
+  '@okikio/env@0.1.4':
+    resolution: {integrity: sha512-E3VgeYc/0Q3ua67ABxB22qq89z8kLtOJJI0DvYVJ9BHLt9SRGLbb/K/xAWaqk4Ok42y2BebiZ6zBA+UTKhO3cg==}
+    engines: {node: '>=26'}
+    peerDependencies:
+      valibot: ^1.4.2
+      zod: ^4.4.3
+    peerDependenciesMeta:
+      valibot:
+        optional: true
+      zod:
+        optional: true
+
+  '@okikio/hash@0.1.4':
+    resolution: {integrity: sha512-oTFC9fzdvC1IPbJkj9JER+ZVmgtvGYFPKaKP9UHEn+92OsQdlz42uqaTv7ooBkz46CVQOFAMSNY4Q1/lGP5LOw==}
+    engines: {node: '>=26'}
+
+  '@okikio/http@0.1.4':
+    resolution: {integrity: sha512-cZW1IMlZkecE8wyXA7tpgNb/k6wY3a9CCIWkFimYkywD8+Sv9At8ycVih3hGnvt8koWpcZ/0p+rVhJ7bm6k9+g==}
+    engines: {node: '>=26'}
+
+  '@okikio/observables@1.4.0':
+    resolution: {integrity: sha512-qyS+QLK0dHCzns6mSKcPCm1mBYWYCuLFT3HZmYzgH6OLNo4rVZOLeRuAa55tOMP9VBM2CpDg7VYAVXe7iKOeEQ==}
+    engines: {node: '>=20'}
+
+  '@okikio/query@0.2.0':
+    resolution: {integrity: sha512-Aov4g/2IDRUkeGGEDASES35iNPsL2QEg2rTlJk9fXdPncwhSwpssp1jNUjmaJbW7hV0NUssUoK2UXC0c1qcGpQ==}
+    engines: {node: '>=26'}
+
+  '@okikio/result@0.1.4':
+    resolution: {integrity: sha512-hcVbgQpr/mbLRJruM3V+zZi3FxHhDubuxcMVIAgT0DjLNPi6ok4YP70a5qd1jQCOq7Fb+8vZHRqESvicczXxkw==}
+    engines: {node: '>=26'}
+
+  '@okikio/runtime@0.1.4':
+    resolution: {integrity: sha512-ANDheuSPntPYUQcegU59MuHnu/qNvfCysGu47Bf3sZoQmA4+SsGKyL0H0EY+l/4Yweifh6zq9TPo2EZ8+36KuA==}
+    engines: {node: '>=26'}
+
+  '@okikio/scheduler@0.1.4':
+    resolution: {integrity: sha512-lozBgUVzHOl4IMc3cUNV395E4W/VmOuM6Sk0bpwsxq9XSIKuGGCuKpqdVzKc4j2t1J/+R0VuwcH15JVBoLrwdA==}
+    engines: {node: '>=26'}
+
+  '@okikio/schema@0.1.4':
+    resolution: {integrity: sha512-K5+e2ZIVP2/a9RymMH8RPWehoHGWWrEzU8kCUZ+AfV2TEtwKNwxbt9ga12ZcfbDvc5lWMRUQW7M40gfrFqYbYQ==}
+    engines: {node: '>=26'}
+    peerDependencies:
+      zod: ^4.4.3
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
+  '@okikio/server@0.1.4':
+    resolution: {integrity: sha512-3niptSmnbv2O3HsE2xNbX1ycJu1VRxzG8KlOPVWV4ntnwjKXbgETAuwrJrOpHZfQ0eVJ2KQRodL3U0FTk1/hnw==}
+    engines: {node: '>=26'}
+
+  '@okikio/sql@0.1.3':
+    resolution: {integrity: sha512-+rPV7OsDv0yY1qdIl/TgK543RblCOo79zKqygCxNDAhq+6l624+0TROIIHR3fvawU7yEgE315OtuwwBcKRCWVQ==}
+    engines: {node: '>=26'}
+
+  '@okikio/streams@0.1.4':
+    resolution: {integrity: sha512-/IaIDYuRXscyauE0Ed/7zLyGV1jP5avfjYuVoZAjXKc7OfGg9tKqN9bKiahL9e2fkghVFA9gep+l2UHjboHXVg==}
+    engines: {node: '>=26'}
+
+  '@okikio/task@0.1.4':
+    resolution: {integrity: sha512-qhvbEz03ohtyvVxUFSYrGvuGEvfDyuu7cNtKeESi7qvk1M39rmCtN+LXVGxl043OZrffqZ59UsXIu1GIi8yxPw==}
+    engines: {node: '>=26'}
+
+  '@okikio/telemetry@0.1.4':
+    resolution: {integrity: sha512-3wXAW+LYUw5nI9rzedt465n8Uu1J8TRRpxd8pXv9hm5cITaNt+jjrQQqBe7opWiFnq1+j5xVOip+MMg9GpwMvw==}
+    engines: {node: '>=26'}
+
   '@okikio/undent@0.3.3':
     resolution: {integrity: sha512-kj5dZUpIT/KbpTjAi2a+SwZ9DaRSBWJYrgzN65zs2sjXVjk7TLyFCPDYERUKj1Rzaup/fF9QhKe/QkajDskdkw==}
     engines: {node: '>=20'}
+
+  '@okikio/worker@0.1.4':
+    resolution: {integrity: sha512-50vFj5ymg6seurFZo4cmdZqES6fnfbLI52mdfi/Qurl89OOfOFkaW2SnuhNo899DH5ia3Avyb6cljhD42GZyKg==}
+    engines: {node: '>=26'}
+
+  '@okikio/workflow@0.1.4':
+    resolution: {integrity: sha512-DZGdwkBwdVEFagusiD6o8j4vM7ZLiJ6k0gRxA+yy3dDtVFl7corHBRuHJNdI5fuc+XqPZhD/TYMiRCmdegIAtA==}
+    engines: {node: '>=26'}
+
+  '@opentelemetry/api@1.10.0':
+    resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
+    engines: {node: '>=8.0.0'}
+
+  '@opentelemetry/context-async-hooks@3.1.1':
+    resolution: {integrity: sha512-xOosgbes1+6bHPhVnYCd3EihFN8MpafEQwzmxeZ2zKXwWwV4F4780Pb097E326RZjCHTvUkwOYnXOALTfRfHVg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.0.0 <1.11.0'
+
+  '@opentelemetry/core@3.1.1':
+    resolution: {integrity: sha512-6wc9r0zrTsAVOd/5UrZBsrHhXWNfwisolgWxd8o3Eu1HKIz8cAxQjOdGrrJB406ceFiGV+ckTcLdXzB+y/QVTA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/exporter-logs-otlp-http@0.301.2':
+    resolution: {integrity: sha512-l3K1Fp2qaxAS8wKPyjVm7/QfnvJXZZfPuGXa+AYzNeoOk6qxcZwWZhLe9SYemWxDrtPTl3Mj82diLgVzbz54Hw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-metrics-otlp-http@0.301.2':
+    resolution: {integrity: sha512-DfnOIyttIFfw+P699WIUyinro4nZUvyYUulIvi/jYmOqNiMmj7FDTbSb0pKQqBvQmN2eXekLhMB11fMqc1RSNw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-trace-otlp-http@0.301.2':
+    resolution: {integrity: sha512-mGyy0Jv/jgEnVdLME6SyxzPJgZml2vIZAJTF1/SKoM8baqDFsQSeFQ15vjo3qDxTOnbf04t2Y62oofsUy0ETDw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/otlp-exporter-base@0.301.2':
+    resolution: {integrity: sha512-XlC8Mqeqk5vY9/jXU2No4tAPDO4g7d3QqgxznctJrM1wzF/xKUiBvQwlQguGL98nEBweq2NCkXMGj4QIGSpplg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/otlp-transformer@0.301.2':
+    resolution: {integrity: sha512-Ap4MhVvrta1YAXoLKLdX9KuEy8zfupMRaDmbOFm0afxPqe56dAo2cCe52TDN6t175E6i4hnrBMzDXpnDR843eg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/resources@3.1.1':
+    resolution: {integrity: sha512-dSd0FI1rfl+WHeaZxCTCEvwv6vcmUqkOHHTGWMkmyHg+PyL/wLbCqgsGKgI0wOwT0KGy9IMPAvY85hT8IPwApA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-logs@3.1.1':
+    resolution: {integrity: sha512-Z2V826tjNXRaCP7EtaJGzNuk16o8rq8OWnYBS60tfCkGyUv3Eugrz3GIj7AiXb5MAyeeOR2PJ9EC8WjeGeAgbg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-metrics@3.1.1':
+    resolution: {integrity: sha512-QBDkERTMERMxwtH7hHbE6esoo+5Tdb79MtF9lMh1EIFlij39prkSEWlfSD2flUGGv15b0GQ1X2jj/JqG9gQBTw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-trace@3.1.1':
+    resolution: {integrity: sha512-DJZXZJu1H3kek9Kh9SqJ46yN3faiNiabnqkEtl9eVnBvs4KuK+ynmk9jOyB0NfWAXWGZlTivCf46uwiXyr2PGA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/semantic-conventions@1.45.0':
+    resolution: {integrity: sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw==}
+    engines: {node: '>=14'}
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -1053,6 +1376,10 @@ packages:
 
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
+
+  '@resvg/resvg-wasm@2.6.2':
+    resolution: {integrity: sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw==}
+    engines: {node: '>= 10'}
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     resolution: {integrity: sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ==}
@@ -1284,6 +1611,9 @@ packages:
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
 
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -1473,6 +1803,9 @@ packages:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
 
+  dejavu-fonts-ttf@2.37.3:
+    resolution: {integrity: sha512-f1hd7jJbeQa1VWcw+K2KrTXS50zTMaHpVC4XIKJpNcDeYR5ajMtj/iLlQDYNvLOKamUB3ARVVCf79lNwNVztSQ==}
+
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -1643,6 +1976,15 @@ packages:
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
+
+  temporal-polyfill@1.0.8:
+    resolution: {integrity: sha512-RCCGa0GddT099XG49ijdD0tDf86L8vfuZun1+JyJiO4Y2NP9PACQsG0OnvNPXwVLisdvhr/zqL2nhKQmXXx08A==}
+
+  temporal-spec@1.0.1:
+    resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
+
+  temporal-utils@1.0.4:
+    resolution: {integrity: sha512-4mAcgbWlaxe+gn23gk8g0iHxCVGVOhKzSCfF5HM3lfvH8BdT+/pBmH/R/E4CrIse+koUgs8ThkPzCLnui6Fi8w==}
 
   tinybench@6.1.4:
     resolution: {integrity: sha512-9APumHG7r4yOk4X4WlkmE71aZcv1gvin1czO3OQ1U9iJcFA5Ja/ygyb0vPOVHTthFozUYs8CLoLUlM8grb2lTQ==}
@@ -1840,14 +2182,14 @@ snapshots:
     optionalDependencies:
       workerd: 1.20260908.1
 
-  '@cloudflare/vitest-pool-workers@0.22.0(@cloudflare/workers-types@5.20260908.1)(@vitest/runner@3.2.4)(@vitest/snapshot@3.2.4)(vitest@5.0.0(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)))':
+  '@cloudflare/vitest-pool-workers@0.22.0(@cloudflare/workers-types@5.20260908.1)(@vitest/runner@3.2.4)(@vitest/snapshot@3.2.4)(vitest@5.0.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)))':
     dependencies:
       '@vitest/runner': 3.2.4
       '@vitest/snapshot': 3.2.4
       cjs-module-lexer: 1.2.3
       esbuild: 0.28.1
       miniflare: 5.20260815.0-alpha
-      vitest: 5.0.0(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12))
+      vitest: 5.0.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12))
       wrangler: 4.124.0(@cloudflare/workers-types@5.20260908.1)
       zod: 4.4.3
     transitivePeerDependencies:
@@ -2266,13 +2608,28 @@ snapshots:
     dependencies:
       '@jsr/std__data-structures': 1.1.2
 
+  '@jsr/std__async@1.5.1':
+    dependencies:
+      '@jsr/std__data-structures': 1.1.3
+
   '@jsr/std__bytes@1.0.6': {}
 
   '@jsr/std__cache@0.2.4': {}
 
+  '@jsr/std__cli@1.0.32':
+    dependencies:
+      '@jsr/std__fmt': 1.0.10
+      '@jsr/std__internal': 1.0.14
+
   '@jsr/std__collections@1.3.0': {}
 
+  '@jsr/std__crypto@1.1.0': {}
+
   '@jsr/std__data-structures@1.1.2':
+    dependencies:
+      '@jsr/std__assert': 1.0.19
+
+  '@jsr/std__data-structures@1.1.3':
     dependencies:
       '@jsr/std__assert': 1.0.19
 
@@ -2280,7 +2637,24 @@ snapshots:
 
   '@jsr/std__fmt@1.0.10': {}
 
+  '@jsr/std__fs@1.0.24':
+    dependencies:
+      '@jsr/std__internal': 1.0.14
+      '@jsr/std__path': 1.1.6
+
   '@jsr/std__html@1.0.7': {}
+
+  '@jsr/std__http@1.1.4':
+    dependencies:
+      '@jsr/std__cli': 1.0.32
+      '@jsr/std__encoding': 1.0.11
+      '@jsr/std__fmt': 1.0.10
+      '@jsr/std__fs': 1.0.24
+      '@jsr/std__html': 1.0.7
+      '@jsr/std__media-types': 1.1.0
+      '@jsr/std__net': 1.0.7
+      '@jsr/std__path': 1.1.6
+      '@jsr/std__streams': 1.2.0
 
   '@jsr/std__internal@1.0.14': {}
 
@@ -2294,6 +2668,8 @@ snapshots:
 
   '@jsr/std__media-types@1.1.0': {}
 
+  '@jsr/std__net@1.0.7': {}
+
   '@jsr/std__path@1.1.6':
     dependencies:
       '@jsr/std__internal': 1.0.14
@@ -2304,14 +2680,28 @@ snapshots:
     dependencies:
       '@jsr/std__bytes': 1.0.6
 
+  '@jsr/std__streams@1.2.0':
+    dependencies:
+      '@jsr/std__bytes': 1.0.6
+
   '@jsr/std__tar@0.1.10':
     dependencies:
       '@jsr/std__streams': 1.1.2
+
+  '@jsr/std__uuid@1.1.2':
+    dependencies:
+      '@jsr/std__bytes': 1.0.6
+      '@jsr/std__crypto': 1.1.0
+
+  '@logtape/logtape@2.4.2':
+    optional: true
 
   '@logtape/logtape@2.4.3': {}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
+
+  '@noble/hashes@2.5.1': {}
 
   '@octokit/auth-token@6.0.0': {}
 
@@ -2394,7 +2784,327 @@ snapshots:
     dependencies:
       '@octokit/openapi-types': 29.0.1
 
+  '@okikio/authz@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/capability': 0.2.0(zod@4.4.3)
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@standard-schema/spec': 1.1.0
+    transitivePeerDependencies:
+      - valibot
+      - zod
+
+  '@okikio/capability@0.2.0(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/dispose': 0.1.1
+      '@okikio/duration': 0.1.1
+      '@okikio/env': 0.1.4(zod@4.4.3)
+      '@okikio/observables': 1.4.0
+      '@okikio/query': 0.2.0(zod@4.4.3)
+      '@okikio/runtime': 0.1.4(zod@4.4.3)
+      '@okikio/scheduler': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+      '@std/encoding': '@jsr/std__encoding@1.0.11'
+    transitivePeerDependencies:
+      - valibot
+      - zod
+
+  '@okikio/collection@0.1.4': {}
+
+  '@okikio/context@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/dispose': 0.1.1
+      '@okikio/duration': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+      '@std/async': '@jsr/std__async@1.5.1'
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/dispose@0.1.1': {}
+
+  '@okikio/duration@0.1.1':
+    dependencies:
+      temporal-polyfill: 1.0.8
+
+  '@okikio/env@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@standard-schema/spec': 1.1.0
+    optionalDependencies:
+      zod: 4.4.3
+
+  '@okikio/hash@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@noble/hashes': 2.5.1
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/streams': 0.1.4(zod@4.4.3)
+      '@okikio/worker': 0.1.4(zod@4.4.3)
+      '@std/encoding': '@jsr/std__encoding@1.0.11'
+      '@std/uuid': '@jsr/std__uuid@1.1.2'
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/http@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/dispose': 0.1.1
+      '@okikio/duration': 0.1.1
+      '@okikio/hash': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/streams': 0.1.4(zod@4.4.3)
+      '@standard-schema/spec': 1.1.0
+      '@std/encoding': '@jsr/std__encoding@1.0.11'
+      '@std/http': '@jsr/std__http@1.1.4'
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/observables@1.4.0': {}
+
+  '@okikio/query@0.2.0(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/duration': 0.1.1
+      '@okikio/hash': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/sql': 0.1.3
+      '@standard-schema/spec': 1.1.0
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/result@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/runtime@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/dispose': 0.1.1
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/streams': 0.1.4(zod@4.4.3)
+      '@okikio/worker': 0.1.4(zod@4.4.3)
+      '@std/path': '@jsr/std__path@1.1.6'
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/scheduler@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/duration': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/result': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+      '@standard-schema/spec': 1.1.0
+      '@std/async': '@jsr/std__async@1.5.1'
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/schema@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/duration': 0.1.1
+      '@standard-schema/spec': 1.1.0
+    optionalDependencies:
+      zod: 4.4.3
+
+  '@okikio/server@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/capability': 0.2.0(zod@4.4.3)
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/duration': 0.1.1
+      '@okikio/env': 0.1.4(zod@4.4.3)
+      '@okikio/http': 0.1.4(zod@4.4.3)
+      '@okikio/query': 0.2.0(zod@4.4.3)
+      '@okikio/result': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/streams': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+      '@okikio/workflow': 0.1.4(zod@4.4.3)
+      '@standard-schema/spec': 1.1.0
+      '@std/async': '@jsr/std__async@1.5.1'
+    transitivePeerDependencies:
+      - valibot
+      - zod
+
+  '@okikio/sql@0.1.3':
+    dependencies:
+      '@okikio/duration': 0.1.1
+
+  '@okikio/streams@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/dispose': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/task@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/capability': 0.2.0(zod@4.4.3)
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/dispose': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/scheduler': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+    transitivePeerDependencies:
+      - valibot
+      - zod
+
+  '@okikio/telemetry@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/collection': 0.1.4
+      '@okikio/observables': 1.4.0
+      '@okikio/result': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+    optionalDependencies:
+      '@logtape/logtape': 2.4.2
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/context-async-hooks': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-logs-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-metrics-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-trace-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
+    transitivePeerDependencies:
+      - zod
+
   '@okikio/undent@0.3.3': {}
+
+  '@okikio/worker@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/dispose': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/result': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+    transitivePeerDependencies:
+      - zod
+
+  '@okikio/workflow@0.1.4(zod@4.4.3)':
+    dependencies:
+      '@okikio/authz': 0.1.4(zod@4.4.3)
+      '@okikio/capability': 0.2.0(zod@4.4.3)
+      '@okikio/collection': 0.1.4
+      '@okikio/context': 0.1.4(zod@4.4.3)
+      '@okikio/dispose': 0.1.1
+      '@okikio/duration': 0.1.1
+      '@okikio/observables': 1.4.0
+      '@okikio/result': 0.1.4(zod@4.4.3)
+      '@okikio/scheduler': 0.1.4(zod@4.4.3)
+      '@okikio/schema': 0.1.4(zod@4.4.3)
+      '@okikio/task': 0.1.4(zod@4.4.3)
+      '@okikio/telemetry': 0.1.4(zod@4.4.3)
+      '@std/encoding': '@jsr/std__encoding@1.0.11'
+    transitivePeerDependencies:
+      - valibot
+      - zod
+
+  '@opentelemetry/api@1.10.0':
+    optional: true
+
+  '@opentelemetry/context-async-hooks@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+    optional: true
+
+  '@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/semantic-conventions': 1.45.0
+    optional: true
+
+  '@opentelemetry/exporter-logs-otlp-http@0.301.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.1(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/exporter-metrics-otlp-http@0.301.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-exporter-base': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.1(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/otlp-exporter-base@0.301.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/otlp-transformer@0.301.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.45.0
+    optional: true
+
+  '@opentelemetry/sdk-logs@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.45.0
+    optional: true
+
+  '@opentelemetry/sdk-metrics@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+    optional: true
+
+  '@opentelemetry/sdk-trace@3.1.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.45.0
+    optional: true
+
+  '@opentelemetry/semantic-conventions@1.45.0':
+    optional: true
 
   '@oxc-project/types@0.163.0': {}
 
@@ -2409,6 +3119,8 @@ snapshots:
       supports-color: 10.2.2
 
   '@poppinss/exception@1.2.3': {}
+
+  '@resvg/resvg-wasm@2.6.2': {}
 
   '@rolldown/binding-android-arm-eabi@1.5.1':
     optional: true
@@ -2541,6 +3253,8 @@ snapshots:
 
   '@speed-highlight/core@1.2.24': {}
 
+  '@standard-schema/spec@1.1.0': {}
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -2666,6 +3380,8 @@ snapshots:
   content-type@3.0.0: {}
 
   cookie@1.1.1: {}
+
+  dejavu-fonts-ttf@2.37.3: {}
 
   detect-libc@2.1.2: {}
 
@@ -2957,6 +3673,15 @@ snapshots:
 
   supports-color@10.2.2: {}
 
+  temporal-polyfill@1.0.8:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.4
+
+  temporal-spec@1.0.1: {}
+
+  temporal-utils@1.0.4: {}
+
   tinybench@6.1.4: {}
 
   tinyexec@1.3.0: {}
@@ -3018,7 +3743,7 @@ snapshots:
       '@types/node': 26.6.12
       fsevents: 2.3.3
 
-  vitest@5.0.0(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)):
+  vitest@5.0.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(vite@7.3.2(@types/node@26.6.12)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.0.0(vite@7.3.2(@types/node@26.6.12))
@@ -3035,6 +3760,7 @@ snapshots:
       vite: 7.3.2(@types/node@26.6.12)
       why-is-node-running: 2.3.0
     optionalDependencies:
+      '@opentelemetry/api': 1.10.0
       '@types/node': 26.6.12
     transitivePeerDependencies:
       - msw

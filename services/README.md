@@ -42,4 +42,4 @@ builds/
 
 `legacy` has definitions but no handlers yet. No host uses these services yet: the live API still runs from `edge/` and `cloudflare/`.
 
-Run the tests with `deno test -A services tests`. Only the `live.test.ts` files need the network.
+Run the tests with `mise run test`. `mise run test --suite live` uses the real registries.

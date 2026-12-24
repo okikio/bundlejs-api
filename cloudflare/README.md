@@ -23,8 +23,8 @@ What is intentionally not wired yet:
 Initial commands:
 
 ```sh
-pnpm install
-pnpm dev:cloudflare
+mise run prepare
+mise run dev
 ```
 
 Bindings you still need to provision before deploy:

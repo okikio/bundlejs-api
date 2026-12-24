@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Install the dependencies. Run this first"
+set -euo pipefail
+deno install --allow-import
