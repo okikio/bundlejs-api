@@ -8,14 +8,26 @@
     ".": "./service.definitions.ts",
     "./endpoints": "./endpoints/endpoint.definitions.ts",
     "./endpoints/builds": "./endpoints/builds/definition.ts",
-    "./endpoints/engines": "./endpoints/engines/definition.ts"
+    "./endpoints/engines": "./endpoints/engines/definition.ts",
+    "./handlers": "./endpoints/endpoint.handlers.ts",
+    "./resources/bundler": "./resources/bundler.ts",
+    "./resources/builds": "./resources/builds.ts",
+    "./resources/memory": "./resources/memory.ts"
   },
   "imports": {
     "#/*": "./*"
   },
   "dependencies": {
+    "@bundle/compress": "workspace:*",
+    "@bundle/core": "workspace:*",
+    "@bundle/utils": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@okikio/collection": "0.1.4",
+    "@okikio/hash": "0.1.4",
     "@okikio/http": "0.1.4",
     "@okikio/schema": "0.1.4",
-    "@okikio/server": "0.1.4"
+    "@okikio/server": "0.1.4",
+    "@std/async": "npm:@jsr/std__async@^1.5.1",
+    "@std/cache": "npm:@jsr/std__cache@^0.2.4"
   }
 }

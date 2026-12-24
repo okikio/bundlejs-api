@@ -83,7 +83,7 @@ import type { Context } from '../context/context.ts';
 
 import { fromContext, toContext } from '../context/context.ts';
 
-import { resolve, dirname, isAbsolute } from '@bundle/utils/path';
+import { resolve, dirname, isAbsolute, extname } from '@bundle/utils/path';
 import { urlJoin, toURLPath } from '@bundle/utils/url';
 
 import { getResolverConditions } from '@bundle/utils/resolve-conditions';
@@ -486,7 +486,9 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
 
           return {
             contents: processedContent,
-            loader: inferLoader(args.path, undefined, content),
+            // The caller can name the loader for an extension, as with the `loader` option of esbuild.
+            loader: (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
+              inferLoader(args.path, undefined, content),
             resolveDir: dirname(args.path),
             pluginData: Object.assign({}, args.pluginData, {
               importer: args.path,

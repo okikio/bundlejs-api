@@ -1,0 +1,14 @@
+import { bind as create } from "./create.handler.ts";
+import { bind as inspect } from "./inspect.handler.ts";
+import { bind as link } from "./link.handler.ts";
+import { bind as modules } from "./modules.handler.ts";
+import { bind as output } from "./output.handler.ts";
+import { type Host, startFor } from "./start.ts";
+
+export type { Host } from "./start.ts";
+
+/** Connect the operations to what they borrow. */
+export function bind(host: Host) {
+  const start = startFor(host);
+  return [create(start), link(start), inspect(host.builds), output(host.builds), modules(host.builds)] as const;
+}
