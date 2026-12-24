@@ -38,7 +38,7 @@
   "dependencies": {
     "@bundle/compress": "workspace:*",
     "@bundle/utils": "workspace:*",
-    "@logtape/logtape": "npm:@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f",
+    "@logtape/logtape": "^2.4.3",
     "@std/tar": "npm:@jsr/std__tar@^0.1.10",
     "esbuild": "^0.28.2",
     "esbuild-wasm": "^0.28.2",

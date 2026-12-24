@@ -54,8 +54,8 @@ importers:
         specifier: workspace:*
         version: link:../utils
       '@logtape/logtape':
-        specifier: npm:@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f
-        version: '@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f'
+        specifier: ^2.4.3
+        version: 2.4.3
       '@std/tar':
         specifier: npm:@jsr/std__tar@^0.1.10
         version: '@jsr/std__tar@0.1.10'
@@ -176,6 +176,7 @@ packages:
 
   '@cloudflare/vitest-pool-workers@0.22.0':
     resolution: {integrity: sha512-OJv/qikkOgxnKxJ5xrLS7zuOLZhc/6iziU+llqZm4tiQf2CJUYwlMuXN68VaWIQebORd1AUx4w6A0oy8XRbuaQ==}
+    deprecated: '@cloudflare/vitest-pool-workers has been renamed to @cloudflare/vitest-plugin. This package will not receive future updates.'
     peerDependencies:
       '@vitest/runner': ^4.1.0
       '@vitest/snapshot': ^4.1.0
@@ -878,9 +879,6 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f':
-    resolution: {integrity: sha512-ntmsrzvLHIRopJYzB6BjTdoDBOZUt27kkLB+ugrI8dNeei3gLjO2w9WR0MMIRym+nR1ph/IrT2MXznr9UydWTw==, tarball: https://npm.jsr.io/~/11/@jsr/logtape__logtape/2.4.0-dev.881+28c1f35f.tgz}
-
   '@jsr/nick__dispose@1.1.0':
     resolution: {integrity: sha512-9EqjMuvRAFqNynVt/wSnyuw2izfmvGPTCnVQwEcnrCv3TmyjLwDQAhr3U1l1OExBAI7B/wgbb7MVoekcrrl0zA==, tarball: https://npm.jsr.io/~/11/@jsr/nick__dispose/1.1.0.tgz}
 
@@ -940,6 +938,9 @@ packages:
 
   '@jsr/std__tar@0.1.10':
     resolution: {integrity: sha512-ikXNVN4gBptpqTctaF0j1El/vhxv1WVw4pMC+3TAFugCDFBe2OtG3DqeDFMkWMHvJ/JGITdk/B9O5bM0bxFdeA==, tarball: https://npm.jsr.io/~/11/@jsr/std__tar/0.1.10.tgz}
+
+  '@logtape/logtape@2.4.3':
+    resolution: {integrity: sha512-EkXZ9QjKT3yTeA3HN3eCNlMJ0heTx3+WIC1RUAH68qvkqIZRwIbRSBzM7vBXSjtf4qSON9h0j9X1gvQeIywr+w==}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     resolution: {integrity: sha512-oTXEIha4SsuXdTA4Iyskj0kpdx2yVXdhd75c2v3xGrHFfVMsbhTPZU/nMPL4sWKo4pBHm3aucLaqGlF696dTyQ==}
@@ -2117,8 +2118,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@jsr/logtape__logtape@2.4.0-dev.881+28c1f35f': {}
-
   '@jsr/nick__dispose@1.1.0': {}
 
   '@jsr/opentf__obj-diff@0.12.0':
@@ -2176,6 +2175,8 @@ snapshots:
   '@jsr/std__tar@0.1.10':
     dependencies:
       '@jsr/std__streams': 1.1.2
+
+  '@logtape/logtape@2.4.3': {}
 
   '@napi-rs/lzma-linux-x64-gnu@1.5.1':
     optional: true
