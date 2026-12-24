@@ -69,6 +69,8 @@ export const view = {
 export const now = {
   build: "Use `GET /v1/builds?q=`.",
   output: "Use `GET /v1/builds?q=`, then `links.output`.",
-  modules: "Use `GET /v1/builds?q=`, then `links.modules`.",
+  warnings: "Use `GET /v1/builds?q=`, then `links.warnings`.",
+  metafile: "Use `GET /v1/builds?q=`, then `links.metafile`.",
+  analysis: "Use `GET /v1/builds?q=`, then `links.analysis`, or `links.modules` for JSON.",
   badge: "Use `GET /v1/badge?q=`.",
 } as const;

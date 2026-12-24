@@ -9,7 +9,7 @@ export const link = {
   q: schema.string({ minLength: 1, maxLength: 2_000 }),
   /** Exports to keep. Only valid with one package. */
   exports: schema.optional(schema.string({ minLength: 1, maxLength: 4_000 })),
-  engine: schema.optional(schema.oneOf(["esbuild"])),
+  engine: schema.optional(schema.oneOf(["esbuild", "rolldown"])),
   format: schema.optional(schema.oneOf(["esm", "cjs", "iife"])),
   platform: schema.optional(schema.oneOf(["browser", "node", "neutral"])),
   minify: schema.optional(schema.oneOf(["true", "false"])),

@@ -15,7 +15,15 @@ const about = {
   engine: EngineSchema,
   /** Packages with the exact versions that the build used. */
   packages: schema.array(schema.string()),
-  links: schema.object({ self: schema.string(), output: schema.string(), modules: schema.string() }),
+  links: schema.object({
+    self: schema.string(),
+    output: schema.string(),
+    modules: schema.string(),
+    warnings: schema.string(),
+    analysis: schema.string(),
+    metafile: schema.string(),
+    source: schema.string(),
+  }),
 };
 
 /** A finished build. */
@@ -24,9 +32,15 @@ export const BuildSchema = schema.object({
   state: schema.literal("done"),
   /** In bytes, so that a client can choose the unit. */
   size: schema.object({ raw: BytesSchema, compressed: BytesSchema, compression: schema.string() }),
+  /** What npm would put on disk, largest package first. Packages from JSR and URLs have no size there. */
+  install: schema.object({
+    bytes: BytesSchema,
+    packages: schema.array(schema.object({ package: schema.string(), bytes: BytesSchema })),
+  }),
   /** Milliseconds in the engine. */
   duration: schema.number({ minimum: 0 }),
-  warnings: schema.array(schema.string()),
+  /** Number of warnings. `links.warnings` has them. */
+  warnings: schema.number({ integer: true, minimum: 0 }),
 });
 
 /** A build that still runs. */
@@ -90,11 +104,19 @@ export const RegistryUnavailable = problem.define({
   extensions: ofPackage,
 });
 
+export const EngineUnavailable = problem.define({
+  id: "engine.unavailable",
+  type: type("engine-unavailable"),
+  status: 501,
+  title: "Engine unavailable",
+  description: "This server does not run that engine. `GET /v1/engines` lists the ones that it has.",
+});
+
 /** Cache time for a file. The result of an ID never changes while it is saved. */
 export const FILE_CACHE = "public, max-age=86400";
 
 /** How starting a build can end. */
 export const started = {
   responses: [Build, Running],
-  problems: [Failed, Conflict, PackageNotFound, RegistryUnavailable],
+  problems: [Failed, Conflict, PackageNotFound, EngineUnavailable, RegistryUnavailable],
 } as const;

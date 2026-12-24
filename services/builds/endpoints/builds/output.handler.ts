@@ -7,7 +7,7 @@ import { Download, Output } from "./output.definition.ts";
 
 export function bind(builds: Builds) {
   return endpoint.handler(Download, async ({ input }) => {
-    const output = await builds.output(input.param.id);
+    const output = await builds.read(input.param.id, "output");
     if (output === undefined) return problem.create(NotFound);
     return response.create(Output, output, { headers: { "cache-control": FILE_CACHE } });
   });

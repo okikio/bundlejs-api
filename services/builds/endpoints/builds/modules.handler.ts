@@ -8,7 +8,7 @@ import { List, Modules } from "./modules.definition.ts";
 export function bind(builds: Builds) {
   return endpoint.handler(List, async ({ input }) => {
     const { id } = input.param;
-    const modules = await builds.modules(id);
+    const modules = await builds.read(id, "modules");
     if (!modules) return problem.create(NotFound);
     return response.create(Modules, { id, modules: [...modules] }, { headers: { "cache-control": FILE_CACHE } });
   });

@@ -18,56 +18,58 @@ async function output(api: ReturnType<typeof open>, path: string): Promise<strin
   return await (await api.get((await reply.json()).links.output)).text();
 }
 
-describe("versions follow npm", () => {
-  it("one React for the request and react-dom", async () => {
-    await using api = open(registry(packages).cache);
-    const code = await output(api, "/v1/builds?q=react@19.2.0,react-dom@19.2.0");
-    expect(code).toContain("nineteen-two");
-    expect(code).not.toContain("nineteen-three");
-  });
+for (const engine of ["esbuild", "rolldown"]) {
+  describe(`versions follow npm, with ${engine}`, () => {
+    it("one React for the request and react-dom", async () => {
+      await using api = open(registry(packages).cache);
+      const code = await output(api, `/v1/builds?q=react@19.2.0,react-dom@19.2.0&engine=${engine}`);
+      expect(code).toContain("nineteen-two");
+      expect(code).not.toContain("nineteen-three");
+    });
 
-  it("the newest React that react-dom accepts, when the request does not name one", async () => {
-    await using api = open(registry(packages).cache);
-    expect(await output(api, "/v1/builds?q=react-dom@19.2.0")).toContain("nineteen-three");
-  });
+    it("the newest React that react-dom accepts, when the request does not name one", async () => {
+      await using api = open(registry(packages).cache);
+      expect(await output(api, `/v1/builds?q=react-dom@19.2.0&engine=${engine}`)).toContain("nineteen-three");
+    });
 
-  it("the same rule for source code", async () => {
-    await using api = open(registry(packages).cache);
-    const reply = await api.post({ source: `export * from "react@19.2.0"; export * from "react-dom";` });
-    const build = await reply.json();
-    expect(build.packages).toEqual(["react@19.2.0", "react-dom@19.2.0"]);
-    expect(await (await api.get(build.links.output)).text()).not.toContain("nineteen-three");
-  });
+    it("the same rule for source code", async () => {
+      await using api = open(registry(packages).cache);
+      const reply = await api.post({ source: `export * from "react@19.2.0"; export * from "react-dom";`, options: { engine } });
+      const build = await reply.json();
+      expect(build.packages).toEqual(["react@19.2.0", "react-dom@19.2.0"]);
+      expect(await (await api.get(build.links.output)).text()).not.toContain("nineteen-three");
+    });
 
-  it("React 18 with React DOM 19 is refused, and starts no build", async () => {
-    await using api = open(registry(packages).cache, { execute: () => Promise.reject(new Error("started")) });
-    const reply = await api.get("/v1/builds?q=react@18.2.0,react-dom@19.2.0");
-    expect(reply.status).toBe(422);
-    expect(await reply.json()).toMatchObject({
-      type: "https://bundlejs.com/problems/package-conflict",
-      messages: ["react-dom@19.2.0 needs react@^19.2.0, but the request has react@18.2.0."],
+    it("React 18 with React DOM 19 is refused, and starts no build", async () => {
+      await using api = open(registry(packages).cache, { execute: () => Promise.reject(new Error("started")) });
+      const reply = await api.get(`/v1/builds?q=react@18.2.0,react-dom@19.2.0&engine=${engine}`);
+      expect(reply.status).toBe(422);
+      expect(await reply.json()).toMatchObject({
+        type: "https://bundlejs.com/problems/package-conflict",
+        messages: ["react-dom@19.2.0 needs react@^19.2.0, but the request has react@18.2.0."],
+      });
+    });
+
+    it("two versions of one package build together", async () => {
+      await using api = open(registry(packages).cache);
+      const code = await output(api, `/v1/builds?q=clsx@2.1.1,clsx@1.2.1&engine=${engine}`);
+      expect(code).toContain("one");
+      expect(code).toContain("two");
+
+      const named = await output(api, `/v1/builds?q=named@2.0.0,named@1.0.0&engine=${engine}`);
+      expect(named).toContain("first");
+      expect(named).toContain("second");
     });
   });
-
-  it("two versions of one package build together", async () => {
-    await using api = open(registry(packages).cache);
-    const code = await output(api, "/v1/builds?q=clsx@2.1.1,clsx@1.2.1");
-    expect(code).toContain("one");
-    expect(code).toContain("two");
-
-    const named = await output(api, "/v1/builds?q=named@2.0.0,named@1.0.0");
-    expect(named).toContain("first");
-    expect(named).toContain("second");
-  });
-});
+}
 
 describe("a request that cannot work says why", () => {
-  for (const format of ["esm", "cjs", "iife"]) {
+  for (const format of ["esm", "cjs", "iife", "esm&engine=rolldown", "cjs&engine=rolldown"]) {
     it(`an export that does not exist, as ${format}`, async () => {
       await using api = open(registry(packages).cache);
       const reply = await api.get(`/v1/builds?q=clsx&exports=clsx,nope&format=${format}`);
       expect(reply.status).toBe(422);
-      expect((await reply.json()).messages.join()).toContain(`No matching export`);
+      expect((await reply.json()).messages.join()).toMatch(/No matching export|is not exported/u);
     });
   }
 
@@ -110,7 +112,11 @@ describe("a build", () => {
     await using api = open(registry(packages).cache, {
       execute: () => {
         runs++;
-        return Promise.resolve({ state: "done", output: "", modules: [], result: { size: { raw: 1, compressed: 1, compression: "gzip" }, duration: 1, warnings: [] } });
+        return Promise.resolve({
+          state: "done",
+          artifacts: { output: "", modules: [], warnings: [], metafile: {}, analysis: "" },
+          result: { size: { raw: 1, compressed: 1, compression: "gzip" }, install: { bytes: 0, packages: [] }, duration: 1, warnings: 0 },
+        });
       },
     });
     const link = await (await api.get("/v1/builds?q=clsx@2")).json();
