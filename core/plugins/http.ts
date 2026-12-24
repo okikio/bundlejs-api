@@ -24,6 +24,7 @@
  * ```
  */
 import type { ESBUILD, LocalState } from "../types.ts";
+import type { Plugin, PluginBuild } from "../engine/engine.ts";
 import type { AsyncDisposableStack } from "@bundle/utils/dispose";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
@@ -45,7 +46,7 @@ import { looksLikeJSRSpec } from "@bundle/utils/jsr-spec";
 export const HTTP_NAMESPACE = "http-url";
 
 export interface HttpResolutionState<T> extends LocalState<T> {
-  build: ESBUILD.PluginBuild
+  build: PluginBuild
 }
 
 // ============================================================================
@@ -473,7 +474,7 @@ export function HttpResolution<T>(StateContext: Context<HttpResolutionState<T>>)
  *
  * @param StateContext Context with config, assets, and filesystem
  */
-export function HttpPlugin<T>(StateContext: Context<LocalState<T>>): ESBUILD.Plugin {
+export function HttpPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   // Resolve CDN host
   const LocalConfig = fromContext("config", StateContext)!;
   const { origin: host } = LocalConfig?.cdn && !/:/.test(LocalConfig?.cdn)

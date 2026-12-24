@@ -6,7 +6,8 @@ import { encodeBase64 } from "@std/encoding/base64";
 
 import { ansi } from "@bundle/utils";
 
-import { LOGGER_INFO, dispatchEvent, getEsbuild } from "@bundle/core";
+import type { Engine } from "@bundle/core";
+import { LOGGER_INFO, dispatchEvent } from "@bundle/core";
 import { getFile } from "./gist.ts";
 import { headers } from "./constants.ts";
 import styleText from "./style.ts";;
@@ -24,7 +25,7 @@ function sanitizeShieldsIO(str: string) {
     .replace(/\s/g, "_");
 }
 
-export async function generateResult([badgeKey, badgeID]: string[], [value, resultText]: [BundleResult, string | undefined], url: URL, cached: boolean, duration: number, redis?: Redis | null) {
+export async function generateResult([badgeKey, badgeID]: string[], [value, resultText]: [BundleResult, string | undefined], url: URL, cached: boolean, duration: number, engine: Engine, redis?: Redis | null) {
   const noCache = ["/no-cache", "/clear-cache", "/delete-cache"].includes(url.pathname);
 
   const analysisQuery = url.searchParams.has("analysis") ||
@@ -131,14 +132,13 @@ export async function generateResult([badgeKey, badgeID]: string[], [value, resu
   }
 
   if (analysisQuery && value.metafile) {
-    const { analyzeMetafile } = await getEsbuild();
     const verboseAnlysis = analysisResult === "verbose";
 
     return new Response(
       generateHTMLMessages([
         ansi(
           (
-            await analyzeMetafile(value.metafile, {
+            await engine.analyze(value.metafile, {
               color: true,
               verbose: verboseAnlysis
             })

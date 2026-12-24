@@ -1,4 +1,4 @@
-import { build } from "@bundle/core";
+import { build, Esbuild } from "@bundle/core";
 import { compress } from "@bundle/compress";
 import { outdent } from "@bundle/utils/outdent";
 
@@ -17,7 +17,7 @@ const result = await build({
     },
     platform: "node",
   }
-});
+}, { engine: new Esbuild() });
 
 const { content: _content, ...size } = await compress(
   result.contents.map(x => x.contents as Uint8Array),

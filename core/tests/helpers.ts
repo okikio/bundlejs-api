@@ -14,6 +14,7 @@ import type { PackageJson } from "@bundle/utils/types";
 import type { ResolverConditionInputs } from "@bundle/utils/resolve-conditions";
 
 import { build } from "../build.ts";
+import { Esbuild } from "../engine/esbuild.ts";
 import { setFile, useFileSystem } from "../utils/filesystem.ts";
 
 // Re-export resolution functions for unit testing
@@ -71,6 +72,9 @@ export {
 // Test helpers
 // =============================================================================
 
+/** Engine that all tests in one file share. Deno gives each test file its own modules. */
+export const engine = new Esbuild();
+
 /**
  * Build a package with given config and return the result.
  *
@@ -113,7 +117,7 @@ export async function buildWithEntry(
     };
   }
 
-  return await build(merged, fs);
+  return await build(merged, { engine, files: fs });
 }
 
 /**

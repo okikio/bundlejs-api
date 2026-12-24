@@ -1,7 +1,6 @@
 import type * as ESBUILD from "esbuild";
 import type * as ESBUILD_WASM from "esbuild-wasm";
 import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
-import type { InitOptions } from "./init.ts";
 
 import type { record } from "./context/context.ts";
 import type { IFileSystem } from "./utils/filesystem.ts";
@@ -66,12 +65,7 @@ export interface RemapFalseBehavior {
   warnOnStubbedRemapFalse?: boolean;
 }
 
-export interface CommonConfigOptions extends record {
-  /**
-   * Configures how esbuild-wasm is initialized 
-   */
-  init?: InitOptions | null;
-};
+export type CommonConfigOptions = record;
 
 /**
  * Local state available to all plugins

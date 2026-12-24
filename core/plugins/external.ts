@@ -28,6 +28,7 @@
  * ```
  */
 import type { LocalState, ESBUILD } from "../types.ts";
+import type { Plugin } from "../engine/engine.ts";
 import type { CdnResolutionState } from "./cdn.ts";
 
 import { Context, fromContext, withContext } from "../context/context.ts";
@@ -172,7 +173,7 @@ export function isExternal(id: string, external: string[] = []): string | undefi
  * // import "my-native-pkg" → marked external
  * ```
  */
-export function ExternalPlugin<T>(StateContext: Context<LocalState<T>>): ESBUILD.Plugin {
+export function ExternalPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   // Convert CDN values to URL origins
   const host = fromContext("host", StateContext)!;
   const LocalConfig = fromContext("config", StateContext)!;

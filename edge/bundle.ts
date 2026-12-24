@@ -1,4 +1,4 @@
-import type { ESBUILD } from "@bundle/core";
+import type { Engine, ESBUILD } from "@bundle/core";
 import type { Config } from "./types.ts";
 import { headers } from "./constants.ts";
 
@@ -48,6 +48,7 @@ export async function bundle(
   versions: string[],
   modules: [string, "import" | "export" | (string & {})][],
   query: string,
+  engine: Engine,
   compressionModules: CompressionModules = {}
 ) {
   // Requests run at the same time in one process. Each needs its own files, or
@@ -79,7 +80,7 @@ export async function bundle(
     metafileQuery ||
     Boolean(configObj?.esbuild?.metafile);
   
-  const result = await build(configObj, fs);
+  const result = await build(configObj, { engine, files: fs });
   const end = performance.now();
 
   let resultValue: string = result.contents[0].text;
@@ -103,7 +104,7 @@ export async function bundle(
     warnings
   ] = (await Promise.allSettled([
     null, // setGist(url.href, result.outputs),
-    createNotice(result.warnings, "warning", false),
+    createNotice(engine, result.warnings, "warning", false),
   ])).map(res => {
     if (res?.status === "fulfilled") {
       return res?.value;

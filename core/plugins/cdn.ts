@@ -63,6 +63,7 @@
  */
 import type { PackageJson, FullPackageVersion } from "@bundle/utils/types";
 import type { LocalState, ESBUILD } from "@bundle/core/types";
+import type { Plugin, PluginBuild } from "../engine/engine.ts";
 
 import { Context, fromContext, withContext } from "../context/context.ts";
 
@@ -107,7 +108,7 @@ export const CDN_NAMESPACE = "cdn-url";
 
 export interface CdnResolutionState<T> extends LocalState<T> {
   origin: string;
-  build: ESBUILD.PluginBuild
+  build: PluginBuild
 }
 
 /**
@@ -894,7 +895,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
  * ];
  * ```
  */
-export function CdnPlugin<T>(StateContext: Context<LocalState<T> & { origin: string }>): ESBUILD.Plugin {
+export function CdnPlugin<T>(StateContext: Context<LocalState<T> & { origin: string }>): Plugin {
   return {
     name: CDN_NAMESPACE,
     setup(build) {

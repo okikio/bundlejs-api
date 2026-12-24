@@ -1,19 +1,21 @@
 import { afterAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import { stop } from "@bundle/core";
+import { Esbuild } from "@bundle/core";
 
 import { bundle } from "../bundle.ts";
+
+const engine = new Esbuild();
 
 /** Bundle source code that needs no packages, and return the output. */
 async function output(source: string, entry: string): Promise<string> {
   const url = new URL("https://edge.test/");
-  const [response, text] = await bundle(url, source, { entryPoints: [entry], compression: "gzip" }, [], [], "");
+  const [response, text] = await bundle(url, source, { entryPoints: [entry], compression: "gzip" }, [], [], "", engine);
   expect(response.status).toBe(200);
   return text;
 }
 
 describe("bundle", () => {
-  afterAll(stop);
+  afterAll(() => engine[Symbol.asyncDispose]());
 
   it("keeps the files of requests that run at the same time apart", async () => {
     const names = Array.from({ length: 20 }, (_, i) => `request${i}`);

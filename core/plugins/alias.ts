@@ -1,4 +1,5 @@
 import type { ESBUILD, LocalState } from "../types.ts";
+import type { Plugin, PluginBuild } from "../engine/engine.ts";
 
 import { Context, fromContext, withContext } from "../context/context.ts";
 
@@ -15,7 +16,7 @@ import { getCDNUrl } from "../utils/cdn-format.ts";
 export const ALIAS_NAMESPACE = "alias-globals";
 
 export interface AliasResolutionState<T> extends LocalState<T> {
-  build: ESBUILD.PluginBuild
+  build: PluginBuild
 }
 
 /**
@@ -75,7 +76,7 @@ export function AliasResolution<T>(StateContext: Context<AliasResolutionState<T>
  * @param host The default host origin to use if an import doesn't already have one
  * @param logger Console log
  */
-export function AliasPlugin<T>(StateContext: Context<LocalState<T>>): ESBUILD.Plugin {
+export function AliasPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   // Convert CDN values to URL origins
   const LocalConfig = fromContext("config", StateContext)!;
   const { polyfill = false, alias: aliases = {} } = LocalConfig;

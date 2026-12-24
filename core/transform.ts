@@ -1,13 +1,11 @@
 import type { CommonConfigOptions, ESBUILD } from "./types.ts";
 
-import { PLATFORM_AUTO } from "./configs/platform.ts";
-import { INIT_LOADING, LOGGER_ERROR, TRANSFORM_ERROR, dispatchEvent } from "./configs/events.ts";
+import { LOGGER_ERROR, TRANSFORM_ERROR, dispatchEvent } from "./configs/events.ts";
 
-import { fromContext } from "./context/context.ts";
 import { createConfig } from "./configs/config.ts";
 
-import { createNotice } from "./utils/create-notice.ts";
-import { init } from "./init.ts";
+import type { Esbuild } from "./engine/esbuild.ts";
+import { createNotice } from "./engine/notice.ts";
 
 export interface TransformConfig extends CommonConfigOptions {
   /* https://esbuild.github.io/api/#transform-api */
@@ -25,52 +23,29 @@ export const TRANSFORM_CONFIG: TransformConfig = {
 
     "treeShaking": true,
     "platform": "browser"
-  },
-  init: {
-    platform: PLATFORM_AUTO
   }
 };
 
 /**
- * Transforms source code using esbuild (minify, format conversion, etc.).
+ * Transform one file with esbuild: remove types, change the format or minify.
  *
- * Returns a {@link ESBUILD.TransformResult} for API consistency with
- * `build()` and `context()`. The dispose methods are no-ops since
- * `transform()` is stateless — there are no background fetches or
- * per-call resources to clean up.
+ * Returns `null` when the source is not valid. The reason goes to the log.
  *
  * @example
  * ```ts
- * await using result = await transform('export const x = 1;');
- * console.log(result?.code); // 'var x=1;export{x};'
- * ```
- *
- * @example One-shot with WASM cleanup
- * ```ts
- * const result = await transform(code);
- * // … use result …
- * await stop(); // release esbuild WASM worker when completely done
+ * const result = await transform("export const x: number = 1;", { esbuild: { loader: "ts" } }, engine);
  * ```
  */
-export async function transform(input: string | Uint8Array, opts: TransformConfig = {}): Promise<ESBUILD.TransformResult | null> {
-  if (!fromContext("initialized"))
-    dispatchEvent(INIT_LOADING);
-
+export async function transform(input: string | Uint8Array, opts: TransformConfig, engine: Esbuild): Promise<ESBUILD.TransformResult | null> {
   const LocalConfig = createConfig("transform", opts);
-
-  const { platform, version, ...initOpts } = LocalConfig.init ?? {};
-  const { transform } = await init(initOpts, [platform, version]) ?? {};
   const { define = {}, ...esbuildOpts } = LocalConfig.esbuild ?? {};
 
   // Stores content from all external outputed files, this is for checking the gzip size when dealing with CSS and other external files
   let transform_result: ESBUILD.TransformResult;
 
   try {
-    if (!transform)
-      throw new Error("Initialization failed, couldn't access esbuild transform function");
-
     try {
-      transform_result = await transform(input, {
+      transform_result = await engine.transform(input, {
         define: {
           "__NODE__": "false",
           "process.env.NODE_ENV": "\"production\"",
@@ -82,8 +57,8 @@ export async function transform(input: string | Uint8Array, opts: TransformConfi
       const fail = e as ESBUILD.TransformFailure;
       if (fail.errors) {
         // Log errors with added color info. to the virtual console
-        const asciMsgs = [...await createNotice(fail.errors, "error", false)];
-        const htmlMsgs = [...await createNotice(fail.errors, "error")];
+        const asciMsgs = [...await createNotice(engine, fail.errors, "error", false)];
+        const htmlMsgs = [...await createNotice(engine, fail.errors, "error")];
 
         dispatchEvent(LOGGER_ERROR, new Error(JSON.stringify({ asciMsgs, htmlMsgs })));
 
