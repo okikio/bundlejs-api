@@ -37,12 +37,6 @@ export const octokit = new CustomOctokit({
         `SecondaryRateLimit detected for request ${options.method} ${options.url}`
       );
     },
-    onAbuseLimit: (retryAfter: any, options: { method: any; url: any; }) => {
-      // does not retry, only logs a warning
-      octokit.log.warn(
-        `Abuse detected for request ${options.method} ${options.url}`
-      );
-    },
   },
 })
 
