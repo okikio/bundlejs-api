@@ -14,7 +14,10 @@ import type { PackageJson } from "@bundle/utils/types";
 import type { ResolverConditionInputs } from "@bundle/utils/resolve-conditions";
 
 import { build } from "../build.ts";
+import * as rolldown from "rolldown";
+import type { Engine } from "../engine/engine.ts";
 import { Esbuild } from "../engine/esbuild.ts";
+import { Rolldown } from "../engine/rolldown/rolldown.ts";
 import { setFile, useFileSystem } from "../utils/filesystem.ts";
 
 // Re-export resolution functions for unit testing
@@ -72,8 +75,12 @@ export {
 // Test helpers
 // =============================================================================
 
-/** Engine that all tests in one file share. Deno gives each test file its own modules. */
-export const engine = new Esbuild();
+/**
+ * Engine that all tests in one file share. Deno gives each test file its own modules.
+ *
+ * `ENGINE=rolldown deno test -A core/tests` runs every scenario on rolldown.
+ */
+export const engine: Engine = Deno.env.get("ENGINE") === "rolldown" ? new Rolldown(rolldown) : new Esbuild();
 
 /**
  * Build a package with given config and return the result.

@@ -11,7 +11,10 @@ import { afterEach, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 
 import { Esbuild } from "../engine/esbuild.ts";
-import { buildWithEntry, engine } from "./helpers.ts";
+import { buildWithEntry, engine as shared } from "./helpers.ts";
+
+/** The engine of the helpers, because esbuild runs once per process. */
+const engine = shared as Esbuild;
 
 const stop = () => engine[Symbol.asyncDispose]();
 

@@ -8,7 +8,7 @@ const IGNORED = new Set(["plugins", "bundle", "outdir", "loader", "color", "logL
 const SUPPORTED = new Set([
   "entryPoints", "define", "target", "platform", "external", "format", "globalName", "minify", "sourcemap",
   "treeShaking", "keepNames", "banner", "footer", "jsx", "jsxFactory", "jsxFragment", "jsxImportSource", "jsxDev",
-  "splitting", "legalComments",
+  "splitting", "legalComments", "metafile", "alias",
 ]);
 
 /** Settings that mean the same as leaving the option out. */
@@ -45,7 +45,7 @@ export function toRolldown(options: BuildInputType): { input: InputOptions; outp
       minify: options.minify ?? false,
       keepNames: options.keepNames,
       sourcemap: sourcemap === "external" ? "hidden" : sourcemap === "linked" ? true : sourcemap === "both" ? "inline" : sourcemap,
-      legalComments: legalComments === "none" ? "none" : "inline",
+      comments: { legal: legalComments !== "none" },
       banner: options.banner?.js,
       footer: options.footer?.js,
       codeSplitting: options.splitting ?? false,

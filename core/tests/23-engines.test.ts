@@ -14,8 +14,9 @@ import type { BuildInputType, Plugin } from "../engine/engine.ts";
 import { build } from "../build.ts";
 import { Rolldown } from "../engine/rolldown/rolldown.ts";
 import { setFile, useFileSystem } from "../utils/filesystem.ts";
-import { engine as esbuild } from "./helpers.ts";
+import { Esbuild } from "../engine/esbuild.ts";
 
+const esbuild = new Esbuild();
 const ENGINES = [esbuild, new Rolldown(rolldown)];
 
 /** Serve modules from memory under the namespace `memory`, and list the ones that were loaded. */
@@ -123,6 +124,33 @@ for (const engine of ENGINES) {
       expect(png).toBe("data:image/png;base64,AP+Aww==");
       expect(outputFiles.find(({ path }) => path === wasm.replace("./", "/"))?.contents).toEqual(bytes);
     });
+
+    it("describes the bundle in a metafile", async () => {
+      const { plugin } = memory({
+        "/index.ts": `import { long } from "/long.ts"; export const text = long; export { ext } from "outside";`,
+        "/long.ts": `export const long = "${"x".repeat(500)}"; export const unused = "${"y".repeat(500)}";`,
+      });
+      for (const minify of [false, true]) {
+        const { metafile, outputFiles } = await engine.build(input([plugin], { metafile: true, minify, external: ["outside"] }));
+        const output = Object.values(metafile!.outputs)[0]!;
+        expect(output.bytes).toBe(script(outputFiles).contents.length);
+        expect(output.exports.toSorted()).toEqual(["ext", "text"]);
+        expect(output.imports).toEqual([{ path: "outside", kind: "import-statement", external: true }]);
+
+        const long = output.inputs["memory:/long.ts"]!.bytesInOutput;
+        expect(long).toBeGreaterThan(450);
+        expect(long).toBeLessThanOrEqual(output.bytes);
+        expect(metafile!.inputs["memory:/index.ts"]!.imports.map(({ path }) => path)).toEqual(["memory:/long.ts", "outside"]);
+        expect(await engine.analyze(metafile!)).toMatch(/index\.js .*100\.0%[^]*memory:\/long\.ts/u);
+      }
+    });
+
+    for (const format of ["esm", "cjs"] as const) {
+      it(`reports an export that does not exist, as ${format}`, async () => {
+        const { plugin } = memory({ "/index.ts": { contents: `export { nope } from "/a.ts";`, loader: "js" }, "/a.ts": "export const a = 1;" });
+        await expect(engine.build(input([plugin], { format }))).rejects.toMatchObject({ errors: [expect.objectContaining({ text: expect.stringContaining("nope") })] });
+      });
+    }
 
     it("runs builds at the same time without mixing them", async () => {
       const names = Array.from({ length: 10 }, (_, i) => `build${i}`);

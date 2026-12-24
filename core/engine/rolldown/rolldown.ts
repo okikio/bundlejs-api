@@ -1,4 +1,4 @@
-import type { OutputAsset, OutputChunk, Plugin as RolldownPlugin, rolldown as rolldownType, VERSION } from "rolldown";
+import type { ModuleInfo, OutputAsset, OutputChunk, Plugin as RolldownPlugin, rolldown as rolldownType, VERSION } from "rolldown";
 import type { ESBUILD } from "../../types.ts";
 import type { BuildInputType, BuildOutputType, Engine } from "../engine.ts";
 
@@ -6,6 +6,7 @@ import { encodeBase64 } from "@std/encoding/base64";
 import { contentType } from "@std/media-types";
 import { basename, extname } from "@std/path/posix";
 import { Chain, FILE_NAMESPACE, type ModuleType } from "../chain.ts";
+import { report, toMetafile } from "./metafile.ts";
 import { toRolldown } from "./options.ts";
 
 /** The parts of the rolldown package that the engine needs. */
@@ -24,7 +25,8 @@ export interface RolldownModule {
  * The host passes the package, and with it chooses the binary: `rolldown` is
  * native, and `@rolldown/browser` is WASM. `core` does not depend on either.
  *
- * It cannot bundle CSS, and it has no `metafile`. Both fail with an error.
+ * It cannot bundle CSS, and fails with an error for it. It has no `metafile` of its own, so {@link toMetafile} makes
+ * one from its chunks.
  *
  * @example
  * ```ts
@@ -46,14 +48,16 @@ export class Rolldown implements Engine {
   async build(input: BuildInputType): Promise<BuildOutputType> {
     const { input: inputOptions, output: outputOptions } = toRolldown(input);
     const chain = await Chain.open(input.plugins, input);
+    const graph = new Map<string, ModuleInfo>();
     try {
-      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain)] });
+      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain, input.alias ?? {}, input.metafile ? graph : undefined)] });
       try {
         const { output } = await bundle.generate(outputOptions);
         return {
           errors: [],
           warnings: chain.warnings as ESBUILD.Message[],
           outputFiles: await Promise.all(output.map(toFile)),
+          ...input.metafile ? { metafile: toMetafile(output, graph) } : {},
         } as unknown as BuildOutputType;
       } finally {
         await bundle.close();
@@ -72,8 +76,8 @@ export class Rolldown implements Engine {
     }));
   }
 
-  analyze(): Promise<string> {
-    return Promise.reject(new Error("rolldown has no metafile, so it cannot analyze a bundle. Use esbuild for this."));
+  analyze(metafile: ESBUILD.Metafile): Promise<string> {
+    return Promise.resolve(report(metafile));
   }
 
   /** Nothing to close. Each build closes its own bundle. */
@@ -90,7 +94,7 @@ class SourceError extends Error {
 }
 
 /** One rolldown plugin that asks the whole chain. rolldown calls it for each import and each module. */
-function adapt(chain: Chain): RolldownPlugin {
+function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, ModuleInfo>): RolldownPlugin {
   /**
    * What the plugins said about each module, by rolldown's module ID. An ID is
    * only text, but the plugins need their `pluginData` back.
@@ -102,9 +106,10 @@ function adapt(chain: Chain): RolldownPlugin {
 
   return {
     name: "bundlejs",
+    ...graph ? { moduleParsed: (info) => void graph.set(info.id, info) } : {},
     async resolveId(path, importerId, { isEntry, kind }) {
       const importer = importerId === undefined ? undefined : modules.get(importerId);
-      const found = await chain.resolve(path, {
+      const found = await chain.resolve(rename(path, alias), {
         importer: importer?.path,
         namespace: importer?.namespace,
         resolveDir: importer?.resolveDir ?? "/",
@@ -148,6 +153,14 @@ function adapt(chain: Chain): RolldownPlugin {
       }
     },
   };
+}
+
+/** Replace a package name, with or without a path after it. rolldown has this option too, but only for its own resolver. */
+function rename(path: string, alias: Record<string, string>): string {
+  for (const [from, to] of Object.entries(alias)) {
+    if (path === from || path.startsWith(`${from}/`)) return to + path.slice(from.length);
+  }
+  return path;
 }
 
 /**
