@@ -5,6 +5,6 @@ export const Metafile = endpoint.get({
   id: "legacy.metafile",
   path: "/metafile",
   summary: "The esbuild metafile",
-  description: now.modules,
+  description: now.metafile,
   ...view,
 });

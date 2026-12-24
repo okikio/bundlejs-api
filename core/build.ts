@@ -66,6 +66,8 @@ export interface BuildResult extends ESBUILD.BuildResult {
 
   packageSizeArr: string[][];
   totalInstallSize: string;
+  /** Unpacked bytes of each npm package in the build, by `name@version`. */
+  installSizes: [string, number][];
 };
 
 /**
@@ -339,6 +341,7 @@ export async function formatBuildResult(_ctx: BuildResultContext) {
     // console.log({ contentsLen: contents.length })
     
     const packageSizeArr: [string, string][] = [];
+    const installSizes: [string, number][] = [];
     let totalInstallSize = 0;
 
     // Collect tarball mounts for extractedSize fallback
@@ -363,6 +366,7 @@ export async function formatBuildResult(_ctx: BuildResultContext) {
 
       if (typeof size === "number") {
         packageSizeArr.push([name, bytes.format(size)]);
+        installSizes.push([name, size]);
         totalInstallSize += size;
       }
     }
@@ -383,6 +387,7 @@ export async function formatBuildResult(_ctx: BuildResultContext) {
 
       packageSizeArr,
       totalInstallSize: bytes.format(totalInstallSize),
+      installSizes,
 
       errors: _ctx.errors,
       mangleCache: _ctx.mangleCache,

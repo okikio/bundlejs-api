@@ -1,4 +1,4 @@
-import type { Builds, JobType, ModuleType, OutcomeType, PlanType } from "./builds.ts";
+import type { ArtifactsType, Builds, JobType, OutcomeType, PlanType } from "./builds.ts";
 import { getLogger } from "@logtape/logtape";
 import { delay } from "@std/async/delay";
 import { LruCache } from "@std/cache/lru-cache";
@@ -6,7 +6,7 @@ import { LruCache } from "@std/cache/lru-cache";
 interface EntryType {
   job: JobType;
   /** Present when the build has succeeded. */
-  files?: { readonly output: string; readonly modules: readonly ModuleType[] };
+  artifacts?: ArtifactsType;
   /** Settles when the build ends. It never rejects. */
   ended: Promise<void>;
 }
@@ -43,12 +43,8 @@ export class MemoryBuilds implements Builds {
     return Promise.resolve(this.#find(id)?.job);
   }
 
-  output(id: string): Promise<string | undefined> {
-    return Promise.resolve(this.#find(id)?.files?.output);
-  }
-
-  modules(id: string): Promise<readonly ModuleType[] | undefined> {
-    return Promise.resolve(this.#find(id)?.files?.modules);
+  read<Name extends keyof ArtifactsType>(id: string, name: Name): Promise<ArtifactsType[Name] | undefined> {
+    return Promise.resolve(this.#find(id)?.artifacts?.[name]);
   }
 
   #find(id: string): EntryType | undefined {
@@ -66,7 +62,7 @@ export class MemoryBuilds implements Builds {
     try {
       const outcome = await this.#execute(plan);
       if (outcome.state === "done") {
-        entry.files = outcome;
+        entry.artifacts = outcome.artifacts;
         entry.job = { plan, state: "done", result: outcome.result };
       } else entry.job = { plan, ...outcome };
     } catch (error) {

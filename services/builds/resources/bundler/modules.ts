@@ -25,7 +25,7 @@ export function listModules({ outputs }: MetafileType): ModuleType[] {
 }
 
 /** Name the package of an input. An input is a URL or a path, after the namespace of the plugin that loaded it. */
-function locate(input: string): Omit<ModuleType, "bytes"> {
+export function locate(input: string): Omit<ModuleType, "bytes"> {
   const path = input.replace(/^(http-url|virtual-filesystem):/u, "");
   const url = URL.parse(path);
   if (!url) return { path };

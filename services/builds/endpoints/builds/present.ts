@@ -10,10 +10,18 @@ export function status(job: JobType): schema.Output<typeof StatusSchema> {
     id,
     engine: { ...engine },
     packages: [...packages],
-    links: { self, output: `${self}/output`, modules: `${self}/modules` },
+    links: {
+      self,
+      output: `${self}/output`,
+      modules: `${self}/modules`,
+      warnings: `${self}/warnings`,
+      analysis: `${self}/analysis`,
+      metafile: `${self}/metafile`,
+      source: `${self}/source`,
+    },
   };
   if (job.state === "running") return { ...about, state: "running" };
   if (job.state === "failed") return { ...about, state: "failed", messages: [...job.messages] };
-  const { size, duration, warnings } = job.result;
-  return { ...about, state: "done", size: { ...size }, duration, warnings: [...warnings] };
+  const { size, install, duration, warnings } = job.result;
+  return { ...about, state: "done", size: { ...size }, install: { bytes: install.bytes, packages: [...install.packages] }, duration, warnings };
 }

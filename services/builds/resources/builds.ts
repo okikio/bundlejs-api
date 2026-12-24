@@ -1,10 +1,12 @@
 /** What the endpoints need from a host: a place that runs a build once and remembers how it ended. */
 import type * as schema from "@okikio/schema";
 import type { ModuleSchema } from "#/endpoints/builds/modules.definition.ts";
+import type { WarningSchema } from "#/endpoints/builds/warnings.definition.ts";
 import type { OptionsSchema } from "#/endpoints/builds/create.definition.ts";
 
 export type OptionsType = schema.Output<typeof OptionsSchema>;
 export type ModuleType = schema.Output<typeof ModuleSchema>;
+export type WarningType = schema.Output<typeof WarningSchema>;
 
 /** One exact build. Everything that can change the output is in here, and `id` is the hash of it. */
 export interface PlanType {
@@ -24,7 +26,23 @@ export interface ResultType {
   readonly size: { readonly raw: number; readonly compressed: number; readonly compression: string };
   /** Milliseconds in the engine. */
   readonly duration: number;
-  readonly warnings: readonly string[];
+  /** What npm would put on disk. Packages from JSR and URLs have no size there. */
+  readonly install: { readonly bytes: number; readonly packages: readonly { readonly package: string; readonly bytes: number }[] };
+  /** Number of warnings. */
+  readonly warnings: number;
+}
+
+/** Files of a finished build. They can be large, so a host saves them apart from the state. */
+export interface ArtifactsType {
+  /** The bundled JavaScript. */
+  readonly output: string;
+  /** What is in it, largest first. */
+  readonly modules: readonly ModuleType[];
+  readonly warnings: readonly WarningType[];
+  /** Inputs, outputs and imports, in the format of esbuild. Nothing here reads it, so it has no type. */
+  readonly metafile: unknown;
+  /** The same as a report for people. */
+  readonly analysis: string;
 }
 
 /** State of a build. It is plain JSON, so that a host can save it. */
@@ -38,7 +56,7 @@ export type JobType =
 
 /** What the bundler returns for a plan. */
 export type OutcomeType =
-  | { readonly state: "done"; readonly result: ResultType; readonly output: string; readonly modules: readonly ModuleType[] }
+  | { readonly state: "done"; readonly result: ResultType; readonly artifacts: ArtifactsType }
   | { readonly state: "failed"; readonly messages: readonly string[] };
 
 /** The only part of this service that depends on the platform. A server uses memory, Cloudflare a Durable Object. */
@@ -51,8 +69,6 @@ export interface Builds {
    */
   run(plan: PlanType, wait: number): Promise<JobType>;
   get(id: string): Promise<JobType | undefined>;
-  /** The file of a finished build. */
-  output(id: string): Promise<string | undefined>;
-  /** What is in the file of a finished build, largest first. */
-  modules(id: string): Promise<readonly ModuleType[] | undefined>;
+  /** Get one file of a finished build. */
+  read<Name extends keyof ArtifactsType>(id: string, name: Name): Promise<ArtifactsType[Name] | undefined>;
 }

@@ -4,12 +4,15 @@ import { create } from "@bundle/builds/handlers";
 import { run } from "@bundle/builds/resources/bundler";
 import { MemoryBuilds } from "@bundle/builds/resources/memory";
 import { Esbuild } from "@bundle/core";
+import { Rolldown } from "@bundle/core/engine/rolldown";
+import * as rolldown from "rolldown";
 
 /** The real service and engine, with a cache that the test chooses. `execute` replaces the engine. */
-export function open(cache: FetchCache, { wait = 30_000, execute }: { wait?: number; execute?: (plan: PlanType) => Promise<OutcomeType> } = {}) {
-  const engine = new Esbuild();
-  const builds = new MemoryBuilds(execute ?? ((plan) => run(plan, { engine, cache })));
-  const service = create({ builds, engine, cache, wait });
+export function open(cache: FetchCache, { wait = 30_000, execute, engines: names = ["esbuild", "rolldown"] }: { wait?: number; engines?: string[]; execute?: (plan: PlanType) => Promise<OutcomeType> } = {}) {
+  const esbuild = new Esbuild();
+  const engines = [esbuild, new Rolldown(rolldown)].filter(({ name }) => names.includes(name));
+  const builds = new MemoryBuilds(execute ?? ((plan) => run(plan, { engines, cache })));
+  const service = create({ builds, engines, cache, wait });
   const send = (path: string, init?: RequestInit) => service.fetch(new Request(`https://builds.internal${path}`, init));
   return {
     fetch: (request: Request) => service.fetch(request),
@@ -17,7 +20,7 @@ export function open(cache: FetchCache, { wait = 30_000, execute }: { wait?: num
     post: (body: unknown) => send("/v1/builds", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } }),
     async [Symbol.asyncDispose]() {
       await service[Symbol.asyncDispose]();
-      await engine[Symbol.asyncDispose]();
+      await esbuild[Symbol.asyncDispose]();
     },
   };
 }

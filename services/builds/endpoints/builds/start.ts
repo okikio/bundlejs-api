@@ -2,13 +2,13 @@ import type { Tools } from "#/resources/bundler.ts";
 import type { Builds, JobType } from "#/resources/builds.ts";
 import * as problem from "@okikio/http/problem";
 import * as response from "@okikio/http/response";
-import { Build, Conflict, Failed, PackageNotFound, RegistryUnavailable, Running } from "./contracts.ts";
+import { Build, Conflict, EngineUnavailable, Failed, PackageNotFound, RegistryUnavailable, Running } from "./contracts.ts";
 import { plan, type RequestType } from "./plan.ts";
 import { status } from "./present.ts";
 import { ConflictError, PackageError, RegistryError } from "./versions.ts";
 
 /** What this service borrows from its host. The host closes these. */
-export interface Host extends Pick<Tools, "engine" | "cache"> {
+export interface Host extends Pick<Tools, "engines" | "cache"> {
   readonly builds: Builds;
   /** How long a request waits for its build before it gets a progress URL, in milliseconds. */
   readonly wait: number;
@@ -18,8 +18,11 @@ export interface Host extends Pick<Tools, "engine" | "cache"> {
 const RETRY_AFTER = "2";
 
 /** Run a request, for `POST` and for a link. Both give the same reply. */
-export function startFor({ builds, engine, cache, wait }: Host) {
+export function startFor({ builds, engines, cache, wait }: Host) {
   return async (request: RequestType, headers: Record<string, string> = {}) => {
+    const engine = engines.find(({ name }) => name === request.options.engine);
+    if (!engine) return problem.create(EngineUnavailable);
+
     let job: JobType;
     try {
       job = await builds.run(await plan(request, { name: engine.name, version: engine.version }, cache), wait);

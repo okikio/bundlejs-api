@@ -19,7 +19,8 @@ const PackageSchema = schema.object({
 
 /** The only defaults of `/v1`. To change one, make a new API version, because it changes the size of every build. */
 export const OptionsSchema = schema.object({
-  engine: schema.defaults(schema.oneOf(["esbuild"]), () => "esbuild" as const),
+  /** rolldown often gives a smaller file, and cannot bundle CSS. */
+  engine: schema.defaults(schema.oneOf(["esbuild", "rolldown"]), () => "esbuild" as const),
   format: schema.defaults(schema.oneOf(["esm", "cjs", "iife"]), () => "esm" as const),
   platform: schema.defaults(schema.oneOf(["browser", "node", "neutral"]), () => "browser" as const),
   minify: schema.defaults(schema.boolean(), () => true),

@@ -13,16 +13,17 @@ export type { Host } from "./builds/handler.ts";
  *
  * @example
  * ```ts
- * await using engine = new Esbuild();
+ * await using esbuild = new Esbuild();
+ * const engines = [esbuild, new Rolldown(rolldown)];
  * const cache = new FetchCache();
- * const builds = new MemoryBuilds((plan) => run(plan, { engine, cache }));
- * await using service = create({ builds, engine, cache, wait: 10_000 });
+ * const builds = new MemoryBuilds((plan) => run(plan, { engines, cache }));
+ * await using service = create({ builds, engines, cache, wait: 10_000 });
  * const reply = await service.fetch(new Request("https://builds.internal/v1/builds?q=react"));
  * ```
  */
 export function create(host: Host) {
   const implementation = service.implement(Definition, {
-    endpoints: [...builds.bind(host), ...engines.bind(host.engine)],
+    endpoints: [...builds.bind(host), ...engines.bind(host.engines)],
   });
   return service.create(service.compile(implementation), { host: {} });
 }
