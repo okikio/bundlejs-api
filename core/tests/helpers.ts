@@ -16,7 +16,7 @@ import type { ResolverConditionInputs } from "@bundle/utils/resolve-conditions";
 import { build } from "../build.ts";
 import * as rolldown from "rolldown";
 import type { Engine } from "../engine/engine.ts";
-import { Esbuild } from "../engine/esbuild.ts";
+import { Esbuild } from "../engine/esbuild/esbuild.ts";
 import { Rolldown } from "../engine/rolldown/rolldown.ts";
 import { setFile, useFileSystem } from "../utils/filesystem.ts";
 

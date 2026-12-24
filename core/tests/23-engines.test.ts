@@ -14,7 +14,7 @@ import type { BuildInputType, Plugin } from "../engine/engine.ts";
 import { build } from "../build.ts";
 import { Rolldown } from "../engine/rolldown/rolldown.ts";
 import { setFile, useFileSystem } from "../utils/filesystem.ts";
-import { Esbuild } from "../engine/esbuild.ts";
+import { Esbuild } from "../engine/esbuild/esbuild.ts";
 
 const esbuild = new Esbuild();
 const ENGINES = [esbuild, new Rolldown(rolldown)];
@@ -147,7 +147,7 @@ for (const engine of ENGINES) {
 
     it("leaves out the default export of a package that has none", async () => {
       const { plugin } = memory({
-        "/index.ts": `export * from "/a.ts";\nexport { default } from "/a.ts";\nexport { default as second } from "/b.ts";\nexport { default as third } from "/c.ts";`,
+        "/index.ts": `export * from "/a.ts"; export { default } from "/a.ts";\nexport { default as second } from "/b.ts";\nexport { default as third } from "/c.ts";`,
         "/a.ts": "export const a = 1;",
         "/b.ts": "export default 2;",
         "/c.ts": { contents: "module.exports = 3;", loader: "js" },

@@ -1743,7 +1743,7 @@ write: false,        // Output to memory, not filesystem
 outdir: "/",
 ```
 
-> **WASM loading.** `Esbuild` in [core/engine/esbuild.ts](../core/engine/esbuild.ts) always runs esbuild as WebAssembly. By default it decodes and compiles the binary inside this package. A host that cannot compile WASM, such as Cloudflare Workers, passes a compiled module: `new Esbuild({ wasm })`. WASM is roughly 2 to 5 times slower than the native binary, but it runs wherever JavaScript runs.
+> **WASM loading.** `Esbuild` in [core/engine/esbuild/esbuild.ts](../core/engine/esbuild/esbuild.ts) always runs esbuild as WebAssembly. By default it decodes and compiles the binary inside this package. A host that cannot compile WASM, such as Cloudflare Workers, passes a compiled module: `new Esbuild({ wasm })`. WASM is roughly 2 to 5 times slower than the native binary, but it runs wherever JavaScript runs.
 
 
 ## Resource Lifecycle & Explicit Resource Management

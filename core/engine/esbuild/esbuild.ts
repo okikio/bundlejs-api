@@ -1,10 +1,16 @@
-import type { ESBUILD } from "../types.ts";
-import type { BuildInputType, BuildOutputType, Engine } from "./engine.ts";
+import type { ESBUILD } from "../../types.ts";
+import type { BuildInputType, BuildOutputType, Engine } from "../engine.ts";
 
-import * as esbuild from "esbuild-wasm";
-import { INIT_COMPLETE, INIT_ERROR, INIT_START, dispatchEvent } from "../configs/events.ts";
+import * as bundled from "esbuild-wasm";
+import { INIT_COMPLETE, INIT_ERROR, INIT_START, dispatchEvent } from "../../configs/events.ts";
+
+/** The parts of the `esbuild-wasm` package that the engine needs. */
+export type EsbuildModule = Pick<typeof bundled, "version" | "initialize" | "build" | "context" | "transform" | "formatMessages" | "analyzeMetafile" | "stop">;
 
 export interface EsbuildOptions {
+  /** Another version of the `esbuild-wasm` package. It needs the `wasm` of the same version. */
+  module?: EsbuildModule;
+
   /**
    * The esbuild binary. Pass a compiled module on hosts that cannot compile
    * WASM, such as Cloudflare Workers. By default the copy inside this package
@@ -26,9 +32,9 @@ export interface EsbuildOptions {
  * It starts with the first build, and builds that arrive during the start wait
  * for it. After disposal, the next build starts it again.
  *
- * esbuild keeps one service per process, whatever the number of `Esbuild`
- * objects. Create one per process and share it: a second one fails to start
- * while the first one runs.
+ * esbuild keeps one service per copy of its package, whatever the number of
+ * `Esbuild` objects. Create one per version and share it: a second one fails to
+ * start while the first one runs.
  *
  * @example
  * ```ts
@@ -38,13 +44,17 @@ export interface EsbuildOptions {
  */
 export class Esbuild implements Engine {
   readonly name = "esbuild";
-  readonly version: string = esbuild.version;
+  readonly version: string;
+  readonly #esbuild: EsbuildModule;
   readonly #options: EsbuildOptions;
   /** Set as soon as a start begins, so that later callers join it. */
   #started?: Promise<void>;
 
   constructor(options: EsbuildOptions = {}) {
+    if (options.module && !options.wasm) throw new TypeError("Another version of esbuild needs its own `wasm`.");
     this.#options = options;
+    this.#esbuild = options.module ?? bundled;
+    this.version = this.#esbuild.version;
   }
 
   /** Start esbuild before the first build, for example while a server warms up. */
@@ -59,29 +69,29 @@ export class Esbuild implements Engine {
 
   async build(input: BuildInputType): Promise<BuildOutputType> {
     await this.start();
-    return await esbuild.build({ ...input, write: false });
+    return await this.#esbuild.build({ ...input, write: false });
   }
 
   /** Create a build that can run again after its files change. Other engines do not have this. */
   async context(input: BuildInputType): Promise<ESBUILD.BuildContext> {
     await this.start();
-    return await esbuild.context({ ...input, write: false }) as ESBUILD.BuildContext;
+    return await this.#esbuild.context({ ...input, write: false }) as ESBUILD.BuildContext;
   }
 
   /** Transform one file without a bundle. Other engines do not have this. */
   async transform(source: string | Uint8Array, options: ESBUILD.TransformOptions): Promise<ESBUILD.TransformResult> {
     await this.start();
-    return await esbuild.transform(source, options);
+    return await this.#esbuild.transform(source, options);
   }
 
   async format(messages: ESBUILD.PartialMessage[], options: ESBUILD.FormatMessagesOptions): Promise<string[]> {
     await this.start();
-    return await esbuild.formatMessages(messages, options);
+    return await this.#esbuild.formatMessages(messages, options);
   }
 
   async analyze(metafile: ESBUILD.Metafile, options?: ESBUILD.AnalyzeMetafileOptions): Promise<string> {
     await this.start();
-    return await esbuild.analyzeMetafile(metafile, options);
+    return await this.#esbuild.analyzeMetafile(metafile, options);
   }
 
   /** Stop esbuild and free its memory. Builds that still run fail. */
@@ -93,13 +103,13 @@ export class Esbuild implements Engine {
     if (!started || this.#started !== started) return;
 
     this.#started = undefined;
-    await esbuild.stop();
+    await this.#esbuild.stop();
   }
 
   async #initialize(): Promise<void> {
     dispatchEvent(INIT_START);
     const worker = this.#options.worker ?? ("Worker" in globalThis && !("Deno" in globalThis));
-    await esbuild.initialize({ wasmModule: this.#options.wasm ?? await compile(), worker });
+    await this.#esbuild.initialize({ wasmModule: this.#options.wasm ?? await compile(), worker });
     dispatchEvent(INIT_COMPLETE);
   }
 }

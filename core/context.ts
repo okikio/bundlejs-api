@@ -1,7 +1,7 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 import type { BuildHost, DisposableBuildResult } from "./build.ts";
-import type { Esbuild } from "./engine/esbuild.ts";
+import type { Esbuild } from "./engine/esbuild/esbuild.ts";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";

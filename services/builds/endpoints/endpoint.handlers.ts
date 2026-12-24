@@ -14,7 +14,7 @@ export type { Host } from "./builds/handler.ts";
  * @example
  * ```ts
  * await using esbuild = new Esbuild();
- * const engines = [esbuild, new Rolldown(rolldown, { css: esbuild })];
+ * await using engines = createEngines([esbuild, new Rolldown(rolldown, { css: esbuild })]);
  * const cache = new FetchCache();
  * const builds = new MemoryBuilds((plan) => run(plan, { engines, cache }));
  * await using service = create({ builds, engines, cache, wait: 10_000 });

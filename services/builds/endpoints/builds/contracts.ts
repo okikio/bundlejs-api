@@ -111,7 +111,7 @@ export const EngineUnavailable = problem.define({
   type: type("engine-unavailable"),
   status: 501,
   title: "Engine unavailable",
-  description: "This server does not run that engine. `GET /v1/engines` lists the ones that it has.",
+  description: "This server does not run that engine or version. `GET /v1/engines` lists the ones that it has.",
 });
 
 /** Cache time for a file. The result of an ID never changes while it is saved. */

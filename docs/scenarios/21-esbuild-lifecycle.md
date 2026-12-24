@@ -2,7 +2,7 @@
 
 A server gets requests before esbuild has started. esbuild accepts one `initialize()` for each process and rejects a second one with `Cannot call "initialize" more than once`. If each request started esbuild itself, only the first request would succeed.
 
-`Esbuild` in `core/engine/esbuild.ts` keeps the promise of the start in a private field. It sets the field before the first `await`, so each later caller finds the promise and waits for it. The host creates one `Esbuild` and passes it to every build.
+`Esbuild` in `core/engine/esbuild/esbuild.ts` keeps the promise of the start in a private field. It sets the field before the first `await`, so each later caller finds the promise and waits for it. The host creates one `Esbuild` and passes it to every build.
 
 | Situation | Result |
 |---|---|

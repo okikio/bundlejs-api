@@ -172,7 +172,7 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
 }
 
 /** `export { default } from "x"` and `export { default as y } from "x"`, as a statement of its own. */
-const DEFAULT_EXPORT = /^export\s*\{\s*default(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*(["'])(?<specifier>[^"'\n]+)\1;?/gmu;
+const DEFAULT_EXPORT = /(?<![\w$.])export\s*\{\s*default(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*(["'])(?<specifier>[^"'\n]+)\1;?/gu;
 
 /**
  * Remove a default export from an entry file when the package has none.
