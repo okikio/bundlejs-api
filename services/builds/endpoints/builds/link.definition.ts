@@ -5,7 +5,7 @@ import { started, type } from "./contracts.ts";
 
 /** A build as text, for links and badges. Lists use commas. */
 export const link = {
-  /** Packages, such as `react,react-dom@19/client`. */
+  /** Packages, such as `react,react-dom@19/client`, or URLs. Write a comma in a URL as `%2C`, encoded once more. */
   q: schema.string({ minLength: 1, maxLength: 2_000 }),
   /** Exports to keep. Only valid with one package. */
   exports: schema.optional(schema.string({ minLength: 1, maxLength: 4_000 })),
@@ -15,6 +15,11 @@ export const link = {
   minify: schema.optional(schema.oneOf(["true", "false"])),
   target: schema.optional(schema.string({ maxLength: 40 })),
   external: schema.optional(schema.string({ maxLength: 4_000 })),
+  cdn: schema.optional(schema.string({ maxLength: 2_000 })),
+  registry: schema.optional(schema.string({ maxLength: 2_000 })),
+  polyfill: schema.optional(schema.oneOf(["true", "false"])),
+  jsx: schema.optional(schema.oneOf(["transform", "automatic", "preserve"])),
+  sourcemap: schema.optional(schema.oneOf(["true", "false"])),
   compression: schema.optional(schema.oneOf(["gzip", "brotli", "zstd", "lz4"])),
 };
 export const LinkSchema = schema.object(link);

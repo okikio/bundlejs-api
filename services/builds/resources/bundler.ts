@@ -4,7 +4,7 @@ import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { OutcomeType, PlanType, WarningType } from "./builds.ts";
 import { compress } from "@bundle/compress";
 import { build, setFile, useFileSystem } from "@bundle/core";
-import { listModules, locate } from "./bundler/modules.ts";
+import { listModules, locate, type MountsType } from "./bundler/modules.ts";
 
 /** Live parts that a host lends to each build. */
 export interface Tools {
@@ -22,7 +22,7 @@ export const STRICT = ".strict";
 export async function run(plan: PlanType, { engines, cache, compressors }: Tools): Promise<OutcomeType> {
   const engine = engines.find(({ name }) => name === plan.engine.name);
   if (!engine) throw new Error(`This host does not run ${plan.engine.name}.`);
-  const { format, platform, minify, target, external, compression } = plan.options;
+  const { format, platform, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression } = plan.options;
   const files = await useFileSystem();
   for (const [path, content] of Object.entries(plan.files)) await setFile(files, path, content);
 
@@ -31,8 +31,11 @@ export async function run(plan: PlanType, { engines, cache, compressors }: Tools
     await using built = await build({
       entryPoints: [plan.entry],
       installed: plan.installed,
+      cdn, alias: { ...alias }, polyfill,
+      registry: { registry, scopedRegistries: { ...registries } },
       esbuild: {
-        format, platform, minify, target: [target], external: [...external],
+        format, platform, minify, target: [target], external: [...external], define: { ...define }, jsx, jsxImportSource,
+        sourcemap: sourcemap ? "external" : false,
         loader: { [STRICT]: "js" },
         logLevel: "silent",
         metafile: true,
@@ -40,6 +43,7 @@ export async function run(plan: PlanType, { engines, cache, compressors }: Tools
     }, { engine, files, cache });
     const duration = performance.now() - started;
 
+    const outputs = built.outputs.map(({ path, contents }) => ({ path: path.replace(/^\//u, ""), contents: contents as Uint8Array<ArrayBuffer> }));
     const output = built.contents.find(({ path }) => path.endsWith(".js"));
     if (!output || !built.metafile) throw new Error("The engine returned no JavaScript or no metafile.");
 
@@ -49,13 +53,15 @@ export async function run(plan: PlanType, { engines, cache, compressors }: Tools
       state: "done",
       artifacts: {
         output: output.text,
-        modules: listModules(built.metafile),
-        warnings: built.warnings.map(toWarning),
+        files: Object.fromEntries(outputs.map(({ path, contents }) => [path, contents])),
+        modules: listModules(built.metafile, built.mounts),
+        warnings: built.warnings.map((warning) => toWarning(warning, built.mounts)),
         metafile: built.metafile,
         analysis: await engine.analyze(built.metafile, { color: false }),
       },
       result: {
         size: { raw: size.rawUncompressedSize, compressed: size.rawCompressedSize, compression },
+        files: outputs.map(({ path, contents }) => ({ path, bytes: contents.length })),
         duration,
         install: { bytes: install.reduce((sum, { bytes }) => sum + bytes, 0), packages: install },
         warnings: built.warnings.length,
@@ -68,6 +74,6 @@ export async function run(plan: PlanType, { engines, cache, compressors }: Tools
   }
 }
 
-function toWarning({ text, location }: ESBUILD.Message): WarningType {
-  return { text, ...location ? { ...locate(location.file), line: location.line, column: location.column } : {} };
+function toWarning({ text, location }: ESBUILD.Message, mounts: MountsType): WarningType {
+  return { text, ...location ? { ...locate(location.file, mounts), line: location.line, column: location.column } : {} };
 }

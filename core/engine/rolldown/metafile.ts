@@ -5,7 +5,7 @@ import { format } from "@std/fmt/bytes";
 type InputsType = ESBUILD.Metafile["inputs"];
 type OutputType = ESBUILD.Metafile["outputs"][string];
 
-/** `\0` marks a module that is not a file. esbuild has no such mark, so readers of a metafile do not expect it. */
+/** rolldown marks its own runtime with `\0`. esbuild has no such mark, so readers of a metafile do not expect it. */
 const toPath = (id: string) => id.replace(/^\0/u, "");
 
 /**

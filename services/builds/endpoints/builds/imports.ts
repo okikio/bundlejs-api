@@ -4,8 +4,11 @@ import { parsePackageName } from "@bundle/utils/parse-package-name";
 /** The text after `from`, `import` or `import(`. */
 const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*(["'])(?<specifier>[^"'\n]+)\1/gu;
 
-/** A URL, a path, `#private` or another scheme, such as `node:`. The core resolves these itself. */
-const OTHER = /^(?:[./#]|(?!jsr:)[a-z][\w.+-]*:)/iu;
+/** A path, `#private`, or a scheme without a file behind it. The core resolves these itself. */
+const OTHER = /^(?:[./#]|(?:node|data|blob|virtual):)/iu;
+
+/** A source that is not a plain npm name, such as `jsr:`, `unpkg:` or a URL. */
+const PREFIX = /^[a-z][\w.+-]*:/iu;
 
 /**
  * List the packages that a source file imports.
@@ -18,7 +21,7 @@ export function imports(source: string, external: readonly string[]): string[] {
   for (const { groups } of source.matchAll(IMPORT)) {
     const specifier = groups!.specifier!;
     if (OTHER.test(specifier) || isBuiltin(specifier)) continue;
-    const name = specifier.startsWith("jsr:") ? specifier : parsePackageName(specifier, { ignoreError: true }).name;
+    const name = PREFIX.test(specifier) ? specifier : parsePackageName(specifier, { ignoreError: true }).name;
     if (!name || external.includes(name) || external.includes(specifier)) continue;
     found.add(specifier);
   }

@@ -114,8 +114,8 @@ describe("a build", () => {
         runs++;
         return Promise.resolve({
           state: "done",
-          artifacts: { output: "", modules: [], warnings: [], metafile: {}, analysis: "" },
-          result: { size: { raw: 1, compressed: 1, compression: "gzip" }, install: { bytes: 0, packages: [] }, duration: 1, warnings: 0 },
+          artifacts: { output: "", files: {}, modules: [], warnings: [], metafile: {}, analysis: "" },
+          result: { files: [], size: { raw: 1, compressed: 1, compression: "gzip" }, install: { bytes: 0, packages: [] }, duration: 1, warnings: 0 },
         });
       },
     });

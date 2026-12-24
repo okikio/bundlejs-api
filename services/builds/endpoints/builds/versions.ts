@@ -1,7 +1,7 @@
 /** Refuse versions that npm would refuse. */
-import type { FetchCache } from "@bundle/utils/fetch-and-cache";
-import type { PinnedType } from "@bundle/utils/pin";
+import type { PinnedType, PinOptions } from "@bundle/utils/pin";
 import { getPackageOfVersion } from "@bundle/utils/npm-search";
+import { getRegistryForPackage } from "@bundle/utils/npmrc";
 import { ask, REGISTRY } from "@bundle/utils/pin";
 import { satisfies, tryParse, tryParseRange } from "@bundle/utils/semver";
 
@@ -17,12 +17,12 @@ export class ConflictError extends Error {
  *
  * npm stops with `ERESOLVE` for these. A bundle with two copies would build, and fail in the browser.
  */
-export async function checkPeers(pinned: readonly PinnedType[], cache: FetchCache): Promise<void> {
+export async function checkPeers(pinned: readonly PinnedType[], { cache, registry }: PinOptions): Promise<void> {
   const npm = pinned.filter(({ registry }) => registry === "npm");
   if (npm.length < 2) return;
 
   const messages = await Promise.all(npm.map(async ({ name, version, specifier }) => {
-    const manifest = await ask(specifier, () => getPackageOfVersion(`${name}@${version}`, REGISTRY, { cache }));
+    const manifest = await ask(specifier, () => getPackageOfVersion(`${name}@${version}`, getRegistryForPackage(name, registry, REGISTRY), { cache }));
     return Object.entries(manifest.peerDependencies ?? {}).flatMap(([peer, range]) => {
       const copies = npm.filter((other) => other.name === peer);
       if (!copies.length || copies.some((copy) => accepts(range, copy.version))) return [];

@@ -55,7 +55,7 @@ export class Rolldown implements Engine {
         const { output } = await bundle.generate(outputOptions);
         return {
           errors: [],
-          warnings: chain.warnings as ESBUILD.Message[],
+          warnings: distinct(chain.warnings) as ESBUILD.Message[],
           outputFiles: await Promise.all(output.map(toFile)),
           ...input.metafile ? { metafile: toMetafile(output, graph) } : {},
         } as unknown as BuildOutputType;
@@ -192,11 +192,11 @@ function rename(path: string, alias: Record<string, string>): string {
 }
 
 /**
- * ID that is unique for a module. `\0` tells rolldown's own resolver and other
- * tools that it is not a file on disk.
+ * ID that is unique for a module. rolldown's own resolver never sees it, so it does not need the usual `\0` in front.
+ * With `\0`, rolldown leaves the module out of the source map.
  */
 function toId({ namespace, path, suffix }: ESBUILD.ResolveResult): string {
-  return `${namespace === FILE_NAMESPACE ? "" : `\0${namespace}:`}${path}${suffix}`;
+  return `${namespace === FILE_NAMESPACE ? "" : `${namespace}:`}${path}${suffix}`;
 }
 
 /**
@@ -218,6 +218,11 @@ const toText = (contents: string | Uint8Array) => typeof contents === "string" ?
 async function digest(bytes: Uint8Array): Promise<string> {
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
   return Array.from(hash.subarray(0, 4), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** rolldown can ask twice for one import, and then a plugin warns twice. */
+function distinct(messages: ESBUILD.PartialMessage[]): ESBUILD.PartialMessage[] {
+  return [...new Map(messages.map((message) => [JSON.stringify([message.text, message.location]), message])).values()];
 }
 
 async function toFile(file: OutputAsset | OutputChunk): Promise<ESBUILD.OutputFile> {

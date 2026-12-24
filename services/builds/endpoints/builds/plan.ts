@@ -1,8 +1,9 @@
 /** Turn a request into one exact build: choose versions, check that they fit, and write the entry file. */
 import type * as schema from "@okikio/schema";
 import type { FetchCache } from "@bundle/utils/fetch-and-cache";
+import type { RegistryConfig } from "@bundle/utils/npmrc";
 import type { RequestSchema } from "./create.definition.ts";
-import type { PlanType } from "#/resources/builds.ts";
+import type { OptionsType, PlanType } from "#/resources/builds.ts";
 import * as json from "@okikio/collection/record/json";
 import { sha256 } from "@okikio/hash/digest";
 import { type PinnedType, pin } from "@bundle/utils/pin";
@@ -13,17 +14,19 @@ import { imports } from "./imports.ts";
 export type RequestType = schema.Output<typeof RequestSchema>;
 
 /** Part of each ID. Change it when the same request starts to give another output. */
-const REVISION = 1;
+const REVISION = 2;
 
 /** Longest plan that can be hashed, in bytes. Larger than the longest source, so it only guards against a mistake. */
 const MAX_PLAN = 8_000_000;
 
 export async function plan(request: RequestType, engine: PlanType["engine"], cache: FetchCache): Promise<PlanType> {
   // Plain objects, because a host can send a plan to another process, and schema output has no prototype.
-  const options = { ...request.options, external: [...request.options.external] };
+  const { external, alias, define, registries, ...rest } = request.options;
+  const options = { ...rest, external: [...external], alias: { ...alias }, define: { ...define }, registries: { ...registries } } as OptionsType;
+  const registry: RegistryConfig = { registry: options.registry, scopedRegistries: options.registries };
   const wanted = "packages" in request ? request.packages.map(({ name }) => name) : imports(request.source, options.external);
-  const pinned = await Promise.all(wanted.map((specifier) => pin(specifier, cache)));
-  await checkPeers(pinned, cache);
+  const pinned = await Promise.all(wanted.map((specifier) => pin(specifier, { cache, registry })));
+  await checkPeers(pinned, { cache, registry });
 
   const { entry, files } = "packages" in request
     ? write(pinned.map((found, index) => ({ ...found, exports: request.packages[index]!.exports })))
@@ -31,7 +34,10 @@ export async function plan(request: RequestType, engine: PlanType["engine"], cac
   // The first one counts when a request names two versions of one package.
   const installed = Object.fromEntries(pinned.filter(({ registry }) => registry === "npm").map(({ name, version }) => [name, version]).reverse());
 
-  const content = { revision: REVISION, entry, files, installed, engine, options };
+  // A file has no version, so its content can change. Ask for it again after an hour.
+  const hour = pinned.some(({ registry }) => registry === "file") ? Math.floor(Date.now() / 3_600_000) : 0;
+
+  const content = { revision: REVISION, hour, entry, files, installed, engine, options };
   const id = await sha256(json.stringify(content, { maximumBytes: MAX_PLAN }));
   return { id, entry, files, packages: pinned.map(({ specifier }) => specifier), installed, engine, options };
 }

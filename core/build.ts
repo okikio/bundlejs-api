@@ -5,7 +5,7 @@ import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
-import { TarballPlugin } from "./plugins/tar.ts";
+import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
 import { PackagePlugin } from "./plugins/package.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
 import { HttpPlugin } from "./plugins/http.ts";
@@ -68,6 +68,8 @@ export interface BuildResult extends ESBUILD.BuildResult {
   totalInstallSize: string;
   /** Unpacked bytes of each npm package in the build, by `name@version`. */
   installSizes: [string, number][];
+  /** Folder in memory of each tarball, with the `name@version` that is in it. */
+  mounts: Record<string, string>;
 };
 
 /**
@@ -388,6 +390,7 @@ export async function formatBuildResult(_ctx: BuildResultContext) {
       packageSizeArr,
       totalInstallSize: bytes.format(totalInstallSize),
       installSizes,
+      mounts: Object.fromEntries(Array.from<TarballMount>(tarballMounts.values()).map(({ packageRoot, manifest }) => [packageRoot, `${manifest.name}@${manifest.version}`])),
 
       errors: _ctx.errors,
       mangleCache: _ctx.mangleCache,
