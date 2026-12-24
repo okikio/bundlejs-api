@@ -13,8 +13,8 @@ import type { BuildResult, DisposableBuildResult } from "../build.ts";
 import type { PackageJson } from "@bundle/utils/types";
 import type { ResolverConditionInputs } from "@bundle/utils/resolve-conditions";
 
-import { build, TheFileSystem } from "../build.ts";
-import { setFile } from "../utils/filesystem.ts";
+import { build } from "../build.ts";
+import { setFile, useFileSystem } from "../utils/filesystem.ts";
 
 // Re-export resolution functions for unit testing
 export {
@@ -87,7 +87,7 @@ export async function buildWithEntry(
   entryCode: string,
   config: BuildConfig = {},
 ): Promise<DisposableBuildResult> {
-  const fs = await TheFileSystem;
+  const fs = await useFileSystem();
   await setFile(fs, "/index.tsx", entryCode);
 
   const merged: BuildConfig = {
@@ -113,7 +113,7 @@ export async function buildWithEntry(
     };
   }
 
-  return await build(merged);
+  return await build(merged, fs);
 }
 
 /**

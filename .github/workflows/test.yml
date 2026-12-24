@@ -8,9 +8,10 @@ permissions:
   contents: read
 
 jobs:
-  legacy:
-    # Fails when a change alters a reply that existing badges and API clients use.
-    name: Legacy URLs
+  edge:
+    # Fails when a change alters a reply that badges and API clients use, or lets
+    # requests see the files of other requests.
+    name: Edge API
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,4 +20,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno install --allow-import
-      - run: deno task -f edge test:legacy
+      - run: deno task -f edge test

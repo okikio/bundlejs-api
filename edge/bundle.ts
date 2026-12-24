@@ -1,4 +1,4 @@
-import type { createDefaultFileSystem, ESBUILD } from "@bundle/core";
+import type { ESBUILD } from "@bundle/core";
 import type { Config } from "./types.ts";
 import { headers } from "./constants.ts";
 
@@ -7,7 +7,6 @@ import { compress, type CompressionModules } from "@bundle/compress";
 import { build, setFile, useFileSystem, createConfig, createNotice } from "@bundle/core";
 import { debounce, resolveVersion } from "@bundle/utils";
 
-const FileSystem = useFileSystem();
 export const timeFormatter = new Intl.RelativeTimeFormat("en", {
   style: "narrow",
   numeric: "auto",
@@ -51,7 +50,9 @@ export async function bundle(
   query: string,
   compressionModules: CompressionModules = {}
 ) {
-  const fs = await FileSystem;
+  // Requests run at the same time in one process. Each needs its own files, or
+  // one request would overwrite or delete the files of another.
+  const fs = await useFileSystem();
   const start = performance.now();
   const versionsArr = Array.from(new Set(versions))
   const modulesArr = Array.from(new Set(modules))
@@ -59,11 +60,11 @@ export async function bundle(
   const { entryPoints = ["/index.ts"] } = configObj;
 
   if (Array.isArray(entryPoints)) {
-    setFile(fs, (entryPoints as string[])[0], initialValue);
+    await setFile(fs, (entryPoints as string[])[0], initialValue);
   } else if (typeof entryPoints === "string") {
-    setFile(fs, entryPoints as string, initialValue);
+    await setFile(fs, entryPoints as string, initialValue);
   } else {
-    setFile(fs, entryPoints.in, initialValue);
+    await setFile(fs, entryPoints.in, initialValue);
   }
 
   console.log({
@@ -78,10 +79,8 @@ export async function bundle(
     metafileQuery ||
     Boolean(configObj?.esbuild?.metafile);
   
-  const result = await build(configObj, FileSystem);
+  const result = await build(configObj, fs);
   const end = performance.now();
-
-  await fs?.clear?.();
 
   let resultValue: string = result.contents[0].text;
   const entryPointInputFile = Array.isArray(entryPoints) ? entryPoints[0]
