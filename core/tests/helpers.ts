@@ -13,8 +13,9 @@ import type { BuildResult, DisposableBuildResult } from "../build.ts";
 import type { PackageJson } from "@bundle/utils/types";
 import type { ResolverConditionInputs } from "@bundle/utils/resolve-conditions";
 
-import { build, TheFileSystem } from "../build.ts";
-import { setFile } from "../utils/filesystem.ts";
+import { build } from "../build.ts";
+import { Esbuild } from "../engine/esbuild.ts";
+import { setFile, useFileSystem } from "../utils/filesystem.ts";
 
 // Re-export resolution functions for unit testing
 export {
@@ -71,6 +72,9 @@ export {
 // Test helpers
 // =============================================================================
 
+/** Engine that all tests in one file share. Deno gives each test file its own modules. */
+export const engine = new Esbuild();
+
 /**
  * Build a package with given config and return the result.
  *
@@ -87,7 +91,7 @@ export async function buildWithEntry(
   entryCode: string,
   config: BuildConfig = {},
 ): Promise<DisposableBuildResult> {
-  const fs = await TheFileSystem;
+  const fs = await useFileSystem();
   await setFile(fs, "/index.tsx", entryCode);
 
   const merged: BuildConfig = {
@@ -113,7 +117,7 @@ export async function buildWithEntry(
     };
   }
 
-  return await build(merged);
+  return await build(merged, { engine, files: fs });
 }
 
 /**

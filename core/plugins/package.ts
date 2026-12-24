@@ -78,6 +78,7 @@ import type { ResolverConditionInputs } from '@bundle/utils/resolve-conditions';
 import type { PackageJson, FullPackageVersion } from '@bundle/utils/types';
 import type { SideEffectsMatchers } from '../utils/side-effects.ts';
 import type { LocalState, ESBUILD } from '../types.ts';
+import type { Plugin } from "../engine/engine.ts";
 import type { Context } from '../context/context.ts';
 
 import { fromContext, toContext } from '../context/context.ts';
@@ -264,7 +265,7 @@ export function buildExclusionResult(
  *   sideEffects: false }                                // ← computed
  * ```
  */
-export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): ESBUILD.Plugin {
+export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   const { config: LocalConfig, effectiveResolveOpts, sideEffectsMatchersCache } =
     createPluginContext(StateContext);
 

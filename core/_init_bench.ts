@@ -1,18 +1,18 @@
 /**
- * Comprehensive benchmarks for `init()` / `stop()` lifecycle.
+ * Comprehensive benchmarks for `start()` / `dispose()` lifecycle.
  *
  * ## Why this matters
  *
- * On Deno Deploy (serverless) every request spins up `init()` and tears down
- * with `stop()`.  We need hard numbers on:
+ * On Deno Deploy (serverless) every request spins up `start()` and tears down
+ * with `dispose()`.  We need hard numbers on:
  *
- * 1. **Cold-start cost** — how long does `init()` take from a clean state?
- * 2. **Teardown cost** — how long does `stop()` take?
- * 3. **Full request cycle** — `init() → stop()` round-trip latency.
- * 4. **Memory pressure** — heap delta introduced by `init()` and reclaimed by `stop()`.
+ * 1. **Cold-start cost** — how long does `start()` take from a clean state?
+ * 2. **Teardown cost** — how long does `dispose()` take?
+ * 3. **Full request cycle** — `start() → dispose()` round-trip latency.
+ * 4. **Memory pressure** — heap delta introduced by `start()` and reclaimed by `dispose()`.
  * 5. **Repeated cycles** — does performance degrade over many init/stop iterations?
- * 6. **Re-init guard** — cost of calling `init()` when already initialized (no-op path).
- * 7. **Double-stop guard** — cost of calling `stop()` when already stopped (no-op path).
+ * 6. **Re-init guard** — cost of calling `start()` when already initialized (no-op path).
+ * 7. **Double-stop guard** — cost of calling `dispose()` when already stopped (no-op path).
  *
  * ## Running
  *
@@ -27,8 +27,10 @@
  * @module
  */
 
-import { run, bench, boxplot, summary, do_not_optimize } from "npm:mitata";
-import { init, stop } from "@bundle/core";
+import { run, bench, boxplot, summary } from "npm:mitata";
+import { Esbuild } from "@bundle/core";
+
+const engine = new Esbuild();
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -83,7 +85,7 @@ function fmtBytes(bytes: number): string {
 // ---------------------------------------------------------------------------
 
 // Ensure we start from a clean state
-await stop();
+await engine[Symbol.asyncDispose]();
 tryGC();
 
 const BASELINE_HEAP = heapUsedBytes();
@@ -104,24 +106,23 @@ boxplot(() => {
     //     WASM module compilation, worker spin-up, context writes.
     //     Each iteration starts from a *clean* state (stop + gc).
     // -----------------------------------------------------------------------
-    bench("init() cold start", async function* () {
-      await stop();
+    bench("start() cold start", async function* () {
+      await engine[Symbol.asyncDispose]();
       tryGC();
 
       yield async () => {
-        const esbuild = await init();
-        do_not_optimize(esbuild);
+        await engine.start();
       };
     }).gc("inner");
 
     // -----------------------------------------------------------------------
     // 1b. Stop — teardown cost when esbuild is already running.
     // -----------------------------------------------------------------------
-    bench("stop() teardown", async function* () {
-      await init();
+    bench("dispose() teardown", async function* () {
+      await engine.start();
 
       yield async () => {
-        await stop();
+        await engine[Symbol.asyncDispose]();
       };
     }).gc("inner");
 
@@ -129,14 +130,13 @@ boxplot(() => {
     // 1c. Full serverless cycle — the actual Deno Deploy pattern:
     //     init → (request handling happens here) → stop
     // -----------------------------------------------------------------------
-    bench("init() → stop() full cycle", async function* () {
-      await stop();
+    bench("start() → dispose() full cycle", async function* () {
+      await engine[Symbol.asyncDispose]();
       tryGC();
 
       yield async () => {
-        const esbuild = await init();
-        do_not_optimize(esbuild);
-        await stop();
+        await engine.start();
+        await engine[Symbol.asyncDispose]();
       };
     }).gc("inner");
 
@@ -147,28 +147,27 @@ boxplot(() => {
 // Group 2 — Guard / no-op paths
 //
 //   These should be near-zero. If they're not, something is wrong
-//   with the early-return guards in init()/stop().
+//   with the early-return guards in start()/dispose().
 // ---------------------------------------------------------------------------
 
 boxplot(() => {
   summary(() => {
 
-    // init() when already initialized — early-return via `fromContext("initialized")`
-    bench("init() already initialized (no-op)", async function* () {
-      await init();
+    // start() when already initialized — returns the promise of the first start
+    bench("start() already initialized (no-op)", async function* () {
+      await engine.start();
 
       yield async () => {
-        const esbuild = await init();
-        do_not_optimize(esbuild);
+        await engine.start();
       };
     });
 
-    // stop() when already stopped — early-return via null esbuild check
-    bench("stop() already stopped (no-op)", async function* () {
-      await stop();
+    // dispose() when already stopped — returns at once
+    bench("dispose() already stopped (no-op)", async function* () {
+      await engine[Symbol.asyncDispose]();
 
       yield async () => {
-        await stop();
+        await engine[Symbol.asyncDispose]();
       };
     });
 
@@ -187,13 +186,13 @@ boxplot(() => {
   // deno-lint-ignore no-explicit-any
   bench("init → stop ×$n sequential cycles", async function* (state: any) {
     const n = state.get("n") as number;
-    await stop();
+    await engine[Symbol.asyncDispose]();
     tryGC();
 
     yield async () => {
       for (let i = 0; i < n; i++) {
-        await init();
-        await stop();
+        await engine.start();
+        await engine[Symbol.asyncDispose]();
       }
     };
   })
@@ -212,31 +211,31 @@ console.log("\n───── Memory profiling ─────\n");
 
 // --- 4a. Single init / stop heap delta ---
 {
-  await stop();
+  await engine[Symbol.asyncDispose]();
   tryGC();
 
   const beforeInit = heapUsedBytes();
-  await init();
+  await engine.start();
   tryGC(); // collect transient allocations from init bookkeeping
   const afterInit = heapUsedBytes();
 
   const initDelta = afterInit - beforeInit;
 
-  console.log(`  Heap before init():  ${fmtBytes(beforeInit)}`);
-  console.log(`  Heap after  init():  ${fmtBytes(afterInit)}`);
-  console.log(`  ⮑ init() added:     ${fmtBytes(initDelta)}`);
+  console.log(`  Heap before start():  ${fmtBytes(beforeInit)}`);
+  console.log(`  Heap after  start():  ${fmtBytes(afterInit)}`);
+  console.log(`  ⮑ start() added:     ${fmtBytes(initDelta)}`);
   console.log();
 
   const beforeStop = heapUsedBytes();
-  await stop();
+  await engine[Symbol.asyncDispose]();
   tryGC();
   const afterStop = heapUsedBytes();
 
   const stopDelta = beforeStop - afterStop;
 
-  console.log(`  Heap before stop():  ${fmtBytes(beforeStop)}`);
-  console.log(`  Heap after  stop():  ${fmtBytes(afterStop)}`);
-  console.log(`  ⮑ stop() freed:     ${fmtBytes(stopDelta)}`);
+  console.log(`  Heap before dispose():  ${fmtBytes(beforeStop)}`);
+  console.log(`  Heap after  dispose():  ${fmtBytes(afterStop)}`);
+  console.log(`  ⮑ dispose() freed:     ${fmtBytes(stopDelta)}`);
   console.log();
 
   const residual = afterStop - BASELINE_HEAP;
@@ -251,13 +250,13 @@ console.log("\n───── Memory profiling ─────\n");
 {
   const CYCLES = 50;
 
-  await stop();
+  await engine[Symbol.asyncDispose]();
   tryGC();
   const preLoop = heapUsedBytes();
 
   for (let i = 0; i < CYCLES; i++) {
-    await init();
-    await stop();
+    await engine.start();
+    await engine[Symbol.asyncDispose]();
   }
 
   tryGC();
@@ -293,4 +292,4 @@ await run({
 // ---------------------------------------------------------------------------
 // Cleanup — leave the process in a clean state
 // ---------------------------------------------------------------------------
-await stop();
+await engine[Symbol.asyncDispose]();

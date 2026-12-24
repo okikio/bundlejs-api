@@ -19,6 +19,7 @@ import type { TarStreamEntry } from "@bundle/utils/tar";
 import type { PackageJson } from "@bundle/utils/types";
 
 import type { LocalState, ESBUILD } from "../types.ts";
+import type { Plugin, PluginBuild } from "../engine/engine.ts";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
 
@@ -536,7 +537,7 @@ export async function fetchAndExtractTarball<T>(
     dispatchEvent(LOGGER_INFO, `Fetching tarball candidate: ${source}`);
     const abort = fromContext("abort", StateContext);
     const scope = fromContext("scope", StateContext);
-    const result = await fetchWithCache(source, { signal: abort?.signal, scope });
+    const result = await fetchWithCache(source, { signal: abort?.signal, scope, cache: fromContext("cache", StateContext) });
     response = result.response;
     
     // Build descriptive log message
@@ -933,7 +934,7 @@ export function findMountForPath<T>(
  * for delegating enrichment to PackagePlugin via build.resolve().
  */
 export interface TarResolutionState<T> extends LocalState<T> {
-  build: ESBUILD.PluginBuild;
+  build: PluginBuild;
 }
 
 /**
@@ -1188,7 +1189,7 @@ export function TarResolution<T>(StateContext: Context<TarResolutionState<T>>) {
  * ]
  * ```
  */
-export function TarballPlugin<T>(StateContext: Context<LocalState<T> & TarballState>): ESBUILD.Plugin {
+export function TarballPlugin<T>(StateContext: Context<LocalState<T> & TarballState>): Plugin {
 	// Initialize tarball state if not present
 	if (!fromContext("tarballMounts", StateContext))
 		toContext("tarballMounts", new Map<string, TarballMount>(), StateContext);

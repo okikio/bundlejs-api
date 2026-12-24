@@ -1,4 +1,5 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
+import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 
@@ -12,15 +13,14 @@ import { CdnPlugin } from "./plugins/cdn.ts";
 
 import { Context, fromContext, toContext, withContext } from "./context/context.ts";
 
-import { BUILD_ERROR, INIT_LOADING, LOGGER_ERROR, LOGGER_LOG, LOGGER_WARN, dispatchEvent } from "./configs/events.ts";
+import { BUILD_ERROR, LOGGER_LOG, LOGGER_WARN, dispatchEvent } from "./configs/events.ts";
 import { createConfig } from "./configs/config.ts";
-import { PLATFORM_AUTO } from "./configs/platform.ts";
 
 import { DEFAULT_CDN_HOST, getCDNUrl } from "./utils/cdn-format.ts";
 import { useFileSystem, type IFileSystem } from "./utils/filesystem.ts";
-import { createNotice } from "./utils/create-notice.ts";
+import type { Engine } from "./engine/engine.ts";
+import { createNotice, explain } from "./engine/notice.ts";
 
-import { init } from "./init.ts";
 import { bytes } from "@bundle/utils/fmt";
 
 import { AsyncDisposableStack } from "@bundle/utils/dispose";
@@ -57,10 +57,7 @@ export const BUILD_CONFIG: BuildConfig = {
     "jsx": "transform"
   },
 
-  "ansi": "ansi",
-  init: {
-    platform: PLATFORM_AUTO
-  }
+  "ansi": "ansi"
 };
 
 export interface BuildResult extends ESBUILD.BuildResult {
@@ -86,7 +83,7 @@ export interface BuildResult extends ESBUILD.BuildResult {
  * @example One-shot build with automatic cleanup
  * ```ts
  * {
- *   await using result = await build({ entryPoints: ["/index.tsx"] });
+ *   await using result = await build({ entryPoints: ["/index.tsx"] }, { engine });
  *   console.log(result.contents[0].text);
  * }
  * // ← background fetches aborted, per-build scope disposed
@@ -94,20 +91,36 @@ export interface BuildResult extends ESBUILD.BuildResult {
  *
  * @example Manual disposal
  * ```ts
- * const result = await build({ entryPoints: ["/index.tsx"] });
+ * const result = await build({ entryPoints: ["/index.tsx"] }, { engine });
  * // … use result …
  * await result[Symbol.asyncDispose]();
  * ```
  *
- * @see {@link stop} to release the global esbuild WASM worker after all builds.
+ * The engine keeps running, because the host shares it between builds.
  */
 export type DisposableBuildResult = BuildResult & Disposable & AsyncDisposable;
 
-export interface BuildResultContext extends ESBUILD.BuildResult {
-  state: Context<LocalState>
-};
+/** What a build borrows from its host. The host closes these, not the build. */
+export interface BuildHost<E extends Engine = Engine> {
+  /** Bundler that runs the build. Share one engine between builds. */
+  engine: E;
 
-export const TheFileSystem = useFileSystem();
+  /**
+   * Source files for this build, and the place where plugins put downloaded
+   * files. Do not share one between builds that run at the same time, because
+   * they would overwrite each other's files. Without one, the build gets a new,
+   * empty file system.
+   */
+  files?: IFileSystem<unknown> | Promise<IFileSystem<unknown>>;
+
+  /** Downloads. Share one between builds, so that they do not fetch a package twice. */
+  cache?: FetchCache;
+}
+
+export interface BuildResultContext extends ESBUILD.BuildResult {
+  state: Context<LocalState>,
+  engine: Engine,
+};
 
 /**
  * Bundles entry points using esbuild-wasm with the full plugin pipeline.
@@ -119,22 +132,19 @@ export const TheFileSystem = useFileSystem();
  *
  * @example
  * ```ts
- * await using result = await build({ entryPoints: ["/index.tsx"] });
+ * await using result = await build({ entryPoints: ["/index.tsx"] }, { engine });
  * console.log(result.contents[0].text);
  * // ← cleanup runs automatically at end of scope
  * ```
  *
  * @example Without `using` (manual cleanup)
  * ```ts
- * const result = await build({ entryPoints: ["/index.tsx"] });
+ * const result = await build({ entryPoints: ["/index.tsx"] }, { engine });
  * console.log(result.contents[0].text);
  * await result[Symbol.asyncDispose]();
  * ```
  */
-export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSystem<unknown>> = TheFileSystem): Promise<DisposableBuildResult> {
-  if (!fromContext("initialized"))
-    dispatchEvent(INIT_LOADING);
-
+export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache }: BuildHost): Promise<DisposableBuildResult> {
   // -- Per-build resource lifecycle -------------------------------------------
   // The disposable stack collects cleanup callbacks (abort controllers,
   // WASM handles, workers, …) that run in LIFO order when the build
@@ -164,7 +174,7 @@ export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSys
   });
 
   const StateContext = new Context<LocalState>({
-    filesystem: Context.opaque(await filesystem),
+    filesystem: Context.opaque(await files),
     assets: [],
     config: Context.opaque(createConfig("build", opts)),
     scope: Context.opaque(disposables),
@@ -173,7 +183,8 @@ export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSys
     failedExtensionChecks: new Set(),
     failedManifestUrls: new Set(),
     host: DEFAULT_CDN_HOST,
-    versions: new Map(),
+    versions: Context.opaque(new Map()),
+    ...cache ? { cache: Context.opaque(cache) } : {},
 
     tarballInflight: new Map(),
     tarballMounts: new Map(),
@@ -189,19 +200,14 @@ export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSys
 
   toContext("host", host ?? DEFAULT_CDN_HOST, StateContext);
 
-  const { platform, version, ...initOpts } = LocalConfig.init ?? {};
   const esbuildOpts = LocalConfig.esbuild ?? {};
-  const esbuild = await init(initOpts, [platform, version]);
 
   // Stores content from all external outputed files, this is for checking the gzip size when dealing with CSS and other external files
   let build_result: ESBUILD.BuildResult;
 
   try {
-    if (!esbuild?.build)
-      throw new Error("Initialization failed, couldn't access esbuild.build(...) function");
-
     try {
-      build_result = await esbuild.build({
+      build_result = await engine.build({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
           ".png": "file",
@@ -211,11 +217,6 @@ export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSys
           ".html": "text",
           ".scss": "css"
         },
-        define: Object.assign({
-          "__NODE__": "false",
-          "process.env.NODE_ENV": "\"production\"",
-        }, esbuildOpts.define),
-        write: false,
         outdir: "/",
         plugins: [
           AliasPlugin(StateContext),
@@ -227,24 +228,21 @@ export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSys
           CdnPlugin(withContext({ origin: host }, StateContext)),
         ],
         ...esbuildOpts,
+        // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
+        // packages build in development mode.
+        define: {
+          "__NODE__": "false",
+          "process.env.NODE_ENV": "\"production\"",
+          ...esbuildOpts.define,
+        },
       });
     } catch (e) {
-      const fail = e as ESBUILD.BuildFailure;
-      if (fail.errors) {
-        // Log errors with added color info. to the virtual console
-        const ansiMsgs = await createNotice(fail.errors, "error", false) ?? [];
-        dispatchEvent(LOGGER_ERROR, new Error(ansiMsgs.join("\n")));
-
-        const message = (ansiMsgs.length > 1 ? `${ansiMsgs.length} error(s) ` : "") + "(if you are having trouble solving this issue, please create a new issue in the repo, https://github.com/okikio/bundlejs)";
-        dispatchEvent(LOGGER_ERROR, new Error(message));
-
-        const htmlMsgs = await createNotice(fail.errors, "error") ?? [];
-        throw { msgs: htmlMsgs };
-      } else throw e;
+      throw await explain(engine, e);
     }
 
     const formatted = await formatBuildResult({
       state: StateContext,
+      engine,
       ...build_result
     });
 
@@ -295,7 +293,7 @@ export async function formatBuildResult(_ctx: BuildResultContext) {
 
     if (_ctx.warnings?.length > 0) {
       // Log errors with added color info. to the virtual console
-      const ansiMsgs = await createNotice(_ctx.warnings, "warning", false) ?? [];
+      const ansiMsgs = await createNotice(_ctx.engine, _ctx.warnings, "warning", false);
       dispatchEvent(LOGGER_WARN, ansiMsgs.join("\n"));
 
       const message = `${ansiMsgs.length} warning(s) `;

@@ -1,7 +1,7 @@
+import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type * as ESBUILD from "esbuild";
 import type * as ESBUILD_WASM from "esbuild-wasm";
 import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
-import type { InitOptions } from "./init.ts";
 
 import type { record } from "./context/context.ts";
 import type { IFileSystem } from "./utils/filesystem.ts";
@@ -66,12 +66,7 @@ export interface RemapFalseBehavior {
   warnOnStubbedRemapFalse?: boolean;
 }
 
-export interface CommonConfigOptions extends record {
-  /**
-   * Configures how esbuild-wasm is initialized 
-   */
-  init?: InitOptions | null;
-};
+export type CommonConfigOptions = record;
 
 /**
  * Local state available to all plugins
@@ -127,10 +122,11 @@ export interface LocalState<T = unknown> extends TarballState, record {
    */
   abort: AbortController,
 
-  /**
-   * Versions
-   */
-  versions: Map<string, string>,
+  /** Versions that this build has chosen, by registry, name and range. One range means one version in one build. */
+  versions: Map<string, Promise<string | null>>,
+
+  /** Downloads for this build. Borrowed from the host. */
+  cache?: FetchCache,
 
   /**
    * Assets are files during the build process that esbuild can't handle natively, 
@@ -156,6 +152,14 @@ export interface BuildConfig extends CommonConfigOptions {
    * The package.json to use when trying to bundle files
    */
   "package.json"?: PackageJson | FullPackageVersion,
+
+  /**
+   * Exact versions of the packages that the request names, as in `{ react: "19.2.0" }`.
+   *
+   * npm installs these first. A dependency that accepts one of them then uses it, so `react-dom` and the request
+   * share one copy of React. A dependency that needs another version still gets its own.
+   */
+  installed?: Readonly<Record<string, string>>,
 
   /**
    * Enables or disables polyfill

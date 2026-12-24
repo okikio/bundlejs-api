@@ -8,6 +8,39 @@ permissions:
   contents: read
 
 jobs:
+  edge:
+    # Fails when a change alters a reply that badges and API clients use, or lets
+    # requests see the files of other requests.
+    name: Edge API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --allow-import
+      - run: deno task -f edge test
+
+  worker:
+    # Fails when the Worker cannot be built, or when index.js again contains
+    # WASM as text. Workers cannot compile it, so it only adds upload size.
+    name: Worker bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: deno install --allow-import
+      - run: node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
+        working-directory: cloudflare
+      - run: test "$(stat -c %s "$RUNNER_TEMP/worker/index.js")" -lt 4000000
+
   services:
     # Fails when a URL changes its owner, or a definition no longer compiles.
     name: Services
@@ -20,3 +53,16 @@ jobs:
           deno-version: v2.x
       - run: deno install --allow-import
       - run: deno test services
+
+  core:
+    # Fails when a build uses other versions than npm, or gives up after one failed download.
+    name: Core
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --allow-import
+      - run: deno test -A utils core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts

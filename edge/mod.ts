@@ -6,9 +6,10 @@ import { Redis } from "@upstash/redis";
 import { dirname, fromFileUrl, join, extname, basename } from "@std/path/posix";
 
 import { decodeBase64 } from "@std/encoding/base64";
-import { dispatchEvent, LOGGER_INFO, BUILD_CONFIG } from "@bundle/core";
+import { dispatchEvent, Esbuild, LOGGER_INFO, BUILD_CONFIG } from "@bundle/core";
 
 import { generateHTMLMessages, generateResult } from "./generate-result.ts";
+import { logToConsole } from "@bundle/core/configs/console";
 import { deleteFile, deleteFile as deleteGist, listFiles } from "./gist.ts";
 
 import { executePreparedBundle } from "./execute.ts";
@@ -19,6 +20,10 @@ export type { Config } from "./types.ts";
 export { headers } from "./constants.ts";
 
 let redis: Redis | undefined | null;
+
+/** One engine for the whole process. It starts with the first build. */
+const engine = new Esbuild();
+logToConsole();
 
 const __dirname = dirname(fromFileUrl(import.meta.url))
 
@@ -218,7 +223,7 @@ export default {
           const fileQuery = fileCheck ? JSONResult?.fileId : true;
           if (JSONResult && fileQuery) {
             console.log("Respond with Cached JSON Response")
-            return await generateResult([badgeKey, badgeID], [JSONResult, undefined], url, true, Date.now() - start, redis);
+            return await generateResult([badgeKey, badgeID], [JSONResult, undefined], url, true, Date.now() - start, engine, redis);
           } else if (modules.length === 1 && exportAll && !mutationQueries) {
             const [moduleName, mode] = modules[0];
             if (mode === "export") {
@@ -228,7 +233,7 @@ export default {
               const fileQuery = fileCheck ? PackageResult?.fileId : true;
               if (PackageResult && fileQuery) {
                 console.log("Respond with Module Response from Permanent Cache", getPackageResultKey(moduleName), PackageResultKey)
-                return await generateResult([badgeKey, badgeID], [PackageResult, undefined], url, true, Date.now() - start, redis);
+                return await generateResult([badgeKey, badgeID], [PackageResult, undefined], url, true, Date.now() - start, engine, redis);
               }
             }
           }
@@ -238,7 +243,7 @@ export default {
       }
 
       const start = Date.now();
-      const [response, resultText] = await executePreparedBundle(url, prepared);
+      const [response, resultText] = await executePreparedBundle(url, prepared, { engine });
 
       if (!response.ok) {
         const headers = response.headers;
@@ -277,7 +282,7 @@ export default {
       }
 
       console.log("Respond with New Bundle Result")
-      return await generateResult([badgeKey, badgeID], [value, resultText], url, false, Date.now() - start, redis);
+      return await generateResult([badgeKey, badgeID], [value, resultText], url, false, Date.now() - start, engine, redis);
     } catch (e) {
       if ("msgs" in (e as Error) && (e as Record<PropertyKey, unknown>).msgs) {
         try {

@@ -24,11 +24,12 @@
  * ```
  */
 import type { ESBUILD, LocalState } from "../types.ts";
+import type { Plugin, PluginBuild } from "../engine/engine.ts";
 import type { AsyncDisposableStack } from "@bundle/utils/dispose";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
 
-import { fetchContent, fetchHeaders } from "@bundle/utils/fetch-and-cache";
+import { type FetchCache, fetchContent, fetchHeaders } from "@bundle/utils/fetch-and-cache";
 import { decode } from "@bundle/utils/encode-decode";
 
 import { LOGGER_ERROR, LOGGER_INFO, dispatchEvent } from "../configs/events.ts";
@@ -45,7 +46,7 @@ import { looksLikeJSRSpec } from "@bundle/utils/jsr-spec";
 export const HTTP_NAMESPACE = "http-url";
 
 export interface HttpResolutionState<T> extends LocalState<T> {
-  build: ESBUILD.PluginBuild
+  build: PluginBuild
 }
 
 // ============================================================================
@@ -60,9 +61,9 @@ export interface HttpResolutionState<T> extends LocalState<T> {
  */
 export async function fetchPkg(
   url: string, 
-  opts: { fetchOpts?: RequestInit; retry?: number; cacheMode?: 'normal' | 'force' | 'reload' | 'no-store'; signal?: AbortSignal; scope?: AsyncDisposableStack } = {}
+  opts: { fetchOpts?: RequestInit; retry?: number; cacheMode?: 'normal' | 'force' | 'reload' | 'no-store'; signal?: AbortSignal; scope?: AsyncDisposableStack; cache?: FetchCache } = {}
 ): Promise<{ url: string; content: Uint8Array; contentType: string | null }> {
-  const { fetchOpts, retry, cacheMode = 'normal', signal, scope } = opts;
+  const { fetchOpts, retry, cacheMode = 'normal', signal, scope, cache } = opts;
   
   try {
     const result = await fetchContent(url, {
@@ -71,6 +72,7 @@ export async function fetchPkg(
       cacheMode,
       signal,
       scope,
+      cache,
     });
 
     // Build descriptive log message
@@ -103,10 +105,10 @@ export async function fetchPkg(
  */
 export async function fetchPkgHeaders(
   url: string, 
-  opts: { retry?: number; cacheMode?: 'normal' | 'force' | 'reload' | 'no-store'; signal?: AbortSignal } = {}
+  opts: { retry?: number; cacheMode?: 'normal' | 'force' | 'reload' | 'no-store'; signal?: AbortSignal; cache?: FetchCache } = {}
 ): Promise<{ url: string; contentType: string | null }> {
   try {
-    const result = await fetchHeaders(url, { retries: opts.retry, cacheMode: opts.cacheMode, signal: opts.signal });
+    const result = await fetchHeaders(url, { retries: opts.retry, cacheMode: opts.cacheMode, signal: opts.signal, cache: opts.cache });
     return {
       url: result.url,
       contentType: result.contentType,
@@ -150,7 +152,7 @@ export async function fetchAssets<T>(
   const promises = matches.map(async ([, assetURL]) => {
     const abort = fromContext("abort", StateContext);
     const scope = fromContext("scope", StateContext);
-    const { content: asset, url } = await fetchPkg(urlJoin(parentURL, assetURL), { signal: abort.signal, scope });
+    const { content: asset, url } = await fetchPkg(urlJoin(parentURL, assetURL), { signal: abort.signal, scope, cache: fromContext("cache", StateContext) });
 
     // Store asset in virtual file system for bundle analyzer
     if (FileSystem) {
@@ -307,6 +309,7 @@ export async function determineExtension<T>(
   const failedSet = failedExtChecks ?? new Set<string>();
   const abort = StateContext ? fromContext("abort", StateContext) : undefined;
   const scope = StateContext ? fromContext("scope", StateContext) : undefined;
+  const cache = StateContext ? fromContext("cache", StateContext) : undefined;
 
   let firstError: Error | undefined;
   const endingVariants = getEndingVariants(path);
@@ -324,10 +327,10 @@ export async function determineExtension<T>(
       // Background refresh with extensionless URLs can 404 if the CDN doesn't consistently
       // redirect/resolve extensionless paths.
       if (headersOnly) {
-        const { url, contentType } = await fetchPkgHeaders(testUrl, { cacheMode: 'reload', signal: abort?.signal });
+        const { url, contentType } = await fetchPkgHeaders(testUrl, { cacheMode: 'reload', signal: abort?.signal, cache });
         return { url, contentType };
       } else {
-        const { url, contentType, content } = await fetchPkg(testUrl, { cacheMode: 'normal', signal: abort?.signal, scope });
+        const { url, contentType, content } = await fetchPkg(testUrl, { cacheMode: 'normal', signal: abort?.signal, scope, cache });
         return { url, contentType, content };
       }
     } catch (e) {
@@ -473,7 +476,7 @@ export function HttpResolution<T>(StateContext: Context<HttpResolutionState<T>>)
  *
  * @param StateContext Context with config, assets, and filesystem
  */
-export function HttpPlugin<T>(StateContext: Context<LocalState<T>>): ESBUILD.Plugin {
+export function HttpPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   // Resolve CDN host
   const LocalConfig = fromContext("config", StateContext)!;
   const { origin: host } = LocalConfig?.cdn && !/:/.test(LocalConfig?.cdn)

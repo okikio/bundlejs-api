@@ -726,10 +726,11 @@ export function jsrSpecToEsmSh(input: string): string | null {
  * // ["1.0.0", "1.0.1", "1.0.2", ...]
  * ```
  */
-export async function getJSRPackage(scope: string, name: string): Promise<JSRPackageMeta> {
+export async function getJSRPackage(scope: string, name: string, { cache }: Pick<FetchOptions, "cache"> = {}): Promise<JSRPackageMeta> {
   const url = getJSRPackageMetaUrl(scope, name);
 
   const { response } = await fetchWithCache(url, {
+    cache,
     cacheMode: "reload",
     init: {
       headers: {
@@ -761,7 +762,7 @@ export async function getJSRVersionMeta(
   scope: string,
   name: string,
   version: string,
-  opts: Pick<FetchOptions, 'signal' | 'scope'> = {},
+  opts: Pick<FetchOptions, 'signal' | 'scope' | 'cache'> = {},
 ): Promise<JSRVersionMeta> {
   const url = getJSRVersionMetaUrl(scope, name, version);
 
@@ -769,6 +770,7 @@ export async function getJSRVersionMeta(
     init: { headers: { "Accept": "application/json" }, },
     signal: opts.signal,
     scope: opts.scope,
+    cache: opts.cache,
   });
 
   if (!response.ok) {
@@ -792,9 +794,10 @@ export async function getJSRVersionMeta(
 export async function getJSRVersions(
   scope: string,
   name: string,
-  includeYanked = false
+  includeYanked = false,
+  opts: Pick<FetchOptions, "cache"> = {},
 ): Promise<string[]> {
-  const meta = await getJSRPackage(scope, name);
+  const meta = await getJSRPackage(scope, name, opts);
 
 return Object.entries(meta.versions)
     .filter(([_, info]) => includeYanked || !info.yanked)
@@ -834,13 +837,14 @@ return Object.entries(meta.versions)
  * ```
  */
 export async function resolveJSRVersion(
-  spec: { scope: string; name: string; version: string | null }
+  spec: { scope: string; name: string; version: string | null },
+  opts: Pick<FetchOptions, "cache"> = {},
 ): Promise<string | null> {
   const { scope, name, version: range } = spec;
 
   // If no version specified, get latest
   if (!range || range === "latest") {
-    const versions = await getJSRVersions(scope, name, false);
+    const versions = await getJSRVersions(scope, name, false, opts);
     if (versions.length === 0) return null;
 
     // Find highest version
@@ -868,7 +872,7 @@ export async function resolveJSRVersion(
     return parsed[0]?.original ?? null;
   }
 
-  const versions = await getJSRVersions(scope, name, false);
+  const versions = await getJSRVersions(scope, name, false, opts);
 
   // Check if exact version exists
   if (versions.includes(range)) {

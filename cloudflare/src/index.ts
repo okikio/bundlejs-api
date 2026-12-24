@@ -5,7 +5,6 @@ import { getPackageResultKey, headers } from "../../edge/constants.ts";
 import { generateHTMLMessages, generateWorkerResult } from "./result.ts";
 import type { Env } from "./types.ts";
 import ESBUILD_WASM_MODULE from "../../core/esbuild.wasm";
-import BROTLI_WASM_MODULE from "../../compress/deno/brotli/deno_brotli_bg.wasm";
 import {
   createCachedBadgeResponse,
   deleteCachedBadgeKey,
@@ -18,6 +17,12 @@ import {
   putCachedBundleResult
 } from "./storage.ts";
 import { compressionModules } from "./compression.ts";
+import { logToConsole } from "@bundle/core/configs/console";
+import { Esbuild } from "@bundle/core/engine/esbuild";
+
+/** One engine for each isolate. Wrangler compiled its WASM, because a Worker cannot. */
+const engine = new Esbuild({ wasm: ESBUILD_WASM_MODULE });
+logToConsole();
 
 export { BundleCoordinator } from "./durable-objects/bundle-coordinator.ts";
 
@@ -281,6 +286,7 @@ export default {
               url,
               true,
               Date.now() - startedAt,
+              engine,
               artifactKey
             );
           }
@@ -290,7 +296,7 @@ export default {
       }
 
       const [response, resultText] = await executePreparedBundle(url, preparedRequest, {
-        wasmModule: ESBUILD_WASM_MODULE,
+        engine,
         compressionModules,
       });
 
@@ -328,6 +334,7 @@ export default {
         url,
         false,
         Date.now() - startedAt,
+        engine,
         hasArtifactStorage(env) ? artifactKey : null
       );
     } catch (error) {
