@@ -184,11 +184,6 @@ describe("23 · rolldown only", () => {
   it("names an option that it does not support", async () => {
     await expect(engine.build(input([], { mangleProps: /_$/ }))).rejects.toThrow("rolldown does not support these options: mangleProps");
   });
-
-  it("says that it cannot bundle CSS", async () => {
-    const { plugin } = memory({ "/index.ts": `import "/a.css";`, "/a.css": { contents: "a {}", loader: "css" } });
-    await expect(engine.build(input([plugin]))).rejects.toMatchObject({ errors: [{ text: expect.stringContaining("cannot bundle CSS") }] });
-  });
 });
 
 describe("23 · npm packages on both engines", () => {

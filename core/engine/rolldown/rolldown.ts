@@ -7,6 +7,9 @@ import { contentType } from "@std/media-types";
 import { basename, extname } from "@std/path/posix";
 import { Chain, FILE_NAMESPACE, type ModuleType } from "../chain.ts";
 import { report, toMetafile } from "./metafile.ts";
+import { type DataType, readData } from "./data.ts";
+import { SourceError } from "./error.ts";
+import { Styles } from "./styles.ts";
 import { toRolldown } from "./options.ts";
 
 /** The parts of the rolldown package that the engine needs. */
@@ -25,23 +28,27 @@ export interface RolldownModule {
  * The host passes the package, and with it chooses the binary: `rolldown` is
  * native, and `@rolldown/browser` is WASM. `core` does not depend on either.
  *
- * It cannot bundle CSS, and fails with an error for it. It has no `metafile` of its own, so {@link toMetafile} makes
- * one from its chunks.
+ * It has no CSS bundler and no `metafile`. {@link Styles} sends CSS to another engine, and {@link toMetafile} makes a
+ * metafile from the chunks.
  *
  * @example
  * ```ts
  * import * as rolldown from "rolldown";
  *
- * await using result = await build(options, { engine: new Rolldown(rolldown), files });
+ * const engine = new Rolldown(rolldown, { css: new Esbuild() });
+ * await using result = await build(options, { engine, files });
  * ```
  */
 export class Rolldown implements Engine {
   readonly name = "rolldown";
   readonly version: string;
   readonly #rolldown: RolldownModule["rolldown"];
+  readonly #css: Engine | undefined;
 
-  constructor({ rolldown, VERSION }: RolldownModule) {
+  /** `css` bundles the CSS files. The host owns it. Without it, a package with CSS fails. */
+  constructor({ rolldown, VERSION }: RolldownModule, { css }: { css?: Engine } = {}) {
     this.version = VERSION;
+    this.#css = css;
     this.#rolldown = rolldown;
   }
 
@@ -49,15 +56,17 @@ export class Rolldown implements Engine {
     const { input: inputOptions, output: outputOptions } = toRolldown(input);
     const chain = await Chain.open(input.plugins, input);
     const graph = new Map<string, ModuleInfo>();
+    const styles = new Styles(chain, input, this.#css);
     try {
-      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain, input.alias ?? {}, input.metafile ? graph : undefined)] });
+      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain, styles, input.alias ?? {}, input.metafile ? graph : undefined)] });
       try {
         const { output } = await bundle.generate(outputOptions);
+        const css = await bundleStyles(output, styles);
         return {
           errors: [],
-          warnings: distinct(chain.warnings) as ESBUILD.Message[],
-          outputFiles: await Promise.all(output.map(toFile)),
-          ...input.metafile ? { metafile: toMetafile(output, graph) } : {},
+          warnings: distinct([...chain.warnings, ...css.flatMap(({ built }) => built.warnings)]) as ESBUILD.Message[],
+          outputFiles: [...await Promise.all(output.map(toFile)), ...css.flatMap(({ built }) => built.outputFiles)],
+          ...input.metafile ? { metafile: css.reduce(addStyles, toMetafile(output, graph)) } : {},
         } as unknown as BuildOutputType;
       } finally {
         await bundle.close();
@@ -86,15 +95,8 @@ export class Rolldown implements Engine {
   }
 }
 
-/** Error that carries esbuild's messages, because rolldown would keep only its text. */
-class SourceError extends Error {
-  constructor(readonly messages: ESBUILD.PartialMessage[]) {
-    super(messages.map(({ text }) => text).join("\n"));
-  }
-}
-
 /** One rolldown plugin that asks the whole chain. rolldown calls it for each import and each module. */
-function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, ModuleInfo>): RolldownPlugin {
+function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, graph?: Map<string, ModuleInfo>): RolldownPlugin {
   /**
    * What the plugins said about each module, by rolldown's module ID. An ID is
    * only text, but the plugins need their `pluginData` back.
@@ -105,11 +107,18 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
   };
 
   const entries = new Set<string>();
+  const data = new Map<string, DataType>();
 
   return {
     name: "bundlejs",
     ...graph ? { moduleParsed: (info) => void graph.set(info.id, info) } : {},
     async resolveId(path, importerId, { isEntry, kind }) {
+      const inline = readData(path);
+      if (inline) {
+        data.set(path, inline);
+        modules.set(path, { path, namespace: FILE_NAMESPACE, suffix: "", pluginData: undefined, resolveDir: "/" });
+        return { id: path };
+      }
       const importer = importerId === undefined ? undefined : modules.get(importerId);
       const found = await chain.resolve(rename(path, alias), {
         importer: importer?.path,
@@ -130,7 +139,7 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
 
     async load(id) {
       const module = modules.get(id);
-      const loaded = module && await chain.load(module);
+      const loaded = module && (data.get(id) ?? await chain.load(module));
       if (!loaded) return;
       if (loaded.errors?.length) return fail(loaded.errors);
 
@@ -138,7 +147,8 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
       switch (loader) {
         case "css":
         case "local-css":
-          return fail([{ text: `rolldown cannot bundle CSS: ${module.path}. Use esbuild for this package.` }]);
+          // Without `no-treeshake`, rolldown drops a file that no code uses, and with it the order of the CSS
+          return { code: await styles.add(id, module, loader, contents), moduleType: "js", moduleSideEffects: loader === "css" ? "no-treeshake" : true };
         case "file":
         case "copy": {
           const source = toBytes(contents);
@@ -154,7 +164,7 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
         default: {
           const code = toText(contents);
           const isEntry = entries.has(id) && /^tsx?$/u.test(loader);
-          return { code: isEntry ? await dropMissingDefaults(this, id, code) : code, moduleType: toModuleType(loader, module.path) };
+          return { code: isEntry ? await dropMissingDefaults(this, styles, id, code) : code, moduleType: toModuleType(loader, module.path) };
         }
       }
     },
@@ -171,14 +181,14 @@ const DEFAULT_EXPORT = /^export\s*\{\s*default(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*
  * drops it in TypeScript, where it could be a type. rolldown stops with an error, so ask it what the package exports.
  * A CommonJS package always has a default.
  */
-async function dropMissingDefaults(context: PluginContext, importer: string, code: string): Promise<string> {
+async function dropMissingDefaults(context: PluginContext, styles: Styles, importer: string, code: string): Promise<string> {
   const missing = new Set<string>();
   await Promise.all([...code.matchAll(DEFAULT_EXPORT)].map(async ([statement, , specifier]) => {
     // rolldown leaves out the plugin that asks, and this is the only one
     const found = await context.resolve(specifier!, importer, { skipSelf: false });
     if (!found || found.external) return;
     const { inputFormat, exports } = await context.load({ id: found.id, moduleSideEffects: found.moduleSideEffects });
-    if (inputFormat === "es" && !exports.includes("default")) missing.add(statement);
+    if (styles.has(found.id) || inputFormat === "es" && !exports.includes("default")) missing.add(statement);
   }));
   return code.replace(DEFAULT_EXPORT, (statement) => missing.has(statement) ? "" : statement);
 }
@@ -220,6 +230,23 @@ async function digest(bytes: Uint8Array): Promise<string> {
   return Array.from(hash.subarray(0, 4), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Bundle the CSS of every chunk. It gets the name of its chunk, as with esbuild. */
+async function bundleStyles(output: readonly (OutputAsset | OutputChunk)[], styles: Styles) {
+  const chunks = output.filter((file) => file.type === "chunk");
+  const found = await Promise.all(chunks.map(async ({ fileName, moduleIds }) => ({ fileName, built: await styles.bundle(fileName.replace(/\.js$/u, ""), moduleIds) })));
+  return found.filter((entry): entry is { fileName: string; built: BuildOutputType } => entry.built !== undefined);
+}
+
+/** Add the CSS of one chunk to the metafile. */
+function addStyles({ inputs, outputs }: ESBUILD.Metafile, { fileName, built }: { fileName: string; built: BuildOutputType }): ESBUILD.Metafile {
+  const { metafile } = built;
+  const cssBundle = Object.keys(metafile!.outputs).find((path) => path.endsWith(".css"))!;
+  return {
+    inputs: { ...inputs, ...metafile!.inputs },
+    outputs: { ...outputs, [fileName]: { ...outputs[fileName]!, cssBundle }, ...metafile!.outputs },
+  };
+}
+
 /** rolldown can ask twice for one import, and then a plugin warns twice. */
 function distinct(messages: ESBUILD.PartialMessage[]): ESBUILD.PartialMessage[] {
   return [...new Map(messages.map((message) => [JSON.stringify([message.text, message.location]), message])).values()];
@@ -236,9 +263,9 @@ async function toFile(file: OutputAsset | OutputChunk): Promise<ESBUILD.OutputFi
 function toFailure(error: unknown, warnings: ESBUILD.PartialMessage[]): unknown {
   // rolldown collects all errors of a build in `errors`. An error that a plugin threw is in `cause`.
   const { errors } = error as { errors?: Error[] };
-  if (!errors) return error;
+  if (!errors && !(error instanceof SourceError)) return error;
 
-  const messages = errors.flatMap((entry): ESBUILD.PartialMessage[] => {
+  const messages = (errors ?? [error as SourceError]).flatMap((entry): ESBUILD.PartialMessage[] => {
     const source = [entry, entry.cause].find((value) => value instanceof SourceError);
     if (source) return source.messages;
     const { id, loc } = entry as { id?: string; loc?: { file?: string; line: number; column: number } };

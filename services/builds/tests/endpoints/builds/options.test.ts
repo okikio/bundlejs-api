@@ -45,6 +45,17 @@ for (const engine of ["esbuild", "rolldown"]) {
       expect(JSON.parse(await mapped.read("index.js.map")).version).toBe(3);
     });
 
+    it("CSS is a file, and counts in the size", async () => {
+      const { cache } = registry({ styled: { "1.0.0": { source: `import "./index.js.css"; export const a = 1;` } } });
+      await using api = open(cache);
+      const build = await (await api.post({ source: `import "data:text/css,a{color:red}"; export const a = 1;`, options: { engine } })).json();
+      if (build.state !== "done") throw new Error(JSON.stringify(build));
+      const css = await api.get(`/v1/builds/${build.id}/files/index.css`);
+      expect([css.headers.get("content-type"), (await css.text()).trim()]).toEqual(["text/css; charset=UTF-8", "a{color:red}"]);
+      const total = build.files.reduce((sum: number, { bytes }: { bytes: number }) => sum + bytes, 0);
+      expect(build.size.raw).toBe(total);
+    });
+
     it("registry chooses who knows the versions", async () => {
       await using found = await output(`export * from "left";`, { registry: "https://npm.example.com" });
       const hosts = found.requests.map((url) => new URL(url).hostname);

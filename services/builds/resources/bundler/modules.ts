@@ -34,7 +34,7 @@ export function listModules({ outputs }: MetafileType, mounts: MountsType): Modu
 
 /** Name the package of an input. An input is a URL or a path, after the namespace of the plugin that loaded it. */
 export function locate(input: string, mounts: MountsType): Omit<ModuleType, "bytes"> {
-  const path = input.replace(/^(http-url|virtual-filesystem):/u, "");
+  const path = input.replace(/^(http-url|virtual-filesystem|css-url):/u, "");
   for (const [root, name] of Object.entries(mounts)) {
     if (path.startsWith(`${root}/`)) return { package: name, path: path.slice(root.length + 1) };
   }

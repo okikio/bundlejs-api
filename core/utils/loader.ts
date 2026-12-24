@@ -25,7 +25,7 @@ export const _knownExtensions = [
   // Remove period `.tsx` -> `tsx`
   ...RESOLVE_EXTENSIONS.map(x => x.slice(1)),
   "mjs", "cjs", "mts", "cts", "node", "scss",
-  "png", "jpeg", "ttf", "svg",
+  "png", "jpeg", "gif", "webp", "avif", "ttf", "otf", "woff", "woff2", "svg",
   "html", "txt", "wasm"
 ];
 
@@ -105,6 +105,8 @@ export const inferLoader = (
   content?: string | Uint8Array | ArrayBufferLike,
 ): Loader => {
   const ext = extname(urlStr);
+  // `import styles from "./a.module.css"` gives the class names
+  if (/\.module\.s?css$/u.test(urlStr.replace(/[?#].*$/u, ""))) return "local-css";
   if (RESOLVE_EXTENSIONS.includes(ext)) {
     // Resolve all .js and .jsx files to .ts and .tsx files
     const loader = (/\.js(x)?$/.test(ext) ? ext.replace(/^\.js/, ".ts") : ext).slice(1) as Loader;
@@ -125,7 +127,7 @@ export const inferLoader = (
 
   if (ext === ".scss") return "css";
 
-  if (ext === ".png" || ext === ".jpeg" || ext === ".ttf") return "dataurl";
+  if (/^\.(?:png|jpe?g|gif|webp|avif|ico|ttf|otf|woff2?|eot)$/u.test(ext)) return "dataurl";
   if (ext === ".svg" || ext === ".html" || ext === ".txt") return "text";
   if (ext === ".wasm") return "file";
 
