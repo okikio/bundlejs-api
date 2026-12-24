@@ -1,6 +1,8 @@
 import * as resource from "@okikio/capability/resource";
 
-import type { OptionsType } from "../contract/schemas.ts";
+import type { ModuleType, OptionsType } from "../contract/schemas.ts";
+
+export type { ModuleType } from "../contract/schemas.ts";
 
 /** One exact build. Everything that can change the output is in here, and `id` is the hash of it. */
 export interface PlanType {
@@ -47,6 +49,8 @@ export interface Builds {
   get(id: string): Promise<JobType | undefined>;
   /** Get the bundled file of a finished build. */
   output(id: string): Promise<string | undefined>;
+  /** List what is in the file of a finished build. */
+  modules(id: string): Promise<readonly ModuleType[] | undefined>;
   delete(id: string): Promise<void>;
 }
 

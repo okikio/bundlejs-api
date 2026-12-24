@@ -73,6 +73,15 @@ describe("Worker", () => {
     expect((await send(body.links.output)).text).toContain("export{");
   });
 
+  it("lists the modules of a build, and draws its size", async () => {
+    const { body } = await send("/v1/bundle?q=clsx@2.1.1");
+    expect((await send(body.links.modules)).body.modules).toEqual([{ package: "clsx@2.1.1", path: "dist/clsx.mjs", bytes: expect.any(Number) }]);
+
+    const badge = await send("/v1/badge?q=clsx@2.1.1");
+    expect(badge.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+    expect(badge.text).toContain(`<title>bundlejs: ${body.size.compressed} B (gzip)</title>`);
+  });
+
   it("gives equal requests the same build", async () => {
     const replies = await Promise.all(Array.from({ length: 20 }, () => send("/v1/builds", { source: "export const shared = 1;" })));
     expect(replies.map(({ status }) => status)).toEqual(Array(20).fill(200));

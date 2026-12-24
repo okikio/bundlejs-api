@@ -2,6 +2,7 @@ import { getLogger } from "@logtape/logtape";
 import { delay } from "@std/async/delay";
 import { LruCache } from "@std/cache/lru-cache";
 
+import type { ModuleType } from "../contract/schemas.ts";
 import type { Builds, JobType, PlanType } from "./builds.ts";
 import type { OutcomeType } from "./run.ts";
 
@@ -10,7 +11,8 @@ const CAPACITY = 200;
 
 interface EntryType {
   job: JobType;
-  output?: string;
+  /** Present when the build has succeeded. */
+  files?: { output: string; modules: readonly ModuleType[] };
   /** Settles when the build ends. It never rejects. */
   ended: Promise<void>;
 }
@@ -47,7 +49,11 @@ export class MemoryBuilds implements Builds {
   }
 
   output(id: string): Promise<string | undefined> {
-    return Promise.resolve(this.#find(id)?.output);
+    return Promise.resolve(this.#find(id)?.files?.output);
+  }
+
+  modules(id: string): Promise<readonly ModuleType[] | undefined> {
+    return Promise.resolve(this.#find(id)?.files?.modules);
   }
 
   delete(id: string): Promise<void> {
@@ -70,7 +76,7 @@ export class MemoryBuilds implements Builds {
     const { plan } = entry.job;
     try {
       const outcome = await this.#execute(plan);
-      if (outcome.state === "done") entry.output = outcome.output;
+      if (outcome.state === "done") entry.files = outcome;
       entry.job = outcome.state === "done" ? { plan, state: "done", result: outcome.result } : { plan, ...outcome };
     } catch (error) {
       getLogger(["bundlejs", "builds"]).error("Build {id} stopped with an unexpected error: {error}", { id: plan.id, error });

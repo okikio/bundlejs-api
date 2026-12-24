@@ -5,6 +5,7 @@ import { clearCache } from "@bundle/utils/fetch-and-cache";
 import * as client from "@okikio/server/client";
 
 import { MemoryBuilds } from "../builds/memory.ts";
+import { listModules } from "../builds/modules.ts";
 import { type OutcomeType, run } from "../builds/run.ts";
 import * as contract from "../contract/mod.ts";
 import { type Api, createApi, document, type PlanType } from "../mod.ts";
@@ -53,6 +54,93 @@ describe("/v1", () => {
   afterAll(async () => {
     globalThis.fetch = origin;
     await engine[Symbol.asyncDispose]();
+  });
+
+  describe("modules", () => {
+    it("names the package and the size of each module, largest first", async () => {
+      open();
+      const { body } = await send("/v1/builds", { json: { source: `export { clsx } from "clsx@2.1.1"; export const answer = 42;` } });
+      const { status, body: list } = await send(body.links.modules);
+      expect(status).toBe(200);
+      expect(list.id).toBe(body.id);
+      expect(list.modules).toEqual([
+        { package: "clsx@2.1.1", path: "dist/clsx.mjs", bytes: expect.any(Number) },
+        { path: "/index.tsx", bytes: expect.any(Number) },
+      ]);
+
+      const total = list.modules.reduce((sum: number, { bytes }: { bytes: number }) => sum + bytes, 0);
+      expect(total).toBeLessThanOrEqual(body.size.raw);
+      expect(total).toBeGreaterThan(body.size.raw * 0.8);
+    });
+
+    it("reads the package from the URLs of unpkg and JSR", () => {
+      const bytes = (bytesInOutput: number) => ({ bytesInOutput });
+      expect(listModules({
+        outputs: {
+          "/index.js": {
+            inputs: {
+              "http-url:https://unpkg.com/@scope/name@1.2.3-beta.1/lib/a.js": bytes(5),
+              "http-url:https://jsr.io/@std/bytes/1.0.6/concat.ts": bytes(4),
+              "http-url:https://example.com/a.js": bytes(3),
+              "http-url:https://unpkg.com/removed@1.0.0/a.js": bytes(0),
+            },
+          },
+        },
+      })).toEqual([
+        { package: "@scope/name@1.2.3-beta.1", path: "lib/a.js", bytes: 5 },
+        { package: "jsr:@std/bytes@1.0.6", path: "concat.ts", bytes: 4 },
+        { path: "https://example.com/a.js", bytes: 3 },
+      ]);
+    });
+
+    it("answers 404 for a build that does not exist", async () => {
+      open();
+      expect((await send(`/v1/builds/${"0".repeat(64)}/modules`)).status).toBe(404);
+    });
+  });
+
+  describe("badge", () => {
+    const text = (svg: string) => /<title>(.*?)<\/title>/.exec(svg)?.[1];
+
+    it("shows the same size as the build, and shares it", async () => {
+      open();
+      const { body } = await send("/v1/bundle?q=clsx@2.1.1");
+      const badge = await send("/v1/badge?q=clsx@2.1.1");
+      expect(badge.status).toBe(200);
+      expect(badge.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+      expect(text(badge.text)).toBe(`bundlejs: ${body.size.compressed} B (gzip)`);
+      expect(text((await send("/v1/badge?q=clsx@2.1.1&size=raw&label=clsx")).text)).toBe("clsx: 398 B (minified)");
+      expect(builds).toBe(1);
+    });
+
+    it("returns an image for each problem that a README can meet", async () => {
+      const gate = Promise.withResolvers<OutcomeType>();
+      open({ wait: 0, execute: () => gate.promise });
+      const running = await send("/v1/badge?q=clsx@2.1.1");
+      expect([running.status, text(running.text)]).toEqual([200, "bundlejs: building"]);
+      // A README must not keep this image for long.
+      expect(running.headers.get("cache-control")).toBe("public, max-age=10");
+      gate.resolve({ state: "failed", messages: ["no"] });
+      await gate.promise;
+
+      open({ execute: () => Promise.resolve({ state: "failed", messages: ["no"] }) });
+      expect(text((await send("/v1/badge?q=clsx@2.1.1")).text)).toBe("bundlejs: build failed");
+      expect(text((await send("/v1/badge?q=bundlejs-package-that-does-not-exist")).text)).toBe("bundlejs: package not found");
+    });
+
+    it("escapes the label, because it is part of the image", async () => {
+      open();
+      const { text: svg } = await send(`/v1/badge?q=clsx@2.1.1&label=${encodeURIComponent(`"><script>alert(1)</script>`)}`);
+      expect(svg).not.toContain("<script");
+      expect(svg).toContain("&lt;script&gt;");
+    });
+
+    it("rejects a query that describes no build", async () => {
+      open();
+      const { status, body } = await send("/v1/badge?q=clsx&format=wrong");
+      expect(status).toBe(400);
+      expect(body.type).toBe("https://bundlejs.com/problems/invalid-bundle");
+    });
   });
 
   describe("builds", () => {
@@ -148,7 +236,7 @@ describe("/v1", () => {
   describe("a build that takes long", () => {
     it("returns a progress URL, and continues without the client", async () => {
       const gate = Promise.withResolvers<void>();
-      open({ wait: 0, execute: async () => (await gate.promise, { state: "done", output: "export {}", result: { size: { raw: 9, compressed: 9, compression: "gzip" }, duration: 1, warnings: [] } }) });
+      open({ wait: 0, execute: async () => (await gate.promise, { state: "done", output: "export {}", modules: [], result: { size: { raw: 9, compressed: 9, compression: "gzip" }, duration: 1, warnings: [] } }) });
 
       const first = await send("/v1/builds", { json: { source: "export {}" } });
       expect(first.status).toBe(202);
@@ -165,7 +253,7 @@ describe("/v1", () => {
 
     it("joins equal requests to the build that runs", async () => {
       const gate = Promise.withResolvers<void>();
-      open({ execute: async () => (await gate.promise, { state: "done", output: "x", result: { size: { raw: 1, compressed: 1, compression: "gzip" }, duration: 1, warnings: [] } }) });
+      open({ execute: async () => (await gate.promise, { state: "done", output: "x", modules: [], result: { size: { raw: 1, compressed: 1, compression: "gzip" }, duration: 1, warnings: [] } }) });
       const requests = Array.from({ length: 20 }, () => send("/v1/builds", { json: { source: "export {}" } }));
       gate.resolve();
       expect((await Promise.all(requests)).map(({ status }) => status)).toEqual(Array(20).fill(200));
@@ -245,7 +333,7 @@ describe("/v1", () => {
       const { body } = await send("/v1/openapi.json");
       expect(body).toEqual(JSON.parse(JSON.stringify(await document())));
       expect(Object.entries(body.paths).flatMap(([path, methods]) => Object.keys(methods as object).map((method) => `${method} ${path}`)).sort()).toEqual([
-        "delete /v1/builds/{id}", "get /v1/builds/{id}", "get /v1/builds/{id}/output", "get /v1/bundle", "get /v1/engines", "get /v1/openapi.json", "post /v1/builds",
+        "delete /v1/builds/{id}", "get /v1/badge", "get /v1/builds/{id}", "get /v1/builds/{id}/modules", "get /v1/builds/{id}/output", "get /v1/bundle", "get /v1/engines", "get /v1/openapi.json", "post /v1/builds",
       ]);
     });
 

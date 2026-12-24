@@ -43,8 +43,7 @@ export const BuildRequestSchema = schema.union([
 ]);
 export type BuildRequestType = schema.Output<typeof BuildRequestSchema>;
 
-/** Query for a build in a link. Values are text, so lists use commas. */
-export const BundleQuerySchema = schema.object({
+const link = {
   /** One or more packages, such as `react,react-dom@19/client`. */
   q: schema.string({ minLength: 1, maxLength: 2_000 }),
   /** Exports to keep. Only valid with one package. */
@@ -56,8 +55,20 @@ export const BundleQuerySchema = schema.object({
   target: schema.optional(schema.string()),
   external: schema.optional(schema.string()),
   compression: schema.optional(schema.string()),
-});
+};
+
+/** Query for a build in a link. Values are text, so lists use commas. */
+export const BundleQuerySchema = schema.object(link);
 export type BundleQueryType = schema.Output<typeof BundleQuerySchema>;
+
+/** Query for a badge. It takes the same build as {@link BundleQuerySchema}. */
+export const BadgeQuerySchema = schema.object({
+  ...link,
+  /** Text on the left. */
+  label: schema.defaults(schema.string({ minLength: 1, maxLength: 60 }), () => "bundlejs"),
+  /** Size to show: after compression, or before it. */
+  size: schema.defaults(schema.oneOf(["compressed", "raw"]), () => "compressed" as const),
+});
 
 export const IdSchema = schema.string({ pattern: /^[0-9a-f]{64}$/u });
 
@@ -70,7 +81,7 @@ const SizeSchema = schema.object({
   compression: schema.string(),
 });
 
-const LinksSchema = schema.object({ self: schema.string(), output: schema.string() });
+const LinksSchema = schema.object({ self: schema.string(), output: schema.string(), modules: schema.string() });
 
 const about = {
   id: IdSchema,
@@ -100,5 +111,18 @@ export const FailedSchema = schema.object({ ...about, state: schema.literal("fai
 /** Everything that a client can learn about a build. */
 export const StatusSchema = schema.union([BuildSchema, PendingSchema, FailedSchema]);
 export type StatusType = schema.Output<typeof StatusSchema>;
+
+const ModuleSchema = schema.object({
+  /** Package with its version. Absent for the source of the request. */
+  package: schema.optional(schema.string()),
+  /** Path in the package. */
+  path: schema.string(),
+  /** Size of the code from this module in the output, before compression. */
+  bytes: schema.number({ integer: true, minimum: 1 }),
+});
+export type ModuleType = schema.Output<typeof ModuleSchema>;
+
+/** What a bundle consists of, largest module first. */
+export const ModulesSchema = schema.object({ id: IdSchema, modules: schema.array(ModuleSchema) });
 
 export const EnginesSchema = schema.object({ engines: schema.array(EngineSchema) });

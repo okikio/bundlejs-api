@@ -6,7 +6,7 @@ import * as service from "@okikio/server/service";
 
 import { BuildsResource } from "../builds/builds.ts";
 import * as problems from "./problems.ts";
-import { BuildRequestSchema, BuildSchema, BundleQuerySchema, EnginesSchema, IdSchema, PendingSchema, StatusSchema } from "./schemas.ts";
+import { BadgeQuerySchema, BuildRequestSchema, BuildSchema, BundleQuerySchema, EnginesSchema, IdSchema, ModulesSchema, PendingSchema, StatusSchema } from "./schemas.ts";
 
 /** The build is complete, and the body has its size. */
 export const Built = response.ok(BuildSchema, { id: "build.done", description: "The finished build." });
@@ -17,6 +17,8 @@ export const Accepted = response.accepted(PendingSchema, { id: "build.running", 
 export const Status = response.ok(StatusSchema, { id: "build.status", description: "State of a build: `running`, `done` or `failed`." });
 export const Engines = response.ok(EnginesSchema, { id: "engines.list", description: "Bundlers that a build can use." });
 export const Output = response.ok(schema.string(), { id: "build.output", description: "The bundled file.", contentType: "text/javascript; charset=utf-8" });
+export const Modules = response.ok(ModulesSchema, { id: "build.modules", description: "Modules in the bundled file, largest first." });
+export const Badge = response.ok(schema.string(), { id: "bundle.badge", description: "The size as an image.", contentType: "image/svg+xml; charset=utf-8" });
 export const OpenApi = response.ok(schema.json(), { id: "openapi.document", description: "OpenAPI description of `/v1`." });
 export const Deleted = response.noContent({ id: "build.deleted", description: "The build is no longer saved." });
 
@@ -49,6 +51,17 @@ export const GetBundle = endpoint.get({
   problems: [...building.problems, problems.InvalidBundle],
 });
 
+export const GetBadge = endpoint.get({
+  id: "bundle.badge",
+  path: "/badge",
+  summary: "Get the size of packages as a badge",
+  description: "Always returns an image, because a README cannot show a problem. The badge says when the build still runs or has failed.",
+  query: BadgeQuerySchema,
+  resources: [BuildsResource],
+  responses: [Badge],
+  problems: [problems.InvalidBundle],
+});
+
 export const GetBuild = endpoint.get({
   id: "builds.get",
   path: "/builds/:id",
@@ -66,6 +79,17 @@ export const GetOutput = endpoint.get({
   param: Id,
   resources: [BuildsResource],
   responses: [Output],
+  problems: [problems.BuildNotFound],
+});
+
+export const GetModules = endpoint.get({
+  id: "builds.modules",
+  path: "/builds/:id/modules",
+  summary: "List what is in the bundled file",
+  description: "Shows which packages and files make a bundle large.",
+  param: Id,
+  resources: [BuildsResource],
+  responses: [Modules],
   problems: [problems.BuildNotFound],
 });
 
@@ -112,6 +136,6 @@ export const Api = service.define({
   id: "bundlejs.v1",
   path: "/v1",
   description: "Bundle npm and JSR packages, and measure their size.",
-  endpoints: [CreateBuild, GetBundle, GetBuild, GetOutput, DeleteBuild, GetEngines, GetOpenApi],
+  endpoints: [CreateBuild, GetBundle, GetBadge, GetBuild, GetOutput, GetModules, DeleteBuild, GetEngines, GetOpenApi],
   observers: [Faults],
 });

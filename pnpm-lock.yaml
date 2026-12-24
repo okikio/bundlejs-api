@@ -52,6 +52,12 @@ importers:
       '@std/crypto':
         specifier: npm:@jsr/std__crypto@^1.1.0
         version: '@jsr/std__crypto@1.1.0'
+      '@std/fmt':
+        specifier: npm:@jsr/std__fmt@^1.0.10
+        version: '@jsr/std__fmt@1.0.10'
+      '@std/html':
+        specifier: npm:@jsr/std__html@^1.0.7
+        version: '@jsr/std__html@1.0.7'
 
   cloudflare:
     dependencies:

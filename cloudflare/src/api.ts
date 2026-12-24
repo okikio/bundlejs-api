@@ -16,6 +16,7 @@ class ObjectBuilds implements Builds {
   run: Builds["run"] = (plan, wait) => this.#object(plan.id).run(plan, wait);
   get: Builds["get"] = (id) => this.#object(id).get();
   output: Builds["output"] = (id) => this.#object(id).output();
+  modules: Builds["modules"] = (id) => this.#object(id).modules();
   delete: Builds["delete"] = (id) => this.#object(id).delete();
 
   #object(id: string) {

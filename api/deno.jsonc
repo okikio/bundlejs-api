@@ -25,6 +25,8 @@
     "@okikio/server": "npm:@okikio/server@0.1.4",
     "@logtape/logtape": "jsr:@logtape/logtape@^2",
     "@std/async": "jsr:@std/async@^1",
-    "@std/crypto": "jsr:@std/crypto@^1"
+    "@std/crypto": "jsr:@std/crypto@^1",
+    "@std/fmt": "jsr:@std/fmt@^1",
+    "@std/html": "jsr:@std/html@^1"
   }
 }

@@ -16,7 +16,7 @@ import { MemoryBuilds } from "@bundle/api/builds/memory";
 const host: ApiHost = {
   engine: { name: "fixture", version: "1.0.0" },
   config: { ADMIN_TOKEN: undefined, BUILD_WAIT_MS: 1_000 },
-  builds: new MemoryBuilds(() => Promise.resolve({ state: "done", output: "export {}", result: { size: { raw: 9, compressed: 9, compression: "gzip" }, duration: 1, warnings: [] } })),
+  builds: new MemoryBuilds(() => Promise.resolve({ state: "done", output: "export {}", modules: [], result: { size: { raw: 9, compressed: 9, compression: "gzip" }, duration: 1, warnings: [] } })),
 };
 await using api = createApi(host);
 
