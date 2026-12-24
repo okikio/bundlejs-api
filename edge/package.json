@@ -17,6 +17,7 @@
     "@bundle/utils": "workspace:*",
     "@octokit/plugin-throttling": "^11.0.5",
     "@octokit/rest": "^22.0.1",
+    "@std/crypto": "npm:@jsr/std__crypto@^1.1.0",
     "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
     "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@upstash/redis": "^1.38.4",

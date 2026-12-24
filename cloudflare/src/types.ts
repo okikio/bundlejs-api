@@ -22,6 +22,8 @@ export type BundleCoordinatorStub = {
 };
 
 export type Env = {
+  /** Secret for administrator routes. Set it with `wrangler secret put ADMIN_TOKEN`. Without it they stay closed. */
+  ADMIN_TOKEN?: string;
   ASSETS: Fetcher;
   BUNDLE_ARTIFACTS?: R2Bucket;
   BUNDLE_CACHE: KVNamespace;

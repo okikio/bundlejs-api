@@ -14,6 +14,7 @@ import { deleteFile, deleteFile as deleteGist, listFiles } from "./gist.ts";
 import { executePreparedBundle } from "./execute.ts";
 import { prepareBundleRequest } from "./request.ts";
 import { getPackageResultKey, headers } from "./constants.ts";
+import { deny } from "./admin.ts";
 
 export type { Config } from "./types.ts";
 export { headers } from "./constants.ts";
@@ -102,6 +103,9 @@ export default {
       }
 
       if (url.pathname === "/clear-all-cache-123") {
+        const denied = await deny(req, Deno.env.get("ADMIN_TOKEN"));
+        if (denied) return denied;
+
         const clearGists = url.searchParams.has("gist") || url.searchParams.has("gists");
 
         if (clearGists) {

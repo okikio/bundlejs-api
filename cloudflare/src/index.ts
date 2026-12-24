@@ -2,6 +2,7 @@ import { executePreparedBundle } from "../../edge/execute.ts";
 import type { BundleResult } from "../../edge/bundle.ts";
 import { prepareBundleRequest } from "../../edge/request.ts";
 import { getPackageResultKey, headers } from "../../edge/constants.ts";
+import { deny } from "../../edge/admin.ts";
 import { generateHTMLMessages, generateWorkerResult } from "./result.ts";
 import type { Env } from "./types.ts";
 import ESBUILD_WASM_MODULE from "../../core/esbuild.wasm";
@@ -207,6 +208,9 @@ export default {
       const startedAt = Date.now();
 
       if (url.pathname === "/clear-all-cache-123") {
+        const denied = await deny(request, env.ADMIN_TOKEN);
+        if (denied) return denied;
+
         const clearArtifacts = url.searchParams.has("gist") || url.searchParams.has("gists");
 
         if (clearArtifacts) {

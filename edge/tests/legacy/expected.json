@@ -2428,10 +2428,18 @@
   },
   {
     "request": "/clear-all-cache-123",
-    "status": 200,
+    "status": 401,
     "headers": {
-      "content-type": "text/plain"
+      "access-control-allow-methods": "GET",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+      "content-type": "application/problem+json"
     },
-    "body": "Started clearing cache!\nCleared entire cache"
+    "body": {
+      "type": "about:blank",
+      "title": "Unauthorized",
+      "status": 401,
+      "detail": "Send the administrator token as `Authorization: Bearer <token>`."
+    }
   }
 ]

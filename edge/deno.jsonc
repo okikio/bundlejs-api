@@ -10,6 +10,7 @@
   },
   "imports": {
     "@std/async": "jsr:@std/async@1.2",
+    "@std/crypto": "jsr:@std/crypto@^1",
     "@std/path": "jsr:@std/path",
     "@std/encoding": "jsr:@std/encoding",
     "json5": "npm:json5@^2",
