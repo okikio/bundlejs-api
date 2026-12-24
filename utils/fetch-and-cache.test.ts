@@ -89,7 +89,7 @@ describe("FetchCache", () => {
     let requests = 0;
     const cache = new FetchCache({ fetch: () => Promise.resolve(++requests === 1 ? new Response("busy", { status: 503 }) : new Response("source")) });
 
-    await expect(cache.request(FILE)).rejects.toThrow("HTTP 503");
+    await expect(cache.request(FILE, { retries: 0 })).rejects.toThrow("HTTP 503");
     expect(await (await cache.request(FILE)).response.text()).toBe("source");
   });
 
@@ -110,5 +110,40 @@ describe("FetchCache", () => {
 
     expect(await cache.request(latest)).toMatchObject({ url: FILE, fromCache: false, redirected: true });
     expect(await cache.request(latest)).toMatchObject({ url: FILE, fromCache: true, redirected: true });
+  });
+});
+
+describe("retries", () => {
+  /** Answers with each status in turn, and counts the requests. */
+  function server(...statuses: number[]) {
+    const calls: string[] = [];
+    const cache = new FetchCache({
+      fetch: (input) => {
+        calls.push(String(input));
+        const status = statuses[calls.length - 1] ?? 200;
+        if (status === 0) return Promise.reject(new TypeError("connection reset"));
+        return Promise.resolve(new Response("body", { status }));
+      },
+    });
+    return { calls, cache };
+  }
+
+  it("repeats a request after a temporary failure", async () => {
+    const { calls, cache } = server(503, 0);
+    const { response } = await cache.request("https://cdn.test/a.js");
+    expect(await response.text()).toBe("body");
+    expect(calls).toHaveLength(3);
+  });
+
+  it("does not repeat a 404", async () => {
+    const { calls, cache } = server(404);
+    await expect(cache.request("https://cdn.test/a.js")).rejects.toMatchObject({ name: "StatusError", status: 404 });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("gives up after two repeats", async () => {
+    const { calls, cache } = server(500, 500, 500, 200);
+    await expect(cache.request("https://cdn.test/a.js")).rejects.toMatchObject({ status: 500 });
+    expect(calls).toHaveLength(3);
   });
 });

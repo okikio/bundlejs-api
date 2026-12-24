@@ -1,4 +1,5 @@
 import type { AsyncDisposableStack } from "@bundle/utils/dispose";
+import { delay } from "@std/async/delay";
 import { LruCache } from "./lru.ts";
 
 /** Responses kept in memory when the host has no Cache API. */
@@ -15,6 +16,20 @@ const STORAGE_NAME = "EXTERNAL_FETCHES";
  * the body, so a stored copy with these headers would describe other bytes.
  */
 const TRANSFER_HEADERS = ["content-encoding", "content-length", "transfer-encoding"];
+
+/** A server that has these problems often answers a moment later. */
+const TEMPORARY_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
+
+/** Wait before the first repeat, in milliseconds. It doubles each time. */
+const RETRY_DELAY = 200;
+
+/** The server answered with an error. A failed connection is a `TypeError` instead. */
+export class StatusError extends Error {
+  override readonly name = "StatusError";
+  constructor(readonly status: number, statusText: string, readonly url: string) {
+    super(`HTTP ${status}: ${statusText} for ${url}`);
+  }
+}
 
 /** A response after the whole body arrived. Unlike `Response`, it can be read many times. */
 interface SnapshotType {
@@ -42,8 +57,14 @@ export interface FetchResult {
 export interface FetchOptions {
   /** Options for the request, such as headers or the method. Only GET responses are cached. */
   init?: RequestInit;
-  /** Reserved. Failed requests are not repeated yet. */
+  /**
+   * How often to repeat a request that failed for a temporary reason. A `404` is an answer, so it is never repeated.
+   *
+   * @default 2
+   */
   retries?: number;
+  /** Cache of the host. Without one, the request uses the cache of this module. */
+  cache?: FetchCache;
   /**
    * How to use the cache:
    * - `normal` returns a cached response and refreshes it in the background.
@@ -116,13 +137,13 @@ export class FetchCache {
     const { init = {}, cacheMode = "normal", signal, scope } = options;
     const cacheable = (init.method ?? "GET").toUpperCase() === "GET" && cacheMode !== "no-store";
     if (!cacheable) {
-      const response = await this.#send(url, init);
+      const response = await this.#send(url, init, options.retries);
       return result(url, response.url || url, response, false);
     }
 
     const cached = cacheMode === "reload" ? undefined : await this.#read(url);
     if (!cached) {
-      const snapshot = await this.#download(url, init);
+      const snapshot = await this.#download(url, init, options.retries);
       return result(url, snapshot.url, restore(snapshot), false);
     }
 
@@ -142,28 +163,36 @@ export class FetchCache {
   }
 
   /** Send a request. An error status rejects, because an error page is never a package file. */
-  async #send(url: string, init: RequestInit): Promise<Response> {
-    const response = await this.#fetch(url, { redirect: "follow", ...init });
-    if (response.ok) return response;
+  async #send(url: string, init: RequestInit, retries = 2): Promise<Response> {
+    for (let attempt = 0;; attempt++) {
+      try {
+        const response = await this.#fetch(url, { redirect: "follow", ...init });
+        if (response.ok) return response;
 
-    // An unread body keeps the connection open. Workers allow only six at a time.
-    await response.body?.cancel();
-    throw new Error(`HTTP ${response.status}: ${response.statusText} for ${url}`);
+        // An unread body keeps the connection open. Workers allow only six at a time.
+        await response.body?.cancel();
+        throw new StatusError(response.status, response.statusText, url);
+      } catch (error) {
+        const temporary = !(error instanceof StatusError) || TEMPORARY_STATUS.has(error.status);
+        if (!temporary || attempt >= retries || init.signal?.aborted) throw error;
+        await delay(RETRY_DELAY * 2 ** attempt, init.signal ? { signal: init.signal } : {});
+      }
+    }
   }
 
   /** Download and store a URL, or join a download of the same URL. */
-  #download(url: string, init: RequestInit): Promise<SnapshotType> {
+  #download(url: string, init: RequestInit, retries?: number): Promise<SnapshotType> {
     const running = this.#running.get(url);
     if (running) return running;
 
-    const download = this.#save(url, init).finally(() => this.#running.delete(url));
+    const download = this.#save(url, init, retries).finally(() => this.#running.delete(url));
     this.#running.set(url, download);
     return download;
   }
 
   /** Read the whole body, then store it. Nothing is stored when the body does not arrive. */
-  async #save(url: string, init: RequestInit): Promise<SnapshotType> {
-    const response = await this.#send(url, init);
+  async #save(url: string, init: RequestInit, retries?: number): Promise<SnapshotType> {
+    const response = await this.#send(url, init, retries);
     const snapshot = await capture(response, response.url || url);
 
     try {
@@ -197,7 +226,7 @@ export class FetchCache {
       await this.#save(url, init);
     } catch (error) {
       if (init.signal?.aborted) return;
-      if (url !== finalUrl && String(error).includes("HTTP 404")) return await this.#refresh(finalUrl, finalUrl, init);
+      if (url !== finalUrl && error instanceof StatusError && error.status === 404) return await this.#refresh(finalUrl, finalUrl, init);
       console.error(`[cache] Background refresh failed for ${url}:`, error);
     }
   }
@@ -224,16 +253,15 @@ function result(requested: string, url: string, response: Response, fromCache: b
 }
 
 /**
- * Cache for callers that do not have their own yet.
+ * Cache for the old hosts, which do not pass their own.
  *
- * The npm, JSR and plugin code calls the functions below without a cache. Once
- * a build passes its own `FetchCache` down, this instance can go.
+ * It goes away together with `edge/` and `cloudflare/`.
  */
 const shared = new FetchCache({ storage: "caches" in globalThis ? globalThis.caches : undefined });
 
-/** Fetch with the shared cache. See {@link FetchCache.request}. */
+/** Fetch with `options.cache`, or with the shared cache. See {@link FetchCache.request}. */
 export function fetchWithCache(url: string, options: FetchOptions = {}): Promise<FetchResult> {
-  return shared.request(url, options);
+  return (options.cache ?? shared).request(url, options);
 }
 
 /** Forget every response in the shared cache. */
