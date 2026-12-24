@@ -15,7 +15,6 @@
  * import { QueryClient } from "https://pkg.pr.new/@tanstack/react-query@7988/build/modern";
  * ```
  */
-import type { TarStreamEntry } from "@bundle/utils/tar";
 import type { PackageJson } from "@bundle/utils/types";
 
 import type { LocalState, ESBUILD } from "../types.ts";
@@ -23,7 +22,7 @@ import type { Plugin, PluginBuild } from "../engine/engine.ts";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
 
-import { UntarStream } from "@bundle/utils/tar";
+import { untar } from "@bundle/utils/untar";
 
 import { normalize, join, resolve as resolvePath } from "@bundle/utils/path";
 import { fetchWithCache } from "@bundle/utils/fetch-and-cache";
@@ -513,6 +512,11 @@ export function stripPackagePrefix(path: string): string {
 	return path;
 }
 
+/** Read a stream to its end. */
+async function readAll(stream: ReadableStream<Uint8Array<ArrayBuffer>>): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 /**
  * Fetch (or read from VFS) and extract a tarball into the virtual filesystem.
  *
@@ -616,19 +620,13 @@ export async function fetchAndExtractTarball<T>(
   // and blocked legitimate tarballs from registries that return
   // "application/octet-stream" instead of "application/tar+gzip".
 	
-  // Build the tar entry stream based on detected wrapper.
-  //
-  // - gzip: supported via DecompressionStream in most modern runtimes
-  // - none/unknown: attempt direct untar (some servers lie; bytes decide)
-  // - others: fail with explicit “unsupported compression”
-  let tarEntryStream: ReadableStream<TarStreamEntry>;
+  // Unpack by the detected wrapper. For "unknown" the bytes decide, because some servers lie.
+  let archive: Uint8Array<ArrayBuffer>;
 
   if (detection.compression === "gzip") {
-    tarEntryStream = bodyForConsumption
-      .pipeThrough(new DecompressionStream("gzip"))
-      .pipeThrough(new UntarStream());
+    archive = await readAll(bodyForConsumption.pipeThrough(new DecompressionStream("gzip")));
   } else if (detection.compression === "none" || detection.compression === "unknown") {
-    tarEntryStream = bodyForConsumption.pipeThrough(new UntarStream());
+    archive = await readAll(bodyForConsumption);
   } else {
     // zstd/xz/bzip2/etc: you detected it correctly, but runtime can't decode it here.
     dispatchEvent(LOGGER_WARN, diagnostic.summary);
@@ -642,42 +640,22 @@ export async function fetchAndExtractTarball<T>(
   }
 
   // Extract into VFS.
-  const reader = tarEntryStream.getReader();
   let manifest: PackageJson | null = null;
   let extractedSize = 0;
 
   try {
-    while (true) {
-      const { done, value: entry } = await reader.read();
-      if (done) break;
-
-			// Normalize path and strip package/ prefix
-      const relativePath = normalize(stripPackagePrefix(entry.path));
+    for (const { path, content } of untar(archive)) {
+      const relativePath = normalize(stripPackagePrefix(path));
       if (!relativePath || relativePath === ".") continue;
+      // An entry must stay in its own folder. `../../index.ts` would replace the source of the request.
+      if (relativePath === ".." || relativePath.startsWith("../")) continue;
 
-			// Skip directories (they're created implicitly by setFile)
-      if (entry.path.endsWith("/")) {
-				// Consume the readable stream even for directories
-        await entry.readable?.cancel();
-        continue;
-      }
+      extractedSize += content.byteLength;
+      await setFile(FileSystem, join(packageRoot, relativePath), content);
 
-			// Read file contents
-      const blob = await new Response(entry.readable).blob();
-      const fileContent = new Uint8Array(await blob.arrayBuffer());
-
-      // Accumulate total extracted size for install-size reporting.
-      extractedSize += fileContent.byteLength;
-
-			// Write to VFS
-      const vfsPath = join(packageRoot, relativePath);
-      await setFile(FileSystem, vfsPath, fileContent);
-
-			// Capture package.json
       if (relativePath === "package.json") {
         try {
-          const text = new TextDecoder().decode(fileContent);
-          manifest = JSON.parse(text) as PackageJson;
+          manifest = JSON.parse(new TextDecoder().decode(content)) as PackageJson;
         } catch (e) {
           dispatchEvent(LOGGER_WARN, `Failed to parse tarball package.json: ${String(e)}`);
         }
@@ -692,8 +670,6 @@ export async function fetchAndExtractTarball<T>(
         `${diagnostic.details}\n` +
         `Cause: ${String(e)}`,
     );
-  } finally {
-    reader.releaseLock();
   }
 
 	// Fallback: try to read package.json from VFS if we missed it

@@ -66,4 +66,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno install --allow-import
-      - run: deno test -A utils core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts
+      - run: deno test -A utils core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts core/tests/23-engines.test.ts

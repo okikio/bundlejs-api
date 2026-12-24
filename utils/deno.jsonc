@@ -19,6 +19,7 @@
     "./json-stream": "./json-stream.ts",
     "./bytes": "./bytes.ts",
     "./tar": "./tar.ts",
+    "./untar": "./untar.ts",
     "./lru": "./lru.ts",
     "./archive-spec": "./archive-spec.ts",
     "./archive-detect": "./archive-detect.ts",

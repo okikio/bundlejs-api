@@ -37,6 +37,7 @@
     "./runtime-builtins": "./runtime-builtins.ts",
     "./semver": "./semver.ts",
     "./tar": "./tar.ts",
+    "./untar": "./untar.ts",
     "./types": "./types.ts",
     "./url": "./url.ts",
     "./validate-package-name": "./validate-package-name.ts"

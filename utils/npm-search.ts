@@ -42,6 +42,9 @@ import { format, maxSatisfying, parse, parseRange, satisfies, tryParse } from ".
 /** Default npm registry URL. */
 export const DEFAULT_REGISTRY = "https://registry.npmjs.com";
 
+/** A registry without the short form sends the full document. */
+const SHORT_FORM = "application/vnd.npm.install-v1+json, application/json;q=0.8";
+
 // =============================================================================
 // Tarball URL Construction
 // =============================================================================
@@ -409,7 +412,14 @@ export async function getPackageVersions(
   opts: Pick<FetchOptions, "cache"> = {},
 ): Promise<PackageInfo> {
   try {
-    const pkg = await getPackage(input, registry, opts);
+    // The short form that npm asks for. The full document is 2 to 10 times as large, and only adds texts
+    // and scripts. Nothing stores it, because it changes with each release.
+    const { response } = await fetchWithCache(getRegistryURL(input, registry).packageURL, {
+      cacheMode: "no-store",
+      init: { headers: { accept: SHORT_FORM } },
+      ...opts,
+    });
+    const pkg = await response.json() as Pick<FullPackage, "versions" | "dist-tags">;
     const versions = Object.keys(pkg.versions);
     const tags = pkg["dist-tags"];
     return { versions, tags };
