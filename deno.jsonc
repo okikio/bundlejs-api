@@ -3,9 +3,17 @@
     "./core",
     "./edge",
     "./utils",
-    "./compress"
+    "./compress",
+    "./services/badges",
+    "./services/builds",
+    "./services/gateway",
+    "./services/legacy",
+    "./services/packages"
   ],
   "imports": {
+    "@okikio/http": "npm:@okikio/http@0.1.4",
+    "@okikio/schema": "npm:@okikio/schema@0.1.4",
+    "@okikio/server": "npm:@okikio/server@0.1.4",
     "@std/testing": "jsr:@std/testing@1.0.20",
     "@std/expect": "jsr:@std/expect@1.0.20",
     "@libs/testing": "jsr:@libs/testing@6.0.0"
