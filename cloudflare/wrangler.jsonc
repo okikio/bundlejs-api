@@ -23,14 +23,13 @@
       "preview_id": "REPLACE_WITH_BUNDLE_CACHE_PREVIEW_ID"
     }
   ],
-  // Re-enable this binding if you want persisted bundle artifacts for cached `?file` responses.
-  // "r2_buckets": [
-  //   {
-  //     "binding": "BUNDLE_ARTIFACTS",
-  //     "bucket_name": "bundlejs-api-artifacts",
-  //     "preview_bucket_name": "bundlejs-api-artifacts-preview"
-  //   }
-  // ],
+  // Built files, for cached `?file` requests. The bucket has no name here, so
+  // Wrangler creates it with the first deployment and finds it again later.
+  "r2_buckets": [
+    {
+      "binding": "BUNDLE_ARTIFACTS"
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {
