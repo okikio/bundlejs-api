@@ -4,11 +4,13 @@
     "./edge",
     "./utils",
     "./compress",
-    "./api"
+    "./api",
+    "./bench"
   ],
   "imports": {
     "@std/testing": "jsr:@std/testing@1.0.20",
     "@std/expect": "jsr:@std/expect@1.0.20",
+    "@std/fs": "jsr:@std/fs@^1",
     "@libs/testing": "jsr:@libs/testing@6.0.0"
   },
   "deploy": {

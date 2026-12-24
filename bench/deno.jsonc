@@ -1,0 +1,15 @@
+{
+  "name": "@bundle/bench",
+  "version": "0.0.0",
+  "exports": {},
+  "tasks": {
+    "build": "deno run -A build.bench.ts",
+    "api": "deno run -A api.bench.ts"
+  },
+  "imports": {
+    "@logtape/logtape": "jsr:@logtape/logtape@^2",
+    "@okikio/hash": "npm:@okikio/hash@0.1.4",
+    "rolldown": "npm:rolldown@1.5.1",
+    "mitata": "npm:mitata@^1.0.34"
+  }
+}

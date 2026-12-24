@@ -70,4 +70,6 @@ jobs:
           deno-version: v2.x
       - run: deno install --allow-import
       - run: deno check api/mod.ts
+      # Benchmarks do not run here. This finds one that no longer fits the code.
+      - run: deno check bench/*.ts
       - run: deno task -f @bundle/api test
