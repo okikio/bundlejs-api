@@ -3,7 +3,8 @@ import type { BundleResult } from "../../edge/bundle.ts";
 
 import { ansi } from "@bundle/utils";
 
-import { LOGGER_INFO, dispatchEvent, getEsbuild } from "@bundle/core";
+import type { Engine } from "@bundle/core";
+import { LOGGER_INFO, dispatchEvent } from "@bundle/core";
 import { headers } from "../../edge/constants.ts";
 import styleText from "../../edge/style.ts";
 import { docs } from "../../edge/docs.ts";
@@ -53,6 +54,7 @@ export async function generateWorkerResult(
   url: URL,
   cached: boolean,
   duration: number,
+  engine: Engine,
   artifactKey?: string | null
 ) {
   // This function intentionally mirrors `edge/generate-result.ts`.
@@ -165,13 +167,12 @@ export async function generateWorkerResult(
   }
 
   if (analysisQuery && value.metafile) {
-    const { analyzeMetafile } = await getEsbuild();
     const verboseAnlysis = analysisResult === "verbose";
 
     return new Response(
       generateHTMLMessages([
         ansi(
-          await analyzeMetafile(value.metafile, {
+          await engine.analyze(value.metafile, {
             color: true,
             verbose: verboseAnlysis
           })

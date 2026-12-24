@@ -1743,7 +1743,7 @@ write: false,        // Output to memory, not filesystem
 outdir: "/",
 ```
 
-> **WASM loading.** esbuild is always loaded as WebAssembly via `getEsbuild()` in [core/utils/get-esbuild.ts](../core/utils/get-esbuild.ts), using **esbuild v0.27.2**. The WASM binary is embedded as an encoded string in [core/wasm.ts](../core/wasm.ts) — no filesystem or network dependency for loading esbuild itself. WASM esbuild is roughly 2–5× slower than the native Go binary, but runs everywhere JavaScript runs.
+> **WASM loading.** `Esbuild` in [core/engine/esbuild.ts](../core/engine/esbuild.ts) always runs esbuild as WebAssembly. By default it decodes and compiles the binary inside this package. A host that cannot compile WASM, such as Cloudflare Workers, passes a compiled module: `new Esbuild({ wasm })`. WASM is roughly 2 to 5 times slower than the native binary, but it runs wherever JavaScript runs.
 
 
 ## Resource Lifecycle & Explicit Resource Management
@@ -1838,10 +1838,11 @@ import { build } from '@bundle/core';
 **`context()` — long-lived context for watch/rebuild:**
 
 ```typescript
-import { context, rebuild, dispose } from '@bundle/core';
+import { context, Esbuild, rebuild } from '@bundle/core';
 
+await using engine = new Esbuild();
 {
-  await using ctx = await context({ entryPoints: ['/index.tsx'] });
+  await using ctx = await context({ entryPoints: ['/index.tsx'] }, { engine, files });
   const r1 = await rebuild(ctx);
   // … modify VFS …
   const r2 = await rebuild(ctx);
@@ -1849,27 +1850,25 @@ import { context, rebuild, dispose } from '@bundle/core';
 // ← esbuild context disposed, background fetches aborted, scope cleaned up
 ```
 
-**`transform()` — stateless, dispose is a no-op:**
+**`transform()` has no resources to dispose:**
 
 ```typescript
-import { transform } from '@bundle/core';
+import { Esbuild, transform } from '@bundle/core';
 
-await using result = await transform('export const x = 1;');
+await using engine = new Esbuild();
+const result = await transform('export const x = 1;', {}, engine);
 console.log(result?.code);
-// ← no-op dispose (transform has no per-call resources)
 ```
 
-**Releasing the global WASM worker:**
+**The engine outlives the builds:**
 
-The esbuild WASM worker is a global singleton shared across builds. It is **not** torn down by per-build disposal (since you usually want it alive for subsequent builds). Call `stop()` explicitly when completely done:
+The host creates the engine, shares it between builds, and closes it at the end. Disposing a build result does not stop the engine. esbuild has one service per process, so create one `Esbuild` per process.
 
 ```typescript
-import { build, stop } from '@bundle/core';
+import { build, Esbuild } from '@bundle/core';
 
-await using result = await build({ entryPoints: ['/index.tsx'] });
-// … use result …
-
-await stop(); // terminate WASM worker, free memory
+await using engine = new Esbuild();
+await using result = await build({ entryPoints: ['/index.tsx'] }, { engine });
 ```
 
 ### Error handling
@@ -1890,46 +1889,45 @@ try {
 ### As a library
 
 ```typescript
-import { build, transform, stop } from "@bundle/core";
+import { build, Esbuild } from "@bundle/core";
+
+await using engine = new Esbuild();
 
 {
   await using result = await build({
     entryPoints: ["/index.ts"],
     cdn: "esm.sh",
     esbuild: { format: "esm", minify: true },
-  });
+  }, { engine });
   // result.contents → minified output files
   // result.packageSizeArr → per-package install sizes
 }
 // ← per-build resources disposed automatically
-
-await stop(); // release esbuild WASM worker when completely done
 ```
 
 ### With a custom VFS
 
 ```typescript
-import { build, useFileSystem, setFile, stop } from "@bundle/core";
+import { build, Esbuild, useFileSystem, setFile } from "@bundle/core";
 
-const fs = useFileSystem();
-const fsInstance = await fs;
-await setFile(fsInstance, "/index.ts", `export { useState } from "react";`);
+await using engine = new Esbuild();
+const files = await useFileSystem();
+await setFile(files, "/index.ts", `export { useState } from "react";`);
 
 {
-  await using result = await build({ entryPoints: ["/index.ts"] }, fs);
+  await using result = await build({ entryPoints: ["/index.ts"] }, { engine, files });
   // use result.contents…
 }
-
-await stop(); // release WASM worker
 ```
 
 ### With incremental builds
 
 ```typescript
-import { context, rebuild } from "@bundle/core";
+import { context, Esbuild, rebuild } from "@bundle/core";
 
+await using engine = new Esbuild();
 {
-  await using ctx = await context({ entryPoints: ["/index.ts"] });
+  await using ctx = await context({ entryPoints: ["/index.ts"] }, { engine, files });
   const result1 = await rebuild(ctx);  // First build
   // ... modify VFS ...
   const result2 = await rebuild(ctx);  // Incremental, faster

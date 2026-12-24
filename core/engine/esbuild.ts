@@ -1,0 +1,111 @@
+import type { ESBUILD } from "../types.ts";
+import type { BuildInputType, BuildOutputType, Engine } from "./engine.ts";
+
+import * as esbuild from "esbuild-wasm";
+import { INIT_COMPLETE, INIT_ERROR, INIT_START, dispatchEvent } from "../configs/events.ts";
+
+export interface EsbuildOptions {
+  /**
+   * The esbuild binary. Pass a compiled module on hosts that cannot compile
+   * WASM, such as Cloudflare Workers. By default the copy inside this package
+   * is decoded and compiled when the first build starts.
+   */
+  wasm?: WebAssembly.Module;
+
+  /**
+   * Run esbuild in a Web Worker, so that a build does not block the page.
+   *
+   * @default true where the host has classic Web Workers. Deno only has module workers.
+   */
+  worker?: boolean;
+}
+
+/**
+ * esbuild as an {@link Engine}.
+ *
+ * It starts with the first build, and builds that arrive during the start wait
+ * for it. After disposal, the next build starts it again.
+ *
+ * esbuild keeps one service per process, whatever the number of `Esbuild`
+ * objects. Create one per process and share it: a second one fails to start
+ * while the first one runs.
+ *
+ * @example
+ * ```ts
+ * await using engine = new Esbuild();
+ * await using result = await build({ entryPoints: ["/index.ts"] }, { engine, files });
+ * ```
+ */
+export class Esbuild implements Engine {
+  readonly name = "esbuild";
+  readonly version: string = esbuild.version;
+  readonly #options: EsbuildOptions;
+  /** Set as soon as a start begins, so that later callers join it. */
+  #started?: Promise<void>;
+
+  constructor(options: EsbuildOptions = {}) {
+    this.#options = options;
+  }
+
+  /** Start esbuild before the first build, for example while a server warms up. */
+  start(): Promise<void> {
+    return this.#started ??= this.#initialize().catch((error) => {
+      // Let the next build try again. The cause can be temporary, such as low memory.
+      this.#started = undefined;
+      dispatchEvent(INIT_ERROR, error);
+      throw error;
+    });
+  }
+
+  async build(input: BuildInputType): Promise<BuildOutputType> {
+    await this.start();
+    return await esbuild.build({ ...input, write: false });
+  }
+
+  /** Create a build that can run again after its files change. Other engines do not have this. */
+  async context(input: BuildInputType): Promise<ESBUILD.BuildContext> {
+    await this.start();
+    return await esbuild.context({ ...input, write: false }) as ESBUILD.BuildContext;
+  }
+
+  /** Transform one file without a bundle. Other engines do not have this. */
+  async transform(source: string | Uint8Array, options: ESBUILD.TransformOptions): Promise<ESBUILD.TransformResult> {
+    await this.start();
+    return await esbuild.transform(source, options);
+  }
+
+  async format(messages: ESBUILD.PartialMessage[], options: ESBUILD.FormatMessagesOptions): Promise<string[]> {
+    await this.start();
+    return await esbuild.formatMessages(messages, options);
+  }
+
+  async analyze(metafile: ESBUILD.Metafile, options?: ESBUILD.AnalyzeMetafileOptions): Promise<string> {
+    await this.start();
+    return await esbuild.analyzeMetafile(metafile, options);
+  }
+
+  /** Stop esbuild and free its memory. Builds that still run fail. */
+  async [Symbol.asyncDispose](): Promise<void> {
+    const started = this.#started;
+    // esbuild cannot stop a service that is still starting.
+    await started?.catch(() => {});
+    // Another caller may have stopped it, and may have started it again.
+    if (!started || this.#started !== started) return;
+
+    this.#started = undefined;
+    await esbuild.stop();
+  }
+
+  async #initialize(): Promise<void> {
+    dispatchEvent(INIT_START);
+    const worker = this.#options.worker ?? ("Worker" in globalThis && !("Deno" in globalThis));
+    await esbuild.initialize({ wasmModule: this.#options.wasm ?? await compile(), worker });
+    dispatchEvent(INIT_COMPLETE);
+  }
+}
+
+/** Compile the binary that ships with this package. Loaded on demand, because it is large. */
+async function compile(): Promise<WebAssembly.Module> {
+  const { default: source } = await import("@bundle/core/wasm");
+  return await WebAssembly.compile(await source() as BufferSource);
+}

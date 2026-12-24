@@ -1,6 +1,7 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
-import type { BuildFileSystem, DisposableBuildResult } from "./build.ts";
+import type { BuildHost, DisposableBuildResult } from "./build.ts";
+import type { Esbuild } from "./engine/esbuild.ts";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
@@ -13,12 +14,11 @@ import { CdnPlugin } from "./plugins/cdn.ts";
 import { createConfig } from "./configs/config.ts";
 import { Context, fromContext, toContext, withContext } from "./context/context.ts";
 
-import { createNotice } from "./utils/create-notice.ts";
 import { useFileSystem } from "./utils/filesystem.ts";
 import { formatBuildResult } from "./build.ts";
-import { init } from "./init.ts";
+import { explain } from "./engine/notice.ts";
 
-import { BUILD_ERROR, INIT_LOADING, LOGGER_ERROR, dispatchEvent } from "./configs/events.ts";
+import { BUILD_ERROR, dispatchEvent } from "./configs/events.ts";
 import { DEFAULT_CDN_HOST, getCDNUrl } from "./utils/cdn-format.ts";
 
 import { AsyncDisposableStack } from "@bundle/utils/dispose";
@@ -32,7 +32,7 @@ import { AsyncDisposableStack } from "@bundle/utils/dispose";
  *
  * @example
  * ```ts
- * await using ctx = await context({ entryPoints: ["/index.tsx"] });
+ * await using ctx = await context({ entryPoints: ["/index.tsx"] }, { engine, files });
  * const r1 = await rebuild(ctx);
  * // … modify VFS …
  * const r2 = await rebuild(ctx);
@@ -41,19 +41,16 @@ import { AsyncDisposableStack } from "@bundle/utils/dispose";
  */
 export interface BuildContext extends ESBUILD.BuildContext, AsyncDisposable, Disposable {
   state: Context<LocalState>;
+  engine: Esbuild;
 };
 
 /**
  * Create a build that can run again after its files change.
  *
- * @param filesystem Source files for every rebuild. The caller keeps it to
- * change files between rebuilds. Without one, the context gets a new, empty
- * file system.
+ * Only esbuild can do this. Keep `files` to change source files between
+ * rebuilds.
  */
-export async function context(opts: BuildConfig = {}, filesystem: BuildFileSystem = useFileSystem()): Promise<BuildContext> {
-  if (!fromContext("initialized"))
-    dispatchEvent(INIT_LOADING);
-
+export async function context(opts: BuildConfig, { engine, files = useFileSystem() }: BuildHost<Esbuild>): Promise<BuildContext> {
   // -- Per-build resource lifecycle -------------------------------------------
   // Create (or reuse) per-build resources, and ensure abort fires on dispose.
   //
@@ -79,7 +76,7 @@ export async function context(opts: BuildConfig = {}, filesystem: BuildFileSyste
   });
 
   const StateContext = new Context<LocalState>({
-    filesystem: Context.opaque(await filesystem),
+    filesystem: Context.opaque(await files),
     assets: [],
     config: Context.opaque(createConfig("build", opts)),
 
@@ -105,19 +102,14 @@ export async function context(opts: BuildConfig = {}, filesystem: BuildFileSyste
 
   toContext("host", host ?? DEFAULT_CDN_HOST, StateContext);
 
-  const { platform, version, ...initOpts } = LocalConfig.init ?? {};
   const esbuildOpts = LocalConfig.esbuild ?? {};
-  const esbuild = await init(initOpts, [platform, version]);
 
   // Stores content from all external outputed files, this is for checking the gzip size when dealing with CSS and other external files
   let context_result: ESBUILD.BuildContext;
 
   try {
-    if (!esbuild?.context)
-      throw new Error("Initialization failed, couldn't access esbuild.context(...) function");
-
     try {
-      context_result = await esbuild.context({
+      context_result = await engine.context({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
           ".png": "file",
@@ -131,7 +123,6 @@ export async function context(opts: BuildConfig = {}, filesystem: BuildFileSyste
           "__NODE__": "false",
           "process.env.NODE_ENV": "\"production\"",
         }, esbuildOpts.define),
-        write: false,
         outdir: "/",
         plugins: [
           AliasPlugin(StateContext),
@@ -145,18 +136,7 @@ export async function context(opts: BuildConfig = {}, filesystem: BuildFileSyste
         ...esbuildOpts,
       });
     } catch (e) {
-      const fail = e as ESBUILD.BuildFailure;
-      if (fail.errors) {
-        // Log errors with added color info. to the virtual console
-        const ansiMsgs = await createNotice(fail.errors, "error", false) ?? [];
-        dispatchEvent(LOGGER_ERROR, new Error(ansiMsgs.join("\n")));
-
-        const message = (ansiMsgs.length > 1 ? `${ansiMsgs.length} error(s) ` : "") + "(if you are having trouble solving this issue, please create a new issue in the repo, https://github.com/okikio/bundlejs)";
-        dispatchEvent(LOGGER_ERROR, new Error(message));
-
-        const htmlMsgs = await createNotice(fail.errors, "error") ?? [];
-        throw { msgs: htmlMsgs };
-      } else throw e;
+      throw await explain(engine, e);
     }
 
     // abort was already registered at the BOTTOM of the LIFO stack
@@ -164,6 +144,7 @@ export async function context(opts: BuildConfig = {}, filesystem: BuildFileSyste
 
     return {
       state: StateContext,
+      engine,
       ...context_result,
 
       /**
@@ -218,22 +199,12 @@ export async function rebuild(ctx: BuildContext): Promise<DisposableBuildResult>
 
       build_result = await ctx.rebuild();
     } catch (e) {
-      const fail = e as ESBUILD.BuildFailure;
-      if (fail.errors) {
-        // Log errors with added color info. to the virtual console
-        const ansiMsgs = await createNotice(fail.errors, "error", false) ?? [];
-        dispatchEvent(LOGGER_ERROR, new Error(ansiMsgs.join("\n")));
-
-        const message = (ansiMsgs.length > 1 ? `${ansiMsgs.length} error(s) ` : "") + "(if you are having trouble solving this issue, please create a new issue in the repo, https://github.com/okikio/bundlejs)";
-        dispatchEvent(LOGGER_ERROR, new Error(message));
-
-        const htmlMsgs = await createNotice(fail.errors, "error") ?? [];
-        throw { msgs: htmlMsgs };
-      } else throw e;
+      throw await explain(ctx.engine, e);
     }
 
     const formatted = await formatBuildResult({
       state: StateContext,
+      engine: ctx.engine,
       ...build_result
     });
 
@@ -268,18 +239,7 @@ export async function cancel(ctx: BuildContext): Promise<void> {
         await disposables.disposeAsync();
       }
     } catch (e) {
-      const fail = e as ESBUILD.BuildFailure;
-      if (fail.errors) {
-        // Log errors with added color info. to the virtual console
-        const ansiMsgs = await createNotice(fail.errors, "error", false) ?? [];
-        dispatchEvent(LOGGER_ERROR, new Error(ansiMsgs.join("\n")));
-
-        const message = (ansiMsgs.length > 1 ? `${ansiMsgs.length} error(s) ` : "") + "(if you are having trouble solving this issue, please create a new issue in the repo, https://github.com/okikio/bundlejs)";
-        dispatchEvent(LOGGER_ERROR, new Error(message));
-
-        const htmlMsgs = await createNotice(fail.errors, "error") ?? [];
-        throw { msgs: htmlMsgs };
-      } else throw e;
+      throw await explain(ctx.engine, e);
     }
   } catch (e) {
     const err = e as Error;
@@ -302,18 +262,7 @@ export async function dispose(ctx: BuildContext): Promise<void> {
         await disposables.disposeAsync();
       }
     } catch (e) {
-      const fail = e as ESBUILD.BuildFailure;
-      if (fail.errors) {
-        // Log errors with added color info. to the virtual console
-        const ansiMsgs = await createNotice(fail.errors, "error", false) ?? [];
-        dispatchEvent(LOGGER_ERROR, new Error(ansiMsgs.join("\n")));
-
-        const message = (ansiMsgs.length > 1 ? `${ansiMsgs.length} error(s) ` : "") + "(if you are having trouble solving this issue, please create a new issue in the repo, https://github.com/okikio/bundlejs)";
-        dispatchEvent(LOGGER_ERROR, new Error(message));
-
-        const htmlMsgs = await createNotice(fail.errors, "error") ?? [];
-        throw { msgs: htmlMsgs };
-      } else throw e;
+      throw await explain(ctx.engine, e);
     }
   } catch (e) {
     const err = e as Error;

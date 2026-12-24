@@ -222,6 +222,8 @@ export async function prepareBundleRequest(url: URL): Promise<PreparedBundleRequ
         sourcemapQuery ? { sourcemap } : {},
         formatQuery ? { format } : {}
       ),
+      // Nothing reads `init` any more. It stays because it is part of the key of
+      // every saved result, and without it all of them would be built again.
       init: {
         platform: "deno-wasm",
         worker: false

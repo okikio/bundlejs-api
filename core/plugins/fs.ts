@@ -1,5 +1,6 @@
 // Based on https://github.com/okikio/bundle/blob/main/src/ts/plugins/virtual-fs.ts
 import type { LocalState, ESBUILD } from "../types.ts";
+import type { Plugin } from "../engine/engine.ts";
 import type { IFileSystem } from "../utils/filesystem.ts";
 import type { Context } from "../context/context.ts";
 
@@ -187,7 +188,7 @@ export function VfsResolution<T>(StateContext: Context<VfsResolutionState<T>>) {
 export function VirtualFileSystemPlugin<T = Uint8Array>(
   StateContext: Context<LocalState<T>>,
   opts: VirtualFileSystemPluginOptions = {}
-): ESBUILD.Plugin {
+): Plugin {
 	const prefixes = opts.prefixes ?? ["vfs:", "virtual:"];
 	const enableIndexFallback = opts.enableIndexFallback ?? true;
 

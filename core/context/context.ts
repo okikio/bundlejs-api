@@ -677,99 +677,13 @@ type detail = { type: string; path: PropertyKey[]; target: target; property: Pro
 // deno-lint-ignore ban-types
 type trap<K extends keyof ProxyHandler<object>, I extends number> = K extends "apply" ? Parameters<NonNullable<ProxyHandler<Function>[K]>>[I] : Parameters<NonNullable<ProxyHandler<object>[K]>>[I]
 
-export interface GlobalState extends record {
-  /**
-   * Registers if esbuild has been initialized
-   */
-  initialized: boolean;
-
-  /**
-   * Instance of esbuild being used
-   */
-  esbuild: typeof ESBUILD | typeof ESBUILD_WASM | null;
-
-  /**
-   * In-flight initialization promise.
-   *
-   * Guards against the race where multiple concurrent callers all see
-   * `initialized === false` and each try to call `esbuild.initialize()`,
-   * which only allows a single invocation. The first caller stores its
-   * promise here; all subsequent callers await the same promise.
-   *
-   * Reset to `null` once initialization settles (success or failure) and
-   * when {@link stop} tears everything down.
-   */
-  initPromise: Promise<typeof ESBUILD | typeof ESBUILD_WASM | null> | null;
-}
-
-/**
- * Global reactive context.
- *
- * This context is used to store global state that can be observed and reacted to. 
- * It creates an object where every get, set, delete, and call operations are observable.
- * These events can be reacted to using the `EventTarget` interface.
- * Observability is applied recursively to all properties of the object.
- *
- * The context also tracks function calls, making it possible to track updates to keyed collections such as `Map`, `Set`, and `Array`.
- *
- * @example
- * ```ts
- * import { Context } from "./context.ts"
- *
- * const context = new Context({ foo: "bar", bar: () => null })
- *
- * // Attach listeners
- * context.addEventListener("get", ({detail:{property}}:any) => console.log(`get: ${property}`))
- * context.addEventListener("set", ({detail:{property, value}}:any) => console.log(`set: ${property}: ${value.old} => ${value.new}`))
- * context.addEventListener("delete", ({detail:{property}}:any) => console.log(`delete: ${property}`))
- * context.addEventListener("call", ({detail:{property, args}}:any) => console.log(`call: ${property}(${args.join(", ")})`))
- * context.addEventListener("change", ({detail:{type}}:any) => console.log(`change: ${type}`))
- *
- * // Operate on context
- * context.target.foo = "baz"
- * context.target.bar()
- * ```
- *
- * It is possible to create child contexts from a context.
- *
- * Child contexts inherit the parent context properties if they're left undefined.
- * In this case, changes will be effective bidirectionally (both the parent and child will have the same reference, meaning that
- * operations performed on parent value are applied on child value and vice-versa).
- *
- * If a property is defined in the child context, changes will only be effective in the child context.
- *
- * @example
- * ```ts
- * import { Context } from "./context.ts"
- *
- * const a = new Context({ foo: "bar" })
- * const b = a.with({ bar: "baz" })
- *
- * console.assert("foo" in a.target)
- * console.assert(!("bar" in a.target))
- * console.assert("foo" in b.target)
- * console.assert("bar" in b.target)
- * ```
- *
- * @see {@link Context}
- * @see {@link fromContext}
- * @see {@link toContext}
- * @see {@link withContext}
- */
-export const GlobalContext = new Context<GlobalState>({
-  initialized: false,
-  esbuild: null,
-  initPromise: null,
-});
-
 /**
  * Gets a value from a context.
  * 
  * This function retrieves a value from the specified context based on the provided key.
- * If no context is provided, it defaults to the `GlobalContext`.
  * 
  * @param name The key to get the value from.
- * @param ctx The context to get the value from. Defaults to `GlobalContext`.
+ * @param ctx The context to get the value from.
  * @returns The value that was retrieved, or `null` if the key does not exist in the context.
  * 
  * @example
@@ -778,34 +692,28 @@ export const GlobalContext = new Context<GlobalState>({
  * console.log(value); // Outputs the value of "foo" from the context
  * ```
  * 
- * @see {@link GlobalContext}
  * @see {@link toContext}
  * @see {@link withContext}
  */
-export function fromContext<T extends keyof GlobalState>(
-  name: T
-): GlobalState[T];
 export function fromContext<State extends record, T extends keyof State>(
   name: T,
   ctx: Context<State>,
 ): State[T];
 export function fromContext<State extends record, T extends keyof State>(
   name: T,
-  ctx?: Context<State>
+  ctx: Context<State>
 ): State[T] | null {
-  const _ctx = (ctx ?? GlobalContext)
-  return name && name in _ctx.target ? _ctx.target[name] as State[T] : null;
+  return name && name in ctx.target ? ctx.target[name] as State[T] : null;
 }
 
 /**
  * Sets a value to a context.
  * 
  * This function sets a value in the specified context based on the provided key.
- * If no context is provided, it defaults to the `GlobalContext`.
  * 
  * @param name The key to set the value to.
  * @param value The value to set.
- * @param ctx The context to set the value to. Defaults to `GlobalContext`.
+ * @param ctx The context to set the value to.
  * @returns The value that was set.
  * 
  * @example
@@ -814,14 +722,9 @@ export function fromContext<State extends record, T extends keyof State>(
  * console.log(toContext("foo")); // Outputs "bar"
  * ```
  * 
- * @see {@link GlobalContext}
  * @see {@link fromContext}
  * @see {@link withContext}
  */
-export function toContext<T extends keyof GlobalState>(
-  name: T,
-  value: GlobalState[T],
-): GlobalState[T];
 export function toContext<State extends record, T extends keyof State>(
   name: T,
   value: State[T],
@@ -830,10 +733,9 @@ export function toContext<State extends record, T extends keyof State>(
 export function toContext<State extends record, T extends keyof State>(
   name: T,
   value: State[T],
-  ctx?: Context<State>
+  ctx: Context<State>
 ): State[T] {
-  const _ctx = (ctx ?? GlobalContext)
-  _ctx.target[name] = value;
+  ctx.target[name] = value;
   return value;
 }
 
@@ -841,19 +743,18 @@ export function toContext<State extends record, T extends keyof State>(
  * Creates a new context by merging the provided value with the existing context.
  * 
  * This function takes a new state object and merges it with the existing context to create a new context.
- * If no context is provided, it defaults to the `GlobalContext`.
  * 
  * @template NewState - The type of the new state to be merged.
- * @template State - The type of the existing state in the context. Defaults to `GlobalState`.
+ * @template State - The type of the existing state in the context.
  * 
  * @param value - The new state object to be merged with the existing context.
- * @param ctx - The existing context to merge the new state with. Defaults to `GlobalContext`.
+ * @param ctx - The existing context to merge the new state with.
  * 
  * @returns A new context that includes both the existing state and the new state.
  * 
  * @example
  * ```ts
- * import { withContext, GlobalContext } from "./context";
+ * import { withContext, Context } from "./context";
  * 
  * const newState = { foo: "bar" };
  * const newContext = withContext(newState);
@@ -862,19 +763,14 @@ export function toContext<State extends record, T extends keyof State>(
  * ```
  * 
  * @see {@link Context}
- * @see {@link GlobalContext}
  */
-export function withContext<NewState extends record>(
-  value: NewState,
-): Context<GlobalState & NewState>;
 export function withContext<State extends record, NewState extends record>(
   value: NewState,
   ctx: Context<State>,
 ): Context<State & NewState>;
 export function withContext<State extends record, NewState extends record>(
   value: NewState,
-  ctx?: Context<State>,
+  ctx: Context<State>,
 ): Context<State & NewState> {
-  const base = (ctx ?? GlobalContext);
-  return base.with(value) as Context<State & NewState>;
+  return ctx.with(value) as Context<State & NewState>;
 }
