@@ -10,6 +10,7 @@
     "./index": "./index.ts",
     "./engine": "./engine/engine.ts",
     "./engine/esbuild": "./engine/esbuild.ts",
+    "./engine/rolldown": "./engine/rolldown/rolldown.ts",
     "./transform": "./transform.ts",
     "./types": "./types.ts",
     "./wasm": {
@@ -39,10 +40,16 @@
     "@bundle/compress": "workspace:*",
     "@bundle/utils": "workspace:*",
     "@logtape/logtape": "^2.4.3",
+    "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
+    "@std/media-types": "npm:@jsr/std__media-types@^1.1.0",
+    "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@std/tar": "npm:@jsr/std__tar@^0.1.10",
     "esbuild": "^0.28.2",
     "esbuild-wasm": "^0.28.2",
     "flow-remove-types": "^2.331.0"
+  },
+  "devDependencies": {
+    "rolldown": "1.5.1"
   },
   "scripts": {
     "dev": "deno run -A --watch _repl.ts",
