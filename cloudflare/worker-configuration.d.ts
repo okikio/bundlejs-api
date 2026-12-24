@@ -100,6 +100,12 @@ declare interface SqlStorage {
 
 declare interface DurableObjectStorage {
   sql: SqlStorage;
+  get<T>(key: string): Promise<T | undefined>;
+  put(key: string, value: unknown): Promise<void>;
+  put(entries: Record<string, unknown>): Promise<void>;
+  list<T>(options?: { prefix?: string }): Promise<Map<string, T>>;
+  setAlarm(time: number): Promise<void>;
+  deleteAlarm(): Promise<void>;
   deleteAll(): Promise<void>;
 }
 
@@ -108,11 +114,13 @@ declare interface DurableObjectState {
   blockConcurrencyWhile<T>(callback: () => Promise<T>): Promise<T>;
 }
 
-declare abstract class DurableObject {
-  protected readonly ctx: DurableObjectState;
-  protected readonly env: unknown;
-
-  constructor(ctx: DurableObjectState, env: unknown);
+declare module "cloudflare:workers" {
+  export abstract class DurableObject<Env = unknown> {
+    protected readonly ctx: DurableObjectState;
+    protected readonly env: Env;
+    constructor(ctx: DurableObjectState, env: Env);
+    alarm?(): Promise<void>;
+  }
 }
 
 declare interface ExportedHandler<Env = unknown> {

@@ -5,7 +5,6 @@ import { getPackageResultKey, headers } from "../../edge/constants.ts";
 import { deny } from "../../edge/admin.ts";
 import { generateHTMLMessages, generateWorkerResult } from "./result.ts";
 import type { Env } from "./types.ts";
-import ESBUILD_WASM_MODULE from "../../core/esbuild.wasm";
 import {
   createCachedBadgeResponse,
   deleteCachedBadgeKey,
@@ -18,10 +17,22 @@ import {
   putCachedBundleResult
 } from "./storage.ts";
 import { compressionModules } from "./compression.ts";
-import { Esbuild } from "@bundle/core/engine/esbuild";
+import type { Api } from "@bundle/api";
+import { configureSync, getConsoleSink } from "@logtape/logtape";
+import { openApi } from "./api.ts";
+import { engine } from "./engine.ts";
 
-/** One engine for each isolate. Wrangler compiled its WASM, because a Worker cannot. */
-const engine = new Esbuild({ wasm: ESBUILD_WASM_MODULE });
+// Packages only write records. The host decides where they go, and Workers Logs reads the console.
+configureSync({
+  sinks: { console: getConsoleSink() },
+  loggers: [
+    { category: "bundlejs", sinks: ["console"], lowestLevel: "info" },
+    { category: ["logtape", "meta"], sinks: ["console"], lowestLevel: "warning" },
+  ],
+});
+
+/** The `/v1` service of this isolate. It opens with the first request, because the bindings come with it. */
+let api: Promise<Api> | undefined;
 
 export { BundleCoordinator } from "./durable-objects/bundle-coordinator.ts";
 
@@ -157,6 +168,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
+
+      if (url.pathname.startsWith("/v1/")) return await (await (api ??= openApi(env))).fetch(request);
 
       if (url.pathname === "/favicon.ico") {
         return Response.redirect("https://bundlejs.com/favicon/favicon-api.ico");

@@ -39,7 +39,8 @@ export class RegistryError extends Error {
  * ranges, so only a saved build is certain to be the same later.
  */
 export async function plan(request: BuildRequestType, engine: PlanType["engine"]): Promise<PlanType> {
-  const { options } = request;
+  // Plain objects, because a host can send a plan to another process. Schema output has no prototype, and workerd refuses to copy it.
+  const options = { ...request.options, external: [...request.options.external] };
   const found = "packages" in request ? await Promise.all(request.packages.map(async ({ name, exports }) => ({ name: await pin(name), exports }))) : [];
   const source = "source" in request ? request.source : found.map(toSource).join("\n");
 

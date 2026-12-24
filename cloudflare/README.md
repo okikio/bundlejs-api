@@ -5,26 +5,25 @@ This workspace is the root-level home for the Cloudflare runtime target.
 What exists today:
 
 - A Worker entrypoint in [src/index.ts](./src/index.ts)
-- A per-bundle-key Durable Object scaffold in [src/durable-objects/bundle-coordinator.ts](./src/durable-objects/bundle-coordinator.ts)
+- `/v1`, connected in [src/api.ts](./src/api.ts). One Durable Object for each build ID runs the build, see [src/durable-objects/bundle-coordinator.ts](./src/durable-objects/bundle-coordinator.ts)
 - Static asset binding support through [wrangler.jsonc](./wrangler.jsonc)
 - KV-backed bundle metadata and badge caching through [src/storage.ts](./src/storage.ts)
 - Optional R2-backed bundled artifact storage through [src/storage.ts](./src/storage.ts)
 - Bundle request preparation shared with the existing Deno edge target through [../edge/request.ts](../edge/request.ts)
 - Shared bundle execution through [../edge/execute.ts](../edge/execute.ts) and [../edge/bundle.ts](../edge/bundle.ts)
-- Coordinator state transitions for queued, running, complete, and errored bundle requests on `GET /` and `GET /bundle`
 - Local package metadata so this workspace can participate in the new `pnpm` monorepo
 
 What is intentionally not wired yet:
 
 - Cache API response caching in front of KV and optional R2
-- Workflow-backed async build jobs
 - Full route parity with [edge/mod.ts](../edge/mod.ts)
 
-Initial commands:
+Commands, in this folder:
 
 ```sh
 pnpm install
-pnpm dev:cloudflare
+pnpm dev                 # local server
+pnpm build && pnpm test  # run the real bundle in workerd
 ```
 
 Bindings you still need to provision before deploy:
