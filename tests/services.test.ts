@@ -9,6 +9,7 @@ import { create as createPackages } from "@bundle/packages/handlers";
 import { create, ProductDefinition } from "@bundle/gateway";
 import { FetchCache } from "@bundle/utils/fetch-and-cache";
 import { leafEndpoints } from "@okikio/server/service";
+import { png } from "../services/badges/tests/fixtures.ts";
 import { registry } from "../services/builds/tests/fixtures/registry.ts";
 import { open } from "../services/builds/tests/fixtures/service.ts";
 
@@ -64,7 +65,7 @@ describe("services behind the gateway", () => {
   it("draw a badge from the build that the link describes", async () => {
     const { cache } = registry({ a: { "1.0.0": { source: "export const a = 1;" } } });
     await using builds = open(cache);
-    await using badge = createBadges({ builds: builds.fetch });
+    await using badge = createBadges({ builds: builds.fetch, png });
     await using files = createPackages({ cache });
     const app = create({
       builds: builds.fetch,

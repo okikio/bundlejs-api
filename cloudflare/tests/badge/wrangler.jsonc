@@ -1,0 +1,10 @@
+{
+  "name": "bundlejs-badge-test",
+  "main": "worker.ts",
+  "compatibility_date": "2026-04-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "rules": [
+    { "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": false }
+  ]
+}
