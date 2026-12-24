@@ -6,8 +6,8 @@ import type { OptionsSchema } from "#/endpoints/builds/create.definition.ts";
 
 type TextMap = Readonly<Record<string, string>>;
 type ParsedType = schema.Output<typeof OptionsSchema>;
-/** The options of a request, with every default filled in. */
-export type OptionsType = Omit<ParsedType, "alias" | "define" | "registries"> & { readonly alias: TextMap; readonly define: TextMap; readonly registries: TextMap };
+/** The options of a request, with every default filled in. The engine is apart, with its exact version. */
+export type OptionsType = Omit<ParsedType, "engine" | "alias" | "define" | "registries"> & { readonly alias: TextMap; readonly define: TextMap; readonly registries: TextMap };
 export type ModuleType = schema.Output<typeof ModuleSchema>;
 export type WarningType = schema.Output<typeof WarningSchema>;
 

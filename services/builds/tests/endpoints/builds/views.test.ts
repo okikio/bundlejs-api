@@ -69,6 +69,13 @@ describe("engines", () => {
     expect(engines.map(({ name }: { name: string }) => name)).toEqual(["esbuild", "rolldown"]);
   });
 
+  it("refuses a version that the host does not run, and accepts a range that it does", async () => {
+    await using api = open(registry(packages).cache);
+    expect((await api.get("/v1/builds?q=small&engine=esbuild@0.20")).status).toBe(501);
+    const [exact, range] = await Promise.all(["esbuild", "esbuild@>=0.20"].map(async (engine) => (await api.get(`/v1/builds?q=small&engine=${engine}`)).json()));
+    expect(range.id).toBe(exact.id);
+  });
+
   it("refuses an engine that the host does not run", async () => {
     await using api = open(registry(packages).cache, { engines: ["esbuild"] });
     const reply = await api.get("/v1/builds?q=small&engine=rolldown");

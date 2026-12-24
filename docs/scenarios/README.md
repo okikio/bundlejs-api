@@ -295,12 +295,12 @@ curl "http://localhost:8000/?q=solid-js@1.9.4&config={\"resolve\":{\"runtime\":\
 
 | # | Scenario | Key modules | File |
 |:--|:---------|:------------|:-----|
-| 21.1 | Builds that arrive before esbuild is ready | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
-| 21.2 | A build after a stop | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
-| 21.3 | A stop during a start | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
-| 21.4 | Two stops and a new start | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
-| 21.5 | A start after a failed start | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
-| 21.6 | A stop before any start | `engine/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.1 | Builds that arrive before esbuild is ready | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.2 | A build after a stop | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.3 | A stop during a start | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.4 | Two stops and a new start | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.5 | A start after a failed start | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
+| 21.6 | A stop before any start | `engine/esbuild/esbuild.ts` | [21-esbuild-lifecycle.md](21-esbuild-lifecycle.md) |
 
 
 ## Coverage Map
@@ -349,7 +349,7 @@ This table maps each scenario to the source file and function it exercises:
 | Flow source maps | `flow-strip.ts` | `sourceMapToDataUrl()`, `appendInlineSourceMap()` | 20.17–20.20 |
 | Flow lazy loading | `flow-strip.ts` | `loadFlowRemoveTypes()` | 20.14 |
 | Flow regex fallback | `flow-strip.ts` | `regexStripFlow()` | 20.10 |
-| esbuild starts once and can start again | `engine/esbuild.ts` | `Esbuild` | 21.1–21.6 |
+| esbuild starts once and can start again | `engine/esbuild/esbuild.ts` | `Esbuild` | 21.1–21.6 |
 
 ## What Would Have Caught the Browser Remapping Bug
 

@@ -1,5 +1,5 @@
 import type { CompressConfig, CompressionModules } from "@bundle/compress";
-import type { Engine, ESBUILD } from "@bundle/core";
+import type { Engine, Engines, ESBUILD } from "@bundle/core";
 import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { OutcomeType, PlanType, WarningType } from "./builds.ts";
 import { compress } from "@bundle/compress";
@@ -8,8 +8,8 @@ import { listModules, locate, type MountsType } from "./bundler/modules.ts";
 
 /** Live parts that a host lends to each build. */
 export interface Tools {
-  /** Bundlers that this host runs. A request chooses one by name. */
-  readonly engines: readonly Engine[];
+  /** Bundlers that this host runs. A request chooses one by name and version. */
+  readonly engines: Engines;
   readonly cache: FetchCache;
   /** Compiled compressors, for hosts that cannot compile WASM. */
   readonly compressors?: CompressionModules;
@@ -19,9 +19,11 @@ export interface Tools {
 export const STRICT = ".strict";
 
 /** Build a plan. An error in the source is a result. Any other error is a fault, and throws. */
-export async function run(plan: PlanType, { engines, cache, compressors }: Tools): Promise<OutcomeType> {
-  const engine = engines.find(({ name }) => name === plan.engine.name);
-  if (!engine) throw new Error(`This host does not run ${plan.engine.name}.`);
+export function run(plan: PlanType, { engines, ...tools }: Tools): Promise<OutcomeType> {
+  return engines.use(plan.engine, (engine) => bundle(plan, engine, tools));
+}
+
+async function bundle(plan: PlanType, engine: Engine, { cache, compressors }: Omit<Tools, "engines">): Promise<OutcomeType> {
   const { format, platform, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression, quality } = plan.options;
   const files = await useFileSystem();
   for (const [path, content] of Object.entries(plan.files)) await setFile(files, path, content);

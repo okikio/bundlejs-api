@@ -4,7 +4,7 @@ import { describe, it } from "@std/testing/bdd";
 import { FetchCache } from "@bundle/utils/fetch-and-cache";
 import { resolveVersion } from "@bundle/utils/npm-search";
 import { build, setFile, useFileSystem } from "../mod.ts";
-import { Esbuild } from "../engine/esbuild.ts";
+import { Esbuild } from "../engine/esbuild/esbuild.ts";
 import { shared } from "../utils/installed.ts";
 
 describe("shared", () => {

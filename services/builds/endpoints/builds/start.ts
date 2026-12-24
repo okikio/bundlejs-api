@@ -21,12 +21,11 @@ const RETRY_AFTER = "2";
 /** Run a request, for `POST` and for a link. Both give the same reply. */
 export function startFor({ builds, engines, cache, wait }: Host) {
   return async (request: RequestType, headers: Record<string, string> = {}) => {
-    const engine = engines.find(({ name }) => name === request.options.engine);
-    if (!engine) return problem.create(EngineUnavailable);
-
     let job: JobType;
     try {
-      job = await builds.run(await plan(request, { name: engine.name, version: engine.version }, cache), wait);
+      const engine = await engines.find(request.options.engine);
+      if (!engine) return problem.create(EngineUnavailable);
+      job = await builds.run(await plan(request, engine, cache), wait);
     } catch (error) {
       return refuse(error);
     }

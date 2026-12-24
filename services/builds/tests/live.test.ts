@@ -2,13 +2,14 @@
 import { expect } from "@std/expect";
 import { describe, it } from "@std/testing/bdd";
 import { FetchCache } from "@bundle/utils/fetch-and-cache";
+import { esbuildVersions } from "@bundle/core/engine/esbuild/versions";
 import { open } from "./fixtures/service.ts";
 
 const cache = new FetchCache();
 
 /** Build a link, and return the reply with the largest module. */
 async function build(query: string) {
-  await using api = open(cache, { wait: 120_000 });
+  await using api = open(cache, { wait: 120_000, sources: [esbuildVersions(cache)] });
   const reply = await api.get(`/v1/builds?${query}`);
   const body = await reply.json();
   if (reply.status !== 200) return { status: reply.status, body, code: "", largest: undefined };
@@ -59,3 +60,17 @@ for (const engine of ["esbuild", "rolldown"]) {
     });
   });
 }
+
+describe("live, with another version of esbuild", () => {
+  for (const [range, version] of [["0.20", "0.20.2"], ["0.21.5", "0.21.5"], ["0.25", "0.25.12"]] as const) {
+    it(`${range} builds with ${version}`, async () => {
+      const found = await build(`q=react@19.2.0,react-dom@19.2.0/client&engine=esbuild@${range}`);
+      expect([found.status, found.body.engine]).toEqual([200, { name: "esbuild", version }]);
+      expect(found.largest).toBe("react-dom@19.2.0");
+    });
+  }
+
+  it("refuses a version that does not exist", async () => {
+    expect((await build("q=clsx@2.1.1&engine=esbuild@99")).status).toBe(404);
+  });
+});

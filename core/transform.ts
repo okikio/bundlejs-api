@@ -4,7 +4,7 @@ import { LOGGER_ERROR, TRANSFORM_ERROR, dispatchEvent } from "./configs/events.t
 
 import { createConfig } from "./configs/config.ts";
 
-import type { Esbuild } from "./engine/esbuild.ts";
+import type { Esbuild } from "./engine/esbuild/esbuild.ts";
 import { createNotice } from "./engine/notice.ts";
 
 export interface TransformConfig extends CommonConfigOptions {

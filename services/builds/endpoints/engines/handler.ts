@@ -1,6 +1,6 @@
-import type { Engine } from "@bundle/core";
+import type { Engines } from "@bundle/core";
 import { bind as list } from "./list.handler.ts";
 
-export function bind(engines: readonly Engine[]) {
+export function bind(engines: Engines) {
   return [list(engines)] as const;
 }
