@@ -1,6 +1,6 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
-import type { DisposableBuildResult } from "./build.ts";
+import type { BuildFileSystem, DisposableBuildResult } from "./build.ts";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
@@ -14,7 +14,8 @@ import { createConfig } from "./configs/config.ts";
 import { Context, fromContext, toContext, withContext } from "./context/context.ts";
 
 import { createNotice } from "./utils/create-notice.ts";
-import { TheFileSystem, formatBuildResult } from "./build.ts";
+import { useFileSystem } from "./utils/filesystem.ts";
+import { formatBuildResult } from "./build.ts";
 import { init } from "./init.ts";
 
 import { BUILD_ERROR, INIT_LOADING, LOGGER_ERROR, dispatchEvent } from "./configs/events.ts";
@@ -42,7 +43,14 @@ export interface BuildContext extends ESBUILD.BuildContext, AsyncDisposable, Dis
   state: Context<LocalState>;
 };
 
-export async function context(opts: BuildConfig = {}, filesystem = TheFileSystem): Promise<BuildContext> {
+/**
+ * Create a build that can run again after its files change.
+ *
+ * @param filesystem Source files for every rebuild. The caller keeps it to
+ * change files between rebuilds. Without one, the context gets a new, empty
+ * file system.
+ */
+export async function context(opts: BuildConfig = {}, filesystem: BuildFileSystem = useFileSystem()): Promise<BuildContext> {
   if (!fromContext("initialized"))
     dispatchEvent(INIT_LOADING);
 

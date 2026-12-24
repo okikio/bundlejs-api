@@ -4,6 +4,7 @@
   "exports": "./mod.ts",
   "tasks": {
     "dev": "deno serve -A --watch mod.ts",
+    "test": "deno test -A tests",
     "test:legacy": "deno test -A tests/legacy",
     "record:legacy": "BASELINE=record deno test -A tests/legacy"
   },

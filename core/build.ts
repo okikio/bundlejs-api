@@ -103,11 +103,12 @@ export interface BuildResult extends ESBUILD.BuildResult {
  */
 export type DisposableBuildResult = BuildResult & Disposable & AsyncDisposable;
 
+/** File system for one build. {@link useFileSystem} returns a promise, so a promise is accepted too. */
+export type BuildFileSystem = IFileSystem<unknown> | Promise<IFileSystem<unknown>>;
+
 export interface BuildResultContext extends ESBUILD.BuildResult {
   state: Context<LocalState>
 };
-
-export const TheFileSystem = useFileSystem();
 
 /**
  * Bundles entry points using esbuild-wasm with the full plugin pipeline.
@@ -124,6 +125,11 @@ export const TheFileSystem = useFileSystem();
  * // ← cleanup runs automatically at end of scope
  * ```
  *
+ * @param filesystem Source files for this build, and the place where plugins
+ * put downloaded files. The caller owns it. Do not share one between builds
+ * that run at the same time, because they would overwrite each other's files.
+ * Without one, the build gets a new, empty file system.
+ *
  * @example Without `using` (manual cleanup)
  * ```ts
  * const result = await build({ entryPoints: ["/index.tsx"] });
@@ -131,7 +137,7 @@ export const TheFileSystem = useFileSystem();
  * await result[Symbol.asyncDispose]();
  * ```
  */
-export async function build(opts: BuildConfig = {}, filesystem: Promise<IFileSystem<unknown>> = TheFileSystem): Promise<DisposableBuildResult> {
+export async function build(opts: BuildConfig = {}, filesystem: BuildFileSystem = useFileSystem()): Promise<DisposableBuildResult> {
   if (!fromContext("initialized"))
     dispatchEvent(INIT_LOADING);
 

@@ -42,15 +42,10 @@
 
 import { run, bench, boxplot, summary, do_not_optimize } from "npm:mitata";
 
-import { init, stop } from "@bundle/core";
+import { build, init, stop } from "@bundle/core";
 import { Context, fromContext, toContext } from "@bundle/core";
 import { defaultVersion, getEsbuild, getEsbuildVersion } from "./utils/get-esbuild.ts";
 import { PLATFORM_AUTO } from "./configs/platform.ts";
-
-// We import build for the end-to-end server-simulation tests.
-// Using dynamic import so the module-level TheFileSystem doesn't
-// delay script start when esbuild isn't initialized yet.
-const { build } = await import("@bundle/core");
 
 // ---------------------------------------------------------------------------
 // Helpers
