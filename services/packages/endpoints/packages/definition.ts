@@ -17,4 +17,5 @@ export const Definition = service.define({ id: "packages", path: "/v1/packages",
 export const Mount = gateway.mount(Definition, { origin: "https://packages.internal" });
 
 export { Download, File, FileNotFound } from "./file.definition.ts";
+export { PackageTooLarge } from "./contracts.ts";
 export { Inspect, Package, PackageSchema } from "./inspect.definition.ts";

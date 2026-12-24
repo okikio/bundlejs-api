@@ -38,6 +38,7 @@
     "./validate-package-name": "./validate-package-name.ts",
     "./dispose": "./dispose.ts",
     "./path": "./path.ts",
+    "./pin": "./pin.ts",
     "./semver": "./semver.ts",
     "./types": "./types.ts",
     "./url": "./url.ts"

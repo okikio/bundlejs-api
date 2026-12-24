@@ -2,8 +2,8 @@ import * as endpoint from "@okikio/server/endpoint";
 import * as problem from "@okikio/http/problem";
 import * as response from "@okikio/http/response";
 import * as schema from "@okikio/schema";
-import { PackageNotFound, RegistryUnavailable, type } from "@bundle/builds/endpoints/builds";
-import { address } from "./contracts.ts";
+import { type } from "@bundle/builds/endpoints/builds";
+import { address, problems } from "./contracts.ts";
 
 export const File = response.stream(schema.unknown(), {
   id: "package.file",
@@ -24,5 +24,5 @@ export const Download = endpoint.get({
   tags: ["packages"],
   param: schema.object({ ...address, path: schema.string({ minLength: 1, maxLength: 1_000 }) }),
   responses: [File],
-  problems: [PackageNotFound, FileNotFound, RegistryUnavailable],
+  problems: [...problems, FileNotFound],
 });

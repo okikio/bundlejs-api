@@ -4,9 +4,12 @@ import * as badges from "@bundle/badges";
 import * as builds from "@bundle/builds";
 import * as legacy from "@bundle/legacy";
 import * as packages from "@bundle/packages";
+import { create as createBadges } from "@bundle/badges/handlers";
+import { create as createPackages } from "@bundle/packages/handlers";
 import { create, ProductDefinition } from "@bundle/gateway";
 import { FetchCache } from "@bundle/utils/fetch-and-cache";
 import { leafEndpoints } from "@okikio/server/service";
+import { registry } from "../services/builds/tests/fixtures/registry.ts";
 import { open } from "../services/builds/tests/fixtures/service.ts";
 
 const root = new URL("../services/", import.meta.url);
@@ -53,5 +56,30 @@ describe("builds behind the gateway", () => {
     expect(output.headers.get("content-type")).toContain("text/javascript");
     expect(output.headers.get("cache-control")).toBe("public, max-age=86400");
     expect(await output.text()).toContain("answer");
+  });
+});
+
+/** Every service that is ready, connected in the way of a host. Only the registry is not real. */
+describe("services behind the gateway", () => {
+  it("draw a badge from the build that the link describes", async () => {
+    const { cache } = registry({ a: { "1.0.0": { source: "export const a = 1;" } } });
+    await using builds = open(cache);
+    await using badge = createBadges({ builds: builds.fetch });
+    await using files = createPackages({ cache });
+    const app = create({
+      builds: builds.fetch,
+      badges: (request) => badge.fetch(request),
+      packages: (request) => files.fetch(request),
+      legacy: () => new Response("legacy"),
+    });
+    const get = (path: string) => app.fetch(new Request(`https://api.test${path}`));
+
+    const build = await (await get("/v1/builds?q=a")).json();
+    const image = await get("/v1/badge?q=a&size=raw");
+    expect(image.headers.get("cache-control")).toBe("public, max-age=300");
+    expect(await image.text()).toContain(`<title>bundlejs: ${build.size.raw} B</title>`);
+
+    for (const link of Object.values<string>(build.links)) expect([link, (await get(link)).status]).toEqual([link, 200]);
+    expect((await get("/v1/packages/nope/1")).status).toBe(404);
   });
 });

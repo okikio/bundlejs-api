@@ -7,7 +7,8 @@
   "exports": {
     ".": "./service.definitions.ts",
     "./endpoints": "./endpoints/endpoint.definitions.ts",
-    "./endpoints/packages": "./endpoints/packages/definition.ts"
+    "./endpoints/packages": "./endpoints/packages/definition.ts",
+    "./handlers": "./endpoints/endpoint.handlers.ts"
   },
   "imports": {
     "#/*": "./*"
@@ -16,6 +17,7 @@
     "@okikio/http": "0.1.4",
     "@okikio/schema": "0.1.4",
     "@okikio/server": "0.1.4",
-    "@bundle/builds": "workspace:*"
+    "@bundle/builds": "workspace:*",
+    "@bundle/utils": "workspace:*"
   }
 }
