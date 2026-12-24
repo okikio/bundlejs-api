@@ -64,6 +64,13 @@ export interface FetchOptions {
   scope?: AsyncDisposableStack;
 }
 
+/** A server replied with an error status. The message has the same text as before, for callers that show it. */
+export class StatusError extends Error {
+  constructor(readonly status: number, statusText: string, readonly url: string) {
+    super(`HTTP ${status}: ${statusText} for ${url}`);
+  }
+}
+
 /** Host capabilities that a {@link FetchCache} borrows. */
 export interface FetchCacheOptions {
   /** Persistent store. Without one, responses stay in memory until the cache is dropped. */
@@ -148,7 +155,7 @@ export class FetchCache {
 
     // An unread body keeps the connection open. Workers allow only six at a time.
     await response.body?.cancel();
-    throw new Error(`HTTP ${response.status}: ${response.statusText} for ${url}`);
+    throw new StatusError(response.status, response.statusText, url);
   }
 
   /** Download and store a URL, or join a download of the same URL. */
@@ -197,7 +204,7 @@ export class FetchCache {
       await this.#save(url, init);
     } catch (error) {
       if (init.signal?.aborted) return;
-      if (url !== finalUrl && String(error).includes("HTTP 404")) return await this.#refresh(finalUrl, finalUrl, init);
+      if (url !== finalUrl && error instanceof StatusError && error.status === 404) return await this.#refresh(finalUrl, finalUrl, init);
       console.error(`[cache] Background refresh failed for ${url}:`, error);
     }
   }

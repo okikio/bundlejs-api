@@ -3,7 +3,8 @@
     "./core",
     "./edge",
     "./utils",
-    "./compress"
+    "./compress",
+    "./api"
   ],
   "imports": {
     "@std/testing": "jsr:@std/testing@1.0.20",

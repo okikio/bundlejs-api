@@ -22,8 +22,8 @@ export async function createNotice(
 /**
  * Log a failed build, and make the error that callers of `core` get.
  *
- * An error in the source becomes `{ msgs }`, a list of HTML messages that the
- * API shows to the user. Any other error is a fault in this code or its host,
+ * An error in the source becomes `{ msgs, messages }`: HTML for the pages of the
+ * old URLs, and plain text for everyone else. Any other error is a fault in this code or its host,
  * and is returned unchanged.
  */
 export async function explain(engine: Engine, error: unknown): Promise<unknown> {
@@ -33,5 +33,5 @@ export async function explain(engine: Engine, error: unknown): Promise<unknown> 
   const notices = await createNotice(engine, errors, "error", false);
   dispatchEvent(LOGGER_ERROR, new Error(notices.join("\n")));
   dispatchEvent(LOGGER_ERROR, new Error((notices.length > 1 ? `${notices.length} error(s) ` : "") + ISSUES));
-  return { msgs: await createNotice(engine, errors) };
+  return { msgs: await createNotice(engine, errors), messages: notices };
 }

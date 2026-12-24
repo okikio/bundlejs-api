@@ -1,0 +1,30 @@
+{
+  "name": "@bundle/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./mod.ts",
+    "./admin": "./admin.ts",
+    "./contract": "./contract/mod.ts",
+    "./builds": "./builds/builds.ts",
+    "./builds/memory": "./builds/memory.ts",
+    "./builds/run": "./builds/run.ts",
+    "./config": "./config.ts"
+  },
+  "dependencies": {
+    "@bundle/compress": "workspace:*",
+    "@bundle/core": "workspace:*",
+    "@bundle/utils": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@okikio/capability": "0.2.0",
+    "@okikio/collection": "0.1.4",
+    "@okikio/env": "0.1.4",
+    "@okikio/hash": "0.1.4",
+    "@okikio/http": "0.1.4",
+    "@okikio/schema": "0.1.4",
+    "@okikio/server": "0.1.4",
+    "@std/async": "npm:@jsr/std__async@^1.5.1",
+    "@std/crypto": "npm:@jsr/std__crypto@^1.1.0"
+  }
+}

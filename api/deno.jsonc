@@ -1,0 +1,29 @@
+{
+  "name": "@bundle/api",
+  "version": "0.0.0",
+  "exports": {
+    ".": "./mod.ts",
+    "./admin": "./admin.ts",
+    "./contract": "./contract/mod.ts",
+    "./builds": "./builds/builds.ts",
+    "./builds/memory": "./builds/memory.ts",
+    "./builds/run": "./builds/run.ts",
+    "./config": "./config.ts"
+  },
+  "tasks": {
+    "test": "deno test -A tests",
+    "openapi": "deno run -A scripts/openapi.ts"
+  },
+  "imports": {
+    "@okikio/capability": "npm:@okikio/capability@0.2.0",
+    "@okikio/collection": "npm:@okikio/collection@0.1.4",
+    "@okikio/env": "npm:@okikio/env@0.1.4",
+    "@okikio/hash": "npm:@okikio/hash@0.1.4",
+    "@okikio/http": "npm:@okikio/http@0.1.4",
+    "@okikio/schema": "npm:@okikio/schema@0.1.4",
+    "@okikio/server": "npm:@okikio/server@0.1.4",
+    "@logtape/logtape": "jsr:@logtape/logtape@^2",
+    "@std/async": "jsr:@std/async@^1",
+    "@std/crypto": "jsr:@std/crypto@^1"
+  }
+}

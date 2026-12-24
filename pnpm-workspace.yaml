@@ -3,4 +3,5 @@ packages:
   - compress
   - utils
   - edge
+  - api
   - cloudflare

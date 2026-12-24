@@ -53,3 +53,17 @@ jobs:
           deno-version: v2.x
       - run: deno install --allow-import
       - run: deno test -A core/tests/21-esbuild-lifecycle.test.ts core/tests/22-engines.test.ts
+
+  api:
+    # Fails when a `/v1` route, its rules or its OpenAPI document changes by accident.
+    name: API v1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --allow-import
+      - run: deno check api/mod.ts
+      - run: deno task -f @bundle/api test
