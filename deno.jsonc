@@ -4,7 +4,8 @@
     "./edge",
     "./utils",
     "./compress",
-    "./services/builds"
+    "./services/builds",
+    "./services/packages"
   ],
   "imports": {
     "@okikio/http": "npm:@okikio/http@0.1.4",
