@@ -145,6 +145,17 @@ for (const engine of ENGINES) {
       }
     });
 
+    it("leaves out the default export of a package that has none", async () => {
+      const { plugin } = memory({
+        "/index.ts": `export * from "/a.ts";\nexport { default } from "/a.ts";\nexport { default as second } from "/b.ts";\nexport { default as third } from "/c.ts";`,
+        "/a.ts": "export const a = 1;",
+        "/b.ts": "export default 2;",
+        "/c.ts": { contents: "module.exports = 3;", loader: "js" },
+      });
+      const { outputFiles } = await engine.build(input([plugin]));
+      expect({ ...await run(script(outputFiles)) }).toEqual({ a: 1, second: 2, third: 3 });
+    });
+
     for (const format of ["esm", "cjs"] as const) {
       it(`reports an export that does not exist, as ${format}`, async () => {
         const { plugin } = memory({ "/index.ts": { contents: `export { nope } from "/a.ts";`, loader: "js" }, "/a.ts": "export const a = 1;" });

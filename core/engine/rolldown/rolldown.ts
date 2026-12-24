@@ -1,4 +1,4 @@
-import type { ModuleInfo, OutputAsset, OutputChunk, Plugin as RolldownPlugin, rolldown as rolldownType, VERSION } from "rolldown";
+import type { ModuleInfo, OutputAsset, OutputChunk, Plugin as RolldownPlugin, PluginContext, rolldown as rolldownType, VERSION } from "rolldown";
 import type { ESBUILD } from "../../types.ts";
 import type { BuildInputType, BuildOutputType, Engine } from "../engine.ts";
 
@@ -104,6 +104,8 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
     throw new SourceError(messages);
   };
 
+  const entries = new Set<string>();
+
   return {
     name: "bundlejs",
     ...graph ? { moduleParsed: (info) => void graph.set(info.id, info) } : {},
@@ -122,6 +124,7 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
       const id = toId(found);
       // The first import of a module decides, as in esbuild.
       if (!modules.has(id)) modules.set(id, { ...found, resolveDir: "" });
+      if (isEntry) entries.add(id);
       return { id, moduleSideEffects: found.sideEffects ? undefined : false };
     },
 
@@ -148,11 +151,36 @@ function adapt(chain: Chain, alias: Record<string, string>, graph?: Map<string, 
           return toModule(`data:${contentType(extname(module.path)) ?? "application/octet-stream"};base64,${encodeBase64(toBytes(contents))}`);
         case "base64":
           return toModule(encodeBase64(toBytes(contents)));
-        default:
-          return { code: toText(contents), moduleType: toModuleType(loader, module.path) };
+        default: {
+          const code = toText(contents);
+          const isEntry = entries.has(id) && /^tsx?$/u.test(loader);
+          return { code: isEntry ? await dropMissingDefaults(this, id, code) : code, moduleType: toModuleType(loader, module.path) };
+        }
       }
     },
   };
+}
+
+/** `export { default } from "x"` and `export { default as y } from "x"`, as a statement of its own. */
+const DEFAULT_EXPORT = /^export\s*\{\s*default(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*(["'])(?<specifier>[^"'\n]+)\1;?/gmu;
+
+/**
+ * Remove a default export from an entry file when the package has none.
+ *
+ * An entry that exports a whole package always has this line, because nobody knows yet if there is a default. esbuild
+ * drops it in TypeScript, where it could be a type. rolldown stops with an error, so ask it what the package exports.
+ * A CommonJS package always has a default.
+ */
+async function dropMissingDefaults(context: PluginContext, importer: string, code: string): Promise<string> {
+  const missing = new Set<string>();
+  await Promise.all([...code.matchAll(DEFAULT_EXPORT)].map(async ([statement, , specifier]) => {
+    // rolldown leaves out the plugin that asks, and this is the only one
+    const found = await context.resolve(specifier!, importer, { skipSelf: false });
+    if (!found || found.external) return;
+    const { inputFormat, exports } = await context.load({ id: found.id, moduleSideEffects: found.moduleSideEffects });
+    if (inputFormat === "es" && !exports.includes("default")) missing.add(statement);
+  }));
+  return code.replace(DEFAULT_EXPORT, (statement) => missing.has(statement) ? "" : statement);
 }
 
 /** Replace a package name, with or without a path after it. rolldown has this option too, but only for its own resolver. */
