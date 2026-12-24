@@ -7,6 +7,8 @@ const packages = {
   react: { "18.2.0": { source: "export const version = 'eighteen';" }, "19.2.0": { source: "export const version = 'nineteen-two';" }, "19.3.1": { source: "export const version = 'nineteen-three';" } },
   "react-dom": { "19.2.0": { peers: { react: "^19.2.0" }, source: "import { version } from 'react'; export const dom = 'dom ' + version;" } },
   clsx: { "1.2.1": { source: "export const clsx = () => 'one'; export default clsx;" }, "2.1.1": { source: "export const clsx = () => 'two'; export default clsx;" } },
+  // No default export, so only the names can keep the second version in the bundle
+  named: { "1.0.0": { source: "export const name = 'first';" }, "2.0.0": { source: "export const name = 'second';" } },
 };
 
 /** Start a build and read its output. */
@@ -52,6 +54,10 @@ describe("versions follow npm", () => {
     const code = await output(api, "/v1/builds?q=clsx@2.1.1,clsx@1.2.1");
     expect(code).toContain("one");
     expect(code).toContain("two");
+
+    const named = await output(api, "/v1/builds?q=named@2.0.0,named@1.0.0");
+    expect(named).toContain("first");
+    expect(named).toContain("second");
   });
 });
 
