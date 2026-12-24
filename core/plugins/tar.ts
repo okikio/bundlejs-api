@@ -537,7 +537,7 @@ export async function fetchAndExtractTarball<T>(
     dispatchEvent(LOGGER_INFO, `Fetching tarball candidate: ${source}`);
     const abort = fromContext("abort", StateContext);
     const scope = fromContext("scope", StateContext);
-    const result = await fetchWithCache(source, { signal: abort?.signal, scope });
+    const result = await fetchWithCache(source, { signal: abort?.signal, scope, cache: fromContext("cache", StateContext) });
     response = result.response;
     
     // Build descriptive log message

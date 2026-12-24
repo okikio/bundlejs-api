@@ -53,3 +53,16 @@ jobs:
           deno-version: v2.x
       - run: deno install --allow-import
       - run: deno test services
+
+  core:
+    # Fails when a build uses other versions than npm, or gives up after one failed download.
+    name: Core
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --allow-import
+      - run: deno test -A utils core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts

@@ -50,7 +50,7 @@ export interface BuildContext extends ESBUILD.BuildContext, AsyncDisposable, Dis
  * Only esbuild can do this. Keep `files` to change source files between
  * rebuilds.
  */
-export async function context(opts: BuildConfig, { engine, files = useFileSystem() }: BuildHost<Esbuild>): Promise<BuildContext> {
+export async function context(opts: BuildConfig, { engine, files = useFileSystem(), cache }: BuildHost<Esbuild>): Promise<BuildContext> {
   // -- Per-build resource lifecycle -------------------------------------------
   // Create (or reuse) per-build resources, and ensure abort fires on dispose.
   //
@@ -86,7 +86,8 @@ export async function context(opts: BuildConfig, { engine, files = useFileSystem
     failedExtensionChecks: new Set(),
     failedManifestUrls: new Set(),
     host: DEFAULT_CDN_HOST,
-    versions: new Map(),
+    versions: Context.opaque(new Map()),
+    ...cache ? { cache: Context.opaque(cache) } : {},
 
     tarballInflight: new Map(),
     tarballMounts: new Map(),
@@ -119,10 +120,6 @@ export async function context(opts: BuildConfig, { engine, files = useFileSystem
           ".html": "text",
           ".scss": "css"
         },
-        define: Object.assign({
-          "__NODE__": "false",
-          "process.env.NODE_ENV": "\"production\"",
-        }, esbuildOpts.define),
         outdir: "/",
         plugins: [
           AliasPlugin(StateContext),
@@ -134,6 +131,13 @@ export async function context(opts: BuildConfig, { engine, files = useFileSystem
           CdnPlugin(withContext({ origin: host }, StateContext)),
         ],
         ...esbuildOpts,
+        // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
+        // packages build in development mode.
+        define: {
+          "__NODE__": "false",
+          "process.env.NODE_ENV": "\"production\"",
+          ...esbuildOpts.define,
+        },
       });
     } catch (e) {
       throw await explain(engine, e);

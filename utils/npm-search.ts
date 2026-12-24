@@ -33,7 +33,7 @@ import type {
 
 import { fetchWithCache } from "./fetch-and-cache.ts";
 import { parsePackageName } from "./parse-package-name.ts";
-import { maxSatisfying, parse, parseRange, format } from "./semver.ts";
+import { format, maxSatisfying, parse, parseRange, satisfies, tryParse } from "./semver.ts";
 
 // =============================================================================
 // Constants
@@ -302,12 +302,13 @@ export async function getPackages(
  */
 export async function getPackage(
   input: string,
-  registry?: string
+  registry?: string,
+  { cache }: Pick<FetchOptions, "cache"> = {},
 ): Promise<FullPackage> {
   const { packageURL, name } = getRegistryURL(input, registry);
 
   try {
-    const { response } = await fetchWithCache(packageURL, { cacheMode: "reload" });
+    const { response } = await fetchWithCache(packageURL, { cacheMode: "reload", cache });
 
     if (!response.ok) {
       if (response.status === 404) {
@@ -346,7 +347,7 @@ export async function getPackage(
 export async function getPackageOfVersion(
   input: string,
   registry?: string,
-  opts: Pick<FetchOptions, 'signal' | 'scope'> = {},
+  opts: Pick<FetchOptions, 'signal' | 'scope' | 'cache'> = {},
 ): Promise<FullPackageVersion> {
   const { packageVersionURL, name, version } = getRegistryURL(input, registry);
 
@@ -354,6 +355,7 @@ export async function getPackageOfVersion(
     const { response } = await fetchWithCache(packageVersionURL, {
       signal: opts.signal,
       scope: opts.scope,
+      cache: opts.cache,
     });
 
     if (!response.ok) {
@@ -375,7 +377,7 @@ export async function getPackageOfVersion(
     // that works even with `%2f` decoding) and extract the version.
     if (name.includes("/") && version) {
       try {
-        const pkg = await getPackage(name, registry);
+        const pkg = await getPackage(name, registry, opts);
         if (pkg.versions?.[version]) {
           return pkg.versions[version];
         }
@@ -403,10 +405,11 @@ export async function getPackageOfVersion(
  */
 export async function getPackageVersions(
   input: string,
-  registry?: string
+  registry?: string,
+  opts: Pick<FetchOptions, "cache"> = {},
 ): Promise<PackageInfo> {
   try {
-    const pkg = await getPackage(input, registry);
+    const pkg = await getPackage(input, registry, opts);
     const versions = Object.keys(pkg.versions);
     const tags = pkg["dist-tags"];
     return { versions, tags };
@@ -441,7 +444,8 @@ export async function getPackageVersions(
  */
 export async function resolveVersion(
   input: string,
-  registry?: string
+  registry?: string,
+  opts: Pick<FetchOptions, "cache"> = {},
 ): Promise<string | null> {
   const { version: range, name } = getRegistryURL(input, registry);
 
@@ -451,7 +455,7 @@ export async function resolveVersion(
   }
 
   try {
-    const { versions, tags } = await getPackageVersions(input, registry);
+    const { versions, tags } = await getPackageVersions(input, registry, opts);
 
     // Check if range is a dist-tag
     if (range in tags) {
@@ -476,6 +480,12 @@ export async function resolveVersion(
         .filter((v): v is NonNullable<typeof v> => v !== null);
 
       const semverRange = parseRange(range);
+
+      // npm prefers `latest` when the range accepts it. The highest version can be newer than the one that the
+      // author recommends, for example during a slow release.
+      const latest = tryParse(tags.latest ?? "");
+      if (latest && satisfies(latest, semverRange)) return tags.latest;
+
       const maxVersion = maxSatisfying(parsedVersions, semverRange);
 
       if (maxVersion) {

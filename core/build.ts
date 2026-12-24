@@ -1,4 +1,5 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
+import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 
@@ -111,6 +112,9 @@ export interface BuildHost<E extends Engine = Engine> {
    * empty file system.
    */
   files?: IFileSystem<unknown> | Promise<IFileSystem<unknown>>;
+
+  /** Downloads. Share one between builds, so that they do not fetch a package twice. */
+  cache?: FetchCache;
 }
 
 export interface BuildResultContext extends ESBUILD.BuildResult {
@@ -140,7 +144,7 @@ export interface BuildResultContext extends ESBUILD.BuildResult {
  * await result[Symbol.asyncDispose]();
  * ```
  */
-export async function build(opts: BuildConfig, { engine, files = useFileSystem() }: BuildHost): Promise<DisposableBuildResult> {
+export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache }: BuildHost): Promise<DisposableBuildResult> {
   // -- Per-build resource lifecycle -------------------------------------------
   // The disposable stack collects cleanup callbacks (abort controllers,
   // WASM handles, workers, …) that run in LIFO order when the build
@@ -179,7 +183,8 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
     failedExtensionChecks: new Set(),
     failedManifestUrls: new Set(),
     host: DEFAULT_CDN_HOST,
-    versions: new Map(),
+    versions: Context.opaque(new Map()),
+    ...cache ? { cache: Context.opaque(cache) } : {},
 
     tarballInflight: new Map(),
     tarballMounts: new Map(),
@@ -212,10 +217,6 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
           ".html": "text",
           ".scss": "css"
         },
-        define: Object.assign({
-          "__NODE__": "false",
-          "process.env.NODE_ENV": "\"production\"",
-        }, esbuildOpts.define),
         outdir: "/",
         plugins: [
           AliasPlugin(StateContext),
@@ -227,6 +228,13 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
           CdnPlugin(withContext({ origin: host }, StateContext)),
         ],
         ...esbuildOpts,
+        // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
+        // packages build in development mode.
+        define: {
+          "__NODE__": "false",
+          "process.env.NODE_ENV": "\"production\"",
+          ...esbuildOpts.define,
+        },
       });
     } catch (e) {
       throw await explain(engine, e);

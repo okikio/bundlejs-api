@@ -101,6 +101,7 @@ import {
   getJSRVersionMeta,
   jsrToEsmSh,
 } from "../../utils/jsr-spec.ts";
+import { shared } from "../utils/installed.ts";
 import { computePeerDependencies, normalizeResolvedPath, resolveModern, resolvePackageEntry } from "../utils/cdn-resolution.ts";
 
 /** CDN Plugin Namespace */
@@ -142,6 +143,16 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
   const build = fromContext("build", StateContext)!;
   const cdnScope = fromContext("scope", StateContext);
   const cdnAbort = fromContext("abort", StateContext);
+  const cache = fromContext("cache", StateContext);
+  const versions = fromContext("versions", StateContext)!;
+
+  /** Choose the version for a range. The first answer counts for the whole build. */
+  const choose = (name: string, range: string, registry: string) => {
+    const key = `${registry} ${name}@${range}`;
+    const found = versions.get(key) ?? resolveVersion(`${name}@${range}`, registry, { cache });
+    versions.set(key, found);
+    return found;
+  };
 
   const failedManifestUrls = fromContext("failedManifestUrls", StateContext) ?? new Set<string>();
   const packageManifestsMap = fromContext("packageManifests", StateContext)
@@ -255,7 +266,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
               scope: jsrSpec.scope,
               name: jsrSpec.name,
               version: jsrSpec.version,
-            });
+            }, { cache });
           }
 
           if (!resolvedVersion) {
@@ -274,6 +285,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
             const versionMeta = await getJSRVersionMeta(jsrSpec.scope, jsrSpec.name, resolvedVersion, {
               signal: cdnAbort?.signal,
               scope: cdnScope,
+              cache,
             });
 
             // If subpath provided, try to resolve through exports
@@ -305,7 +317,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
           );
 
           // Resolve through HTTP plugin
-          const pathWithExt = await determineExtension(moduleUrl);
+          const pathWithExt = await determineExtension(moduleUrl, { StateContext });
 
           return {
             namespace: HTTP_NAMESPACE,
@@ -325,7 +337,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
           dispatchEvent(LOGGER_WARN, e);
 
           const esmShUrl = jsrToEsmSh(jsrSpec);
-          const pathWithExt = await determineExtension(esmShUrl);
+          const pathWithExt = await determineExtension(esmShUrl, { StateContext });
 
           return {
             namespace: HTTP_NAMESPACE,
@@ -393,6 +405,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
       if (!parsed.version && parsed.name in initialDeps) {
         assumedVersion = initialDeps[parsed.name];
       }
+      if (!parsed.version) assumedVersion = shared(LocalConfig.installed, parsed.name, assumedVersion);
 
       // ======================================================================
       // Parse dependency spec to handle URLs, aliases, git, etc.
@@ -513,7 +526,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
 
         try {
           // Step 1: Resolve version range to exact version
-          const identifiedVersion = await resolveVersion(`${nameToResolve}@${versionToResolve}`, registry);
+          const identifiedVersion = await choose(nameToResolve, versionToResolve, registry);
           if (identifiedVersion) effectiveAssumedVersion = identifiedVersion;
         } catch (e) {
           dispatchEvent(LOGGER_WARN, `[registry] Version resolution failed for ${nameToResolve}@${versionToResolve}, falling back to assumed version.`);
@@ -529,6 +542,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
             resolvedManifest = await getPackageOfVersion(packageId, registry, {
               signal: cdnAbort?.signal,
               scope: cdnScope,
+              cache,
             });
             if (resolvedManifest) {
               packageManifestsMap.set(packageId, resolvedManifest);
@@ -626,7 +640,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
         const versionToResolve = effectiveAssumedVersion;
 
         try {
-          const identifiedVersion = await resolveVersion(`${nameToResolve}@${versionToResolve}`, registry)
+          const identifiedVersion = await choose(nameToResolve, versionToResolve, registry)
           if (identifiedVersion) effectiveAssumedVersion = identifiedVersion;
         } catch (e) {
           dispatchEvent(LOGGER_WARN, `Couldn't identify the correct npm version based on the semver (${versionToResolve}) for package (${nameToResolve}). Be cautious this is an unusual situation, the bundle may silently break in odd ways.`);
@@ -679,7 +693,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
 
             try {
               // Strongly cache package.json files
-              const { response: res } = await fetchWithCache(fetchUrl, { cacheMode: "reload" });
+              const { response: res } = await fetchWithCache(fetchUrl, { cacheMode: "reload", cache });
               if (!res.ok) throw new Error(await res.text());
 
               resolvedManifest = await res.json();
@@ -827,6 +841,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
           const _manifest = await getPackageOfVersion(packageId, registry, {
             signal: cdnAbort?.signal,
             scope: cdnScope,
+              cache,
           });
           if (_manifest) packageManifestsMap.set(packageId, _manifest);
         } catch (e) {
@@ -846,7 +861,7 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
       });
 
       // Probe for the correct file extension on the CDN.
-      const pathWithExt = await determineExtension(url.toString());
+      const pathWithExt = await determineExtension(url.toString(), { StateContext });
 
       // Delegate to PackagePlugin for sideEffects enrichment.
       // build.resolve() re-enters the plugin chain with HTTP namespace
