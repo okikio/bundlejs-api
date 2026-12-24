@@ -42,7 +42,8 @@ jobs:
       - run: test "$(stat -c %s "$RUNNER_TEMP/worker/index.js")" -lt 4000000
 
   services:
-    # Fails when a URL changes its owner, or a definition no longer compiles.
+    # Fails when a URL changes its owner, an operation has no handler, or a build breaks a rule of npm.
+    # `live.test.ts` needs the real registries, so it does not decide a pull request.
     name: Services
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,7 +53,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno install --allow-import
-      - run: deno test services
+      - run: deno test -A services tests --ignore=services/builds/tests/live.test.ts
 
   core:
     # Fails when a build uses other versions than npm, or gives up after one failed download.

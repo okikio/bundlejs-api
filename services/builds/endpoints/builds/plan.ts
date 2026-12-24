@@ -1,0 +1,67 @@
+/** Turn a request into one exact build: choose versions, check that they fit, and write the entry file. */
+import type * as schema from "@okikio/schema";
+import type { FetchCache } from "@bundle/utils/fetch-and-cache";
+import type { RequestSchema } from "./create.definition.ts";
+import type { PlanType } from "#/resources/builds.ts";
+import * as json from "@okikio/collection/record/json";
+import { sha256 } from "@okikio/hash/digest";
+import { checkPeers, type PinnedType, pin } from "./versions.ts";
+import { STRICT } from "#/resources/bundler.ts";
+import { imports } from "./imports.ts";
+
+export type RequestType = schema.Output<typeof RequestSchema>;
+
+/** Part of each ID. Change it when the same request starts to give another output. */
+const REVISION = 1;
+
+/** Longest plan that can be hashed, in bytes. Larger than the longest source, so it only guards against a mistake. */
+const MAX_PLAN = 8_000_000;
+
+export async function plan(request: RequestType, engine: PlanType["engine"], cache: FetchCache): Promise<PlanType> {
+  // Plain objects, because a host can send a plan to another process, and schema output has no prototype.
+  const options = { ...request.options, external: [...request.options.external] };
+  const wanted = "packages" in request ? request.packages.map(({ name }) => name) : imports(request.source, options.external);
+  const pinned = await Promise.all(wanted.map((specifier) => pin(specifier, cache)));
+  await checkPeers(pinned, cache);
+
+  const { entry, files } = "packages" in request
+    ? write(pinned.map((found, index) => ({ ...found, exports: request.packages[index]!.exports })))
+    : { entry: "/index.tsx", files: { "/index.tsx": request.source } };
+  // The first one counts when a request names two versions of one package.
+  const installed = Object.fromEntries(pinned.filter(({ registry }) => registry === "npm").map(({ name, version }) => [name, version]).reverse());
+
+  const content = { revision: REVISION, entry, files, installed, engine, options };
+  const id = await sha256(json.stringify(content, { maximumBytes: MAX_PLAN }));
+  return { id, entry, files, packages: pinned.map(({ specifier }) => specifier), installed, engine, options };
+}
+
+/**
+ * Write the code that exports the packages.
+ *
+ * Named exports go through a file of plain JavaScript, where esbuild reports a name that does not exist. Whole
+ * packages are in a TypeScript file, where it drops a `default` that the package does not have.
+ */
+function write(packages: (PinnedType & { exports?: readonly string[] })[]): Pick<PlanType, "entry" | "files"> {
+  const entry: string[] = [];
+  const strict: string[] = [];
+  const seen = new Set<string>();
+
+  packages.forEach(({ specifier, name, path, exports }, index) => {
+    const from = JSON.stringify(specifier);
+    if (exports) {
+      strict.push(`export { ${exports.join(", ")} } from ${from};`);
+      entry.push(`export { ${exports.join(", ")} } from "./named${STRICT}";`);
+      return;
+    }
+    // Two versions have the same names, and `export *` drops a name that comes from two places.
+    const twin = seen.has(name + path);
+    seen.add(name + path);
+    if (twin) entry.push(`export * as package${index + 1} from ${from};`);
+    else entry.push(`export * from ${from};`, `export { default${index ? ` as default${index + 1}` : ""} } from ${from};`);
+  });
+
+  return {
+    entry: "/index.ts",
+    files: { "/index.ts": entry.join("\n"), ...strict.length ? { [`/named${STRICT}`]: strict.join("\n") } : {} },
+  };
+}

@@ -90,6 +90,9 @@ export const RegistryUnavailable = problem.define({
   extensions: ofPackage,
 });
 
+/** Cache time for a file. The result of an ID never changes while it is saved. */
+export const FILE_CACHE = "public, max-age=86400";
+
 /** How starting a build can end. */
 export const started = {
   responses: [Build, Running],
