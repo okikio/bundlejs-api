@@ -9,6 +9,7 @@
     "./compress": "./compress.ts",
     "./config": "./config.ts",
     "./decompress": "./decompress.ts",
+    "./node": "./node.ts",
     "./brotli": "./deno/brotli/mod.ts",
     "./gzip": "./deno/gzip/mod.ts",
     "./lz4": "./deno/lz4/mod.ts",
@@ -28,6 +29,9 @@
   },
   "dependencies": {
     "@bundle/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0"
   },
   "scripts": {
     "dev": "deno run -A --watch _repl.ts",

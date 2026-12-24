@@ -14,10 +14,17 @@ export type CompressionOptions = {
 
 export type CompressConfig = CompressionOptions | CompressionType;
 
-/** Precompiled modules that compression implementations can use instead of compiling WASM bytes. */
+/** Compress a file. The host can give one that its runtime already has. */
+export type CompressType = (bytes: Uint8Array<ArrayBuffer>, quality?: number) => Promise<Uint8Array<ArrayBuffer>>;
+
+/**
+ * Parts that a host gives to {@link compress}, because it has them or because it cannot compile WASM from bytes.
+ *
+ * Without a part, `compress` compiles the copy inside this package.
+ */
 export type CompressionModules = {
-  /** Precompiled module for `deno_brotli_bg.wasm`. */
-  brotli?: WebAssembly.Module;
+  /** Precompiled module for `deno_brotli_bg.wasm`, or a function such as `brotli` from `@bundle/compress/node`. */
+  brotli?: WebAssembly.Module | CompressType;
 
   /** Precompiled module for `deno_lz4_bg.wasm`. */
   lz4?: WebAssembly.Module;

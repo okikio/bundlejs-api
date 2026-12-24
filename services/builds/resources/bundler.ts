@@ -1,4 +1,4 @@
-import type { CompressionModules } from "@bundle/compress";
+import type { CompressConfig, CompressionModules } from "@bundle/compress";
 import type { Engine, ESBUILD } from "@bundle/core";
 import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { OutcomeType, PlanType, WarningType } from "./builds.ts";
@@ -22,7 +22,7 @@ export const STRICT = ".strict";
 export async function run(plan: PlanType, { engines, cache, compressors }: Tools): Promise<OutcomeType> {
   const engine = engines.find(({ name }) => name === plan.engine.name);
   if (!engine) throw new Error(`This host does not run ${plan.engine.name}.`);
-  const { format, platform, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression } = plan.options;
+  const { format, platform, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression, quality } = plan.options;
   const files = await useFileSystem();
   for (const [path, content] of Object.entries(plan.files)) await setFile(files, path, content);
 
@@ -47,7 +47,7 @@ export async function run(plan: PlanType, { engines, cache, compressors }: Tools
     const output = built.contents.find(({ path }) => path.endsWith(".js"));
     if (!output || !built.metafile) throw new Error("The engine returned no JavaScript or no metafile.");
 
-    const size = await compress(built.contents.map(({ contents }) => contents), { type: compression }, compressors);
+    const size = await compress(built.contents.map(({ contents }) => contents), { type: compression, quality } as CompressConfig, compressors);
     const install = built.installSizes.map(([name, bytes]) => ({ package: name, bytes })).sort((a, b) => b.bytes - a.bytes);
     return {
       state: "done",

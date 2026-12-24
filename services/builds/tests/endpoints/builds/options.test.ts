@@ -82,6 +82,21 @@ for (const engine of ["esbuild", "rolldown"]) {
   });
 }
 
+describe("compression", () => {
+  it("uses the type and the quality of the request", async () => {
+    const source = Array.from({ length: 200 }, (_, index) => `export const value${index} = "${index * 31}";`).join("\n");
+    const sizes: number[] = [];
+    await using api = open(registry(packages).cache);
+    for (const quality of [1, 11]) {
+      const { size } = await (await api.post({ source, options: { compression: "brotli", quality } })).json();
+      expect(size.compression).toBe("brotli");
+      sizes.push(size.compressed);
+    }
+    expect(sizes[1]).toBeLessThan(sizes[0]!);
+    expect((await api.get("/v1/builds?q=left&compression=brotli&quality=12")).status).toBe(400);
+  });
+});
+
 describe("a file without a version", () => {
   const cache = () => new FetchCache({ fetch: () => Promise.resolve(new Response("export const a = 1;", { headers: { "content-type": "text/javascript" } })) });
 

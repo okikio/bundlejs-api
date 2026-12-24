@@ -160,3 +160,5 @@ packages/edge/deno.lock
 repomix-output.xml.txt
 .vscode/mise-tools
 cloudflare/.wrangler
+# State of Wrangler on this computer
+.wrangler/

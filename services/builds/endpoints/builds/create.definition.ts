@@ -67,6 +67,8 @@ export const OptionsSchema = schema.object({
   /** Packages to leave out of the output. */
   external: schema.defaults(schema.array(SpecifierSchema, { maxLength: 100 }), () => []),
   compression: schema.defaults(schema.oneOf(["gzip", "brotli", "zstd", "lz4"]), () => "gzip" as const),
+  /** How hard to compress, for brotli (default 6) and zstd (default 3). gzip and lz4 have one level. */
+  quality: schema.optional(schema.number({ integer: true, minimum: 1, maximum: 11 })),
 });
 
 const AllOptionsSchema = schema.defaults(OptionsSchema, () => ({}));

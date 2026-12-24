@@ -7,6 +7,7 @@
     "./compress": "./compress.ts",
     "./config": "./config.ts",
     "./decompress": "./decompress.ts",
+    "./node": "./node.ts",
     "./brotli": "./deno/brotli/mod.ts",
     "./gzip": "./deno/gzip/mod.ts",
     "./lz4": "./deno/lz4/mod.ts",

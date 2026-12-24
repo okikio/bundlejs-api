@@ -40,6 +40,9 @@ jobs:
       - run: node_modules/.bin/wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
         working-directory: cloudflare
       - run: test "$(stat -c %s "$RUNNER_TEMP/worker/index.js")" -lt 4000000
+      # Every type of compression, in the runtime of Cloudflare
+      - run: node --test tests/*.test.ts
+        working-directory: cloudflare
 
   services:
     # Fails when a URL changes its owner, an operation has no handler, or a build breaks a rule of npm.
@@ -66,4 +69,4 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno install --allow-import
-      - run: deno test -A utils core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts core/tests/23-engines.test.ts core/tests/24-css.test.ts
+      - run: deno test -A utils compress core/tests/21-esbuild-lifecycle.test.ts core/tests/22-npm-versions.test.ts core/tests/23-engines.test.ts core/tests/24-css.test.ts
