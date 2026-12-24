@@ -31,6 +31,7 @@
     "./outdent": "./outdent.ts",
     "./parse-package-name": "./parse-package-name.ts",
     "./path": "./path.ts",
+    "./pin": "./pin.ts",
     "./resolve-conditions": "./resolve-conditions.ts",
     "./resolve-exports-imports": "./resolve-exports-imports.ts",
     "./resolve-import-map": "./resolve-import-map.ts",

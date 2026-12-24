@@ -40,4 +40,6 @@ builds/
 - `/v1` services never import from `legacy`. To retire the old API, delete that folder and its mount.
 - An unknown old path builds like `/`. An unknown path below `/v1` is `404`.
 
-Run the tests with `deno test services`. They need no network.
+`legacy` has definitions but no handlers yet. No host uses these services yet: the live API still runs from `edge/` and `cloudflare/`.
+
+Run the tests with `deno test -A services tests`. Only the two `live.test.ts` files need the network.

@@ -1,8 +1,7 @@
 import * as endpoint from "@okikio/server/endpoint";
 import * as response from "@okikio/http/response";
 import * as schema from "@okikio/schema";
-import { PackageNotFound, RegistryUnavailable } from "@bundle/builds/endpoints/builds";
-import { address, BytesSchema } from "./contracts.ts";
+import { address, BytesSchema, problems } from "./contracts.ts";
 
 export const PackageSchema = schema.object({
   name: schema.string(),
@@ -22,5 +21,5 @@ export const Inspect = endpoint.get({
   tags: ["packages"],
   param: schema.object(address),
   responses: [Package],
-  problems: [PackageNotFound, RegistryUnavailable],
+  problems: [...problems],
 });

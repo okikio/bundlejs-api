@@ -53,7 +53,7 @@ jobs:
         with:
           deno-version: v2.x
       - run: deno install --allow-import
-      - run: deno test -A services tests --ignore=services/builds/tests/live.test.ts
+      - run: deno test -A services tests --ignore=services/builds/tests/live.test.ts,services/packages/tests/live.test.ts
 
   core:
     # Fails when a build uses other versions than npm, or gives up after one failed download.

@@ -5,7 +5,8 @@ import type { RequestSchema } from "./create.definition.ts";
 import type { PlanType } from "#/resources/builds.ts";
 import * as json from "@okikio/collection/record/json";
 import { sha256 } from "@okikio/hash/digest";
-import { checkPeers, type PinnedType, pin } from "./versions.ts";
+import { type PinnedType, pin } from "@bundle/utils/pin";
+import { checkPeers } from "./versions.ts";
 import { STRICT } from "#/resources/bundler.ts";
 import { imports } from "./imports.ts";
 

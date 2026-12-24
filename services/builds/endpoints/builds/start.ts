@@ -5,7 +5,8 @@ import * as response from "@okikio/http/response";
 import { Build, Conflict, EngineUnavailable, Failed, PackageNotFound, RegistryUnavailable, Running } from "./contracts.ts";
 import { plan, type RequestType } from "./plan.ts";
 import { status } from "./present.ts";
-import { ConflictError, PackageError, RegistryError } from "./versions.ts";
+import { PackageError, RegistryError } from "@bundle/utils/pin";
+import { ConflictError } from "./versions.ts";
 
 /** What this service borrows from its host. The host closes these. */
 export interface Host extends Pick<Tools, "engines" | "cache"> {
