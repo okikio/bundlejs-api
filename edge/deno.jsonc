@@ -2,12 +2,6 @@
   "name": "@bundle/edge",
   "version": "0.0.0",
   "exports": "./mod.ts",
-  "tasks": {
-    "dev": "deno serve -A --watch mod.ts",
-    "test": "deno test -A tests",
-    "test:legacy": "deno test -A tests/legacy",
-    "record:legacy": "BASELINE=record deno test -A tests/legacy"
-  },
   "imports": {
     "@std/async": "jsr:@std/async@1.2",
     "@std/path": "jsr:@std/path",

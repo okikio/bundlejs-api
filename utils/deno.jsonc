@@ -1,9 +1,6 @@
 {
   "name": "@bundle/utils",
   "version": "0.0.0",
-  "tasks": {
-    "dev": "deno run -A --watch _repl.ts"
-  },
   "exports": {
     ".": "./mod.ts",
     "./ansi": "./ansi.ts",

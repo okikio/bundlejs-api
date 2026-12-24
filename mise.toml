@@ -1,4 +1,15 @@
+min_version = "2026.12.8"
+
+[settings]
+# `mise.lock` has the exact version and hash of each tool. `mise upgrade` changes it.
+lockfile = true
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
+task.output = "keep-order"
+
 [tools]
-deno = "latest"
-node = "latest"
-pnpm = "latest"
+deno = "2"
+node = "26"
+pnpm = "10.8.1"
+
+[env]
+_.path = ["cloudflare/node_modules/.bin"]

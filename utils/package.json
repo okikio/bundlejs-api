@@ -63,8 +63,5 @@
     "@std/tar": "npm:@jsr/std__tar@^0.1.10",
     "json5": "^2.2.3",
     "resolve.exports": "^2.0.3"
-  },
-  "scripts": {
-    "dev": "deno run -A --watch _repl.ts"
   }
 }

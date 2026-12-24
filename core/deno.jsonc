@@ -35,10 +35,6 @@
     "./plugins/http": "./plugins/http.ts",
     "./plugins/tar": "./plugins/tar.ts"
   },
-  "tasks": {
-    "dev": "deno run -A --watch _repl.ts",
-    "build:wasm": "deno run -A ./scripts/build-wasm.ts"
-  },
   "imports": {
     "@logtape/logtape": "jsr:@logtape/logtape@^2",
     "flow-remove-types": "npm:flow-remove-types@^2",

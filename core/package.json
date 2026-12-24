@@ -53,9 +53,5 @@
   },
   "devDependencies": {
     "rolldown": "1.5.1"
-  },
-  "scripts": {
-    "dev": "deno run -A --watch _repl.ts",
-    "build:wasm": "deno run -A ./scripts/build-wasm.ts"
   }
 }

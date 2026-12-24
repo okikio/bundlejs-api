@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Build the Worker without a deploy, or the WASM files that are text in this repo"
+#USAGE flag "--kind <kind>" default="worker" { choices "worker" "wasm" }
+set -euo pipefail
+if [ "$usage_kind" = "wasm" ]; then
+  deno run -A core/scripts/build-wasm.ts
+  exec deno run -A compress/scripts/build-wasm.ts
+fi
+
+out="${TMPDIR:-/tmp}/bundlejs-worker"
+rm -rf "$out"
+(cd cloudflare && wrangler deploy --dry-run --outdir "$out")
+# A Worker cannot compile WASM from text. More than this means that such text is in `index.js` again.
+size=$(wc -c < "$out/index.js")
+test "$size" -lt 4000000 || { echo "index.js has $size bytes, and the limit is 4000000." >&2; exit 1; }
