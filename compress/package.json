@@ -27,10 +27,12 @@
     }
   },
   "dependencies": {
-    "@bundle/utils": "workspace:*"
+    "@bundle/utils": "workspace:*",
+    "@std/collections": "npm:@jsr/std__collections@^1.3.0",
+    "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
+    "@std/fmt": "npm:@jsr/std__fmt@^1.0.10"
   },
   "scripts": {
-    "dev": "deno run -A --watch _repl.ts",
     "build:wasm": "deno run -A ./scripts/build-wasm.ts"
   }
 }

@@ -18,10 +18,13 @@
     "@bundle/utils": "workspace:*",
     "@octokit/plugin-throttling": "^11.0.5",
     "@octokit/rest": "^22.0.1",
+    "@std/async": "npm:@jsr/std__async@^1.5.1",
+    "@std/collections": "npm:@jsr/std__collections@^1.3.0",
     "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
     "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@upstash/redis": "^1.38.4",
-    "json5": "^2.2.3"
+    "json5": "^2.2.3",
+    "lz-string": "^1.5.0"
   },
   "scripts": {
     "dev": "deno serve -A --watch mod.ts"

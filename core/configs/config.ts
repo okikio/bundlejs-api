@@ -4,7 +4,7 @@ import type { TransformConfig } from "../transform.ts";
 import { BUILD_CONFIG } from "../build.ts";
 import { TRANSFORM_CONFIG } from "../transform.ts";
 
-import { deepMerge } from "@bundle/utils/deep-object";
+import { deepMerge } from "@std/collections/deep-merge";
 
 /**
  * Creates the config needed for the transform, build, and context functions

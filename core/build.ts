@@ -1,6 +1,6 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
 import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
-import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
+import type { Disposable, AsyncDisposable } from "@nick/dispose";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
@@ -20,9 +20,9 @@ import { useFileSystem, type IFileSystem } from "./utils/filesystem.ts";
 import type { Engine } from "./engine/engine.ts";
 import { createNotice, explain } from "./engine/notice.ts";
 
-import { bytes } from "@bundle/utils/fmt";
+import * as bytes from "@std/fmt/bytes";
 
-import { AsyncDisposableStack } from "@bundle/utils/dispose";
+import { AsyncDisposableStack } from "@nick/dispose";
 
 /**
  * Default build config

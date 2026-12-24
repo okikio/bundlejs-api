@@ -5,7 +5,8 @@ import { headers } from "./constants.ts";
 
 import { compress, type CompressionModules } from "@bundle/compress";
 import { build, setFile, useFileSystem, createConfig, createNotice } from "@bundle/core";
-import { debounce, resolveVersion } from "@bundle/utils";
+import { resolveVersion } from "@bundle/utils/npm-search";
+import { debounce } from "@std/async/debounce";
 
 export const timeFormatter = new Intl.RelativeTimeFormat("en", {
   style: "narrow",

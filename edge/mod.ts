@@ -1,6 +1,6 @@
 import type { BundleResult } from "./bundle.ts";
 
-import JSON5 from "./vendor/json5.ts";
+import JSON5 from "json5";
 
 import { Redis } from "@upstash/redis";
 import { dirname, fromFileUrl, join, extname, basename } from "@std/path/posix";

@@ -4,7 +4,7 @@ import type { BundleResult } from "./bundle.ts";
 
 import { encodeBase64 } from "@std/encoding/base64";
 
-import { ansi } from "@bundle/utils";
+import { ansi } from "@bundle/utils/ansi";
 
 import type { Engine } from "@bundle/core";
 import { LOGGER_INFO, dispatchEvent } from "@bundle/core";

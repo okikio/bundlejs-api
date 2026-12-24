@@ -83,7 +83,7 @@ import {
 
 import { extname, isBareImport, join } from "@bundle/utils/path";
 import { fetchWithCache } from "@bundle/utils/fetch-and-cache";
-import { deepMerge } from "@bundle/utils/deep-object";
+import { deepMerge } from "@std/collections/deep-merge";
 
 import { determineExtension, HTTP_NAMESPACE } from "./http.ts";
 import { EXCLUDED_MODULE_NAMESPACE } from "./external.ts";

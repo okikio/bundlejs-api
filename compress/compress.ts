@@ -2,7 +2,7 @@ import type { CompressConfig, CompressionOptions, CompressionModules, Compressio
 import { createCompressConfig } from "./config.ts";
 
 import { encode } from "@bundle/utils/encode-decode";
-import { bytes } from "@bundle/utils/fmt";
+import * as bytes from "@std/fmt/bytes";
 
 /**
  * Use multiple compression algorithims & @std/fmt/bytes for the total gzip, brotli and/or lz4 compressed size

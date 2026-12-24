@@ -1,6 +1,6 @@
 import type { Loader } from "esbuild-wasm";
 import { extname } from "@bundle/utils/path";
-import { extension } from "@bundle/utils/media-types";
+import { extension } from "@std/media-types";
 
 /** Based on https://github.com/egoist/play-esbuild/blob/main/src/lib/esbuild.ts */
 export const RESOLVE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js", ".css", ".json"];

@@ -56,7 +56,7 @@
 import type { ESBUILD, ESBUILD_WASM } from "../types.ts";
 
 // Imports
-import type { DeepMerge } from "@bundle/utils/deep-object"
+import type { DeepMerge } from "@std/collections/deep-merge"
 export type { DeepMerge }
 
 /** Nullable type. */

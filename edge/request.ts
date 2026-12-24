@@ -3,17 +3,13 @@ import type { PackageJson } from "@bundle/utils/types";
 import { createCompressConfig } from "@bundle/compress";
 import { dispatchEvent, BUILD_CONFIG, LOGGER_INFO } from "@bundle/core";
 import { getCDNStyle, getPureImportPath } from "@bundle/core/utils/cdn-format";
-import {
-  deepMerge,
-  looksLikeJSRSpec,
-  parseJSRSpec,
-  parsePackageName,
-  resolveJSRVersion,
-  resolveVersion
-} from "@bundle/utils";
+import { looksLikeJSRSpec, parseJSRSpec, resolveJSRVersion } from "@bundle/utils/jsr-spec";
+import { resolveVersion } from "@bundle/utils/npm-search";
+import { parsePackageName } from "@bundle/utils/parse-package-name";
+import { deepMerge } from "@std/collections/deep-merge";
 import { getRegistryForPackage, normalizeRegistryConfig } from "@bundle/utils/npmrc";
 
-import JSON5 from "../utils/json5.ts";
+import JSON5 from "json5";
 
 import { inputModelResetValue } from "./bundle.ts";
 import { parseConfig, parseShareURLQuery, parseTreeshakeExports } from "./parse-query.ts";

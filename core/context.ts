@@ -1,5 +1,5 @@
 import type { BuildConfig, ESBUILD, LocalState } from "./types.ts";
-import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
+import type { Disposable, AsyncDisposable } from "@nick/dispose";
 import type { BuildHost, DisposableBuildResult } from "./build.ts";
 import type { Esbuild } from "./engine/esbuild.ts";
 
@@ -21,7 +21,7 @@ import { explain } from "./engine/notice.ts";
 import { BUILD_ERROR, dispatchEvent } from "./configs/events.ts";
 import { DEFAULT_CDN_HOST, getCDNUrl } from "./utils/cdn-format.ts";
 
-import { AsyncDisposableStack } from "@bundle/utils/dispose";
+import { AsyncDisposableStack } from "@nick/dispose";
 
 /**
  * Long-lived build context with Explicit Resource Management support.

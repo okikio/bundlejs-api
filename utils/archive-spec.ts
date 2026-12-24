@@ -11,7 +11,7 @@
 // so we implement it here in a way that is both strict (source of truth) and
 // optionally lenient (reality mode) without mixing those concerns.
 
-import { formatMediaType, parseMediaType } from "./media-types.ts";
+import { formatMediaType, parseMediaType } from "@std/media-types";
 
 /* -------------------------------------------------------------------------------------------------
  * Shared error model

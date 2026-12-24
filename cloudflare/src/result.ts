@@ -1,7 +1,7 @@
 import type { CompressionType } from "@bundle/compress";
 import type { BundleResult } from "../../edge/bundle.ts";
 
-import { ansi } from "@bundle/utils";
+import { ansi } from "@bundle/utils/ansi";
 
 import type { Engine } from "@bundle/core";
 import { LOGGER_INFO, dispatchEvent } from "@bundle/core";

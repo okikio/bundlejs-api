@@ -1,5 +1,5 @@
 // Based off of @hyrious esbuild-repl https://github.com/hyrious/esbuild-repl/blob/main/src/helpers/ansi.ts
-import { escape as htmlEscape } from "./html.ts";
+import { escape as htmlEscape } from "@std/html/entities";
 
 // https://github.com/evanw/esbuild/blob/master/internal/logger/logger.go
 export const ESCAPE_TO_COLOR = {

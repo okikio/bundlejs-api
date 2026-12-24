@@ -15,6 +15,7 @@
     "openapi": "deno run -A scripts/openapi.ts"
   },
   "imports": {
+    "@std/cache": "jsr:@std/cache@^0",
     "@okikio/capability": "npm:@okikio/capability@0.2.0",
     "@okikio/collection": "npm:@okikio/collection@0.1.4",
     "@okikio/env": "npm:@okikio/env@0.1.4",

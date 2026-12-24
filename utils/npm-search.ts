@@ -33,7 +33,7 @@ import type {
 
 import { fetchWithCache } from "./fetch-and-cache.ts";
 import { parsePackageName } from "./parse-package-name.ts";
-import { maxSatisfying, parse, parseRange, format } from "./semver.ts";
+import { maxSatisfying, parse, parseRange, format } from "@std/semver";
 
 // =============================================================================
 // Constants

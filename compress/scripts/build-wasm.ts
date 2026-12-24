@@ -1,7 +1,8 @@
-import { base64, ascii85 } from "@bundle/utils/encoding";
-import { outdent } from "@bundle/utils/outdent";
+import * as ascii85 from "@std/encoding/ascii85";
+import * as base64 from "@std/encoding/base64";
+import { outdent } from "@okikio/undent";
 
-import { bytes } from "@bundle/utils/fmt";
+import * as bytes from "@std/fmt/bytes";
 import { dirname, join } from '@bundle/utils/path';
 
 import { compress as lz4, decompress as unlz4 } from "../deno/lz4/mod.ts";
@@ -93,7 +94,7 @@ export async function build(
   })[mode] ?? `return uint8arr;`;
 
   const source = outdent`
-    ${encoding === "ascii85" ? `import { ascii85 } from "@bundle/utils/encoding";` : ""}
+    ${encoding === "ascii85" ? `import * as ascii85 from "@std/encoding/ascii85";` : ""}
     export const source = async () => {
       const uint8arr = (${encoding === "ascii85" ? 
         `ascii85.decodeAscii85(\n\t${encoded}\n)`  : 

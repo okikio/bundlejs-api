@@ -1,6 +1,6 @@
 import { getLogger } from "@logtape/logtape";
 import { delay } from "@std/async/delay";
-import { LruCache } from "@bundle/utils/lru";
+import { LruCache } from "@std/cache/lru-cache";
 
 import type { Builds, JobType, PlanType } from "./builds.ts";
 import type { OutcomeType } from "./run.ts";

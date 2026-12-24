@@ -40,7 +40,10 @@
     "@bundle/compress": "workspace:*",
     "@bundle/utils": "workspace:*",
     "@logtape/logtape": "^2.4.3",
+    "@nick/dispose": "npm:@jsr/nick__dispose@^1.1.0",
+    "@std/collections": "npm:@jsr/std__collections@^1.3.0",
     "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
+    "@std/fmt": "npm:@jsr/std__fmt@^1.0.10",
     "@std/media-types": "npm:@jsr/std__media-types@^1.1.0",
     "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@std/tar": "npm:@jsr/std__tar@^0.1.10",
@@ -52,7 +55,6 @@
     "rolldown": "1.5.1"
   },
   "scripts": {
-    "dev": "deno run -A --watch _repl.ts",
     "build:wasm": "deno run -A ./scripts/build-wasm.ts"
   }
 }

@@ -1,5 +1,5 @@
-import type { AsyncDisposableStack } from "@bundle/utils/dispose";
-import { LruCache } from "./lru.ts";
+import type { AsyncDisposableStack } from "@nick/dispose";
+import { LruCache } from "@std/cache/lru-cache";
 
 /** Responses kept in memory when the host has no Cache API. */
 const MEMORY_CAPACITY = 300;

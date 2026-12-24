@@ -16,7 +16,12 @@
     "./zstd/wasm": "./deno/zstd/zstd.encoded.wasm.ts"
   },
   "tasks": {
-    "dev": "deno run -A --watch _repl.ts",
     "build:wasm": "deno run -A ./scripts/build-wasm.ts"
+  },
+  "imports": {
+    "@std/collections": "jsr:@std/collections@^1",
+    "@std/encoding": "jsr:@std/encoding@^1",
+    "@std/fmt": "jsr:@std/fmt@^1",
+    "@okikio/undent": "jsr:@okikio/undent@^0"
   }
 }

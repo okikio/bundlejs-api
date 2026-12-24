@@ -1,6 +1,6 @@
 import type { Logger as LogTapeLogger } from "@logtape/logtape";
 
-import { deepMerge } from "@bundle/utils/deep-object";
+import { deepMerge } from "@std/collections/deep-merge";
 import { getLogger } from "@logtape/logtape";
 
 export const initLogger = getLogger(["@bundle/core", "init"]);

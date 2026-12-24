@@ -59,7 +59,7 @@
 
 import type { FetchOptions } from "./fetch-and-cache.ts";
 
-import { compare, maxSatisfying, parse, parseRange, format } from "./semver.ts";
+import { compare, maxSatisfying, parse, parseRange, format } from "@std/semver";
 import { fetchWithCache } from "./fetch-and-cache.ts";
 
 // =============================================================================

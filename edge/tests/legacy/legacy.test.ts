@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 
 import { clearCache } from "@bundle/utils/fetch-and-cache";
-import { unescape } from "@bundle/utils/html";
+import { unescape } from "@std/html/entities";
 import { CASES } from "./cases.ts";
 import { Network } from "./network.ts";
 import { REDIS_ORIGIN, RedisServer } from "./redis.ts";

@@ -1,5 +1,5 @@
 import type { CompressConfig, CompressionOptions } from "./types.ts";
-import { deepMerge } from "@bundle/utils/deep-object";
+import { deepMerge } from "@std/collections/deep-merge";
 
 /**
  * Default compress config

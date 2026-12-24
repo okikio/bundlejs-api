@@ -25,6 +25,7 @@
     "@okikio/schema": "0.1.4",
     "@okikio/server": "0.1.4",
     "@std/async": "npm:@jsr/std__async@^1.5.1",
+    "@std/cache": "npm:@jsr/std__cache@^0.2.4",
     "@std/crypto": "npm:@jsr/std__crypto@^1.1.0"
   }
 }

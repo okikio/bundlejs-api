@@ -25,7 +25,7 @@
  */
 import type { ESBUILD, LocalState } from "../types.ts";
 import type { Plugin, PluginBuild } from "../engine/engine.ts";
-import type { AsyncDisposableStack } from "@bundle/utils/dispose";
+import type { AsyncDisposableStack } from "@nick/dispose";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
 

@@ -9,6 +9,9 @@
     "record:legacy": "BASELINE=record deno test -A tests/legacy"
   },
   "imports": {
+    "@std/collections": "jsr:@std/collections@^1",
+    "@std/html": "jsr:@std/html@^1",
+    "lz-string": "npm:lz-string@^1.5.0",
     "@std/async": "jsr:@std/async@1.2",
     "@std/path": "jsr:@std/path",
     "@std/encoding": "jsr:@std/encoding",

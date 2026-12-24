@@ -1,8 +1,8 @@
-import { deepMerge, lzstring, parsePackageName } from "@bundle/utils";
+import { parsePackageName } from "@bundle/utils/parse-package-name";
 import { basename, extname } from "@bundle/utils/path";
-import JSON5 from "./vendor/json5.ts";
-
-const { decompressFromURL } = lzstring;
+import { deepMerge } from "@std/collections/deep-merge";
+import JSON5 from "json5";
+import lz from "lz-string";
 
 /**
  * Treeshake exports/imports. It allows for specifing multiple exports per package, through this syntax
@@ -114,7 +114,7 @@ export const parseShareURLQuery = (shareURL: URL) => {
     }
 
     const share = searchParams.get("share");
-    if (share) result += "\n" + decompressFromURL(share.trim());
+    if (share) result += "\n" + lz.decompressFromEncodedURIComponent(share.trim());
 
     const plaintext = searchParams.get("text");
     if (plaintext) {

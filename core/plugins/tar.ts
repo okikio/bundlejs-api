@@ -15,7 +15,7 @@
  * import { QueryClient } from "https://pkg.pr.new/@tanstack/react-query@7988/build/modern";
  * ```
  */
-import type { TarStreamEntry } from "@bundle/utils/tar";
+import type { TarStreamEntry } from "@std/tar";
 import type { PackageJson } from "@bundle/utils/types";
 
 import type { LocalState, ESBUILD } from "../types.ts";
@@ -23,7 +23,7 @@ import type { Plugin, PluginBuild } from "../engine/engine.ts";
 
 import { Context, fromContext, toContext, withContext } from "../context/context.ts";
 
-import { UntarStream } from "@bundle/utils/tar";
+import { UntarStream } from "@std/tar";
 
 import { normalize, join, resolve as resolvePath } from "@bundle/utils/path";
 import { fetchWithCache } from "@bundle/utils/fetch-and-cache";
