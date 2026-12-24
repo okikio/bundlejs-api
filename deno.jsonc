@@ -6,6 +6,7 @@
     "./compress",
     "./services/badges",
     "./services/builds",
+    "./services/legacy",
     "./services/packages"
   ],
   "imports": {

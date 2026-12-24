@@ -1,0 +1,22 @@
+{
+  "name": "@bundle/legacy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./service.definitions.ts",
+    "./endpoints": "./endpoints/endpoint.definitions.ts",
+    "./endpoints/bundle": "./endpoints/bundle/definition.ts",
+    "./endpoints/cache": "./endpoints/cache/definition.ts",
+    "./endpoints/site": "./endpoints/site/definition.ts"
+  },
+  "imports": {
+    "#/*": "./*"
+  },
+  "dependencies": {
+    "@okikio/http": "0.1.4",
+    "@okikio/schema": "0.1.4",
+    "@okikio/server": "0.1.4"
+  }
+}
