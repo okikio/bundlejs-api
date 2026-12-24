@@ -18,7 +18,7 @@ export function bind(start: ReturnType<typeof startFor>) {
 }
 
 /** Turn the text of a link into the request that `POST` takes. The same schema checks both, so the defaults agree. */
-export async function read({ q, exports, external, minify, polyfill, sourcemap, ...options }: schema.Output<typeof LinkSchema>) {
+export async function read({ q, exports, external, minify, polyfill, sourcemap, quality, ...options }: schema.Output<typeof LinkSchema>) {
   // A URL cannot have a space, so one was a `+` before the query was decoded: `.../clsx/+esm`.
   const names = list(q).map((name) => /^https?:/u.test(name) ? name.replaceAll(" ", "+") : name);
   if (exports && names.length > 1) {
@@ -29,6 +29,7 @@ export async function read({ q, exports, external, minify, polyfill, sourcemap, 
     options: {
       ...options,
       ...minify ? { minify: minify === "true" } : {},
+      ...quality ? { quality: Number(quality) } : {},
       ...polyfill ? { polyfill: polyfill === "true" } : {},
       ...sourcemap ? { sourcemap: sourcemap === "true" } : {},
       ...external ? { external: list(external) } : {},

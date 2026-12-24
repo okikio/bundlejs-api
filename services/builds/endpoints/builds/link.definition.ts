@@ -21,6 +21,7 @@ export const link = {
   jsx: schema.optional(schema.oneOf(["transform", "automatic", "preserve"])),
   sourcemap: schema.optional(schema.oneOf(["true", "false"])),
   compression: schema.optional(schema.oneOf(["gzip", "brotli", "zstd", "lz4"])),
+  quality: schema.optional(schema.string({ pattern: /^([1-9]|1[01])$/u })),
 };
 export const LinkSchema = schema.object(link);
 

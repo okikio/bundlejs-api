@@ -1,4 +1,4 @@
-import type { CompressConfig, CompressionOptions, CompressionModules, CompressionType } from "./types.ts";
+import type { CompressConfig, CompressionOptions, CompressionModules, CompressionType, CompressType } from "./types.ts";
 import { createCompressConfig } from "./config.ts";
 
 import { encode } from "@bundle/utils/encode-decode";
@@ -23,7 +23,7 @@ import { bytes } from "@bundle/utils/fmt";
  * }
  * ```
  * 
- * @param modules Precompiled compression modules supplied by runtimes that forbid WASM compilation from bytes
+ * @param modules What the host has already. See {@link CompressionModules}
  * @returns The compressed size, the initial size, and the compression format used
  */
 export async function compress(
@@ -43,11 +43,14 @@ export async function compress(
   const uncompressedSize = bytes.format(rawUncompressedSize) as string;
 
   // Choose a different compression function based on the compression type
-  const compressionMap = await (async (type?: CompressionType) => {
+  const compressionMap = await (async (type?: CompressionType): Promise<CompressType> => {
     switch (type) {
       case "brotli": {
+        const native = modules.brotli;
+        if (typeof native === "function") return (code: Uint8Array<ArrayBuffer>) => native(code, quality ?? undefined);
+
         const { compress, init } = await import("./deno/brotli/mod.ts");
-        await init(modules.brotli);
+        await init(native);
 
         return async (code: Uint8Array<ArrayBuffer>) => await compress(code, code.length, quality ?? undefined);
       }
@@ -67,13 +70,7 @@ export async function compress(
       default: {
         const { compress } = await import("./deno/gzip/mod.ts");
 
-        return async (code: Uint8Array<ArrayBuffer>) => {
-          if (!('CompressionStream' in globalThis)) {
-            return await Promise.resolve(code)
-          }
-
-          return await compress(code);
-        };
+        return async (code: Uint8Array<ArrayBuffer>) => await compress(code);
       }
     }
   })(type);
