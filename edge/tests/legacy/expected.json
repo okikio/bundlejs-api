@@ -1,0 +1,2437 @@
+[
+  {
+    "request": "/?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?query=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?query=clsx@2.1.1",
+      "rawQuery": "%3Fquery%3Dclsx%402.1.1",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.d7426bceacaa263665b686a8135f0142c29ef5b1e96ee5b2263c780f9f94eae6.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 254,
+        "compressedSize": "254 B",
+        "size": "254 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/no-cache?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/clear-cache?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/raw?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=spring-easing@2.3.3&raw",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1ba12ca697eff0cc144c0b4e720e684de2ea33bfc5455684a599715d34fd8330.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'spring-easing@2.3.3';\nexport { default } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8560,
+        "uncompressedSize": "8.56 kB",
+        "rawCompressedSize": 4044,
+        "compressedSize": "4.04 kB",
+        "size": "4.04 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1,spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1,spring-easing@2.3.3",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%2Cspring-easing%402.3.3",
+      "versions": [
+        "clsx@2.1.1",
+        "spring-easing@2.3.3"
+      ],
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ],
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.f767f3d69f287b3d348a3339e5bc9810fa593a70565f241bc6e5a9425b49fb3e.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1",
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ],
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default as clsxDefault } from 'clsx@2.1.1';\nexport * from 'spring-easing@2.3.3';\nexport { default as springEasingDefault } from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default as clsxDefault } from 'clsx@2.1.1';\nexport * from 'spring-easing@2.3.3';\nexport { default as springEasingDefault } from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8973,
+        "uncompressedSize": "8.97 kB",
+        "rawCompressedSize": 4193,
+        "compressedSize": "4.19 kB",
+        "size": "4.19 kB (gzip)"
+      },
+      "installSize": {
+        "total": "230 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ],
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=(import)clsx@2.1.1&treeshake=[{clsx}]",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=(import)clsx@2.1.1&treeshake=[{clsx}]",
+      "rawQuery": "%3Fq%3D(import)clsx%402.1.1%26treeshake%3D%5B%7Bclsx%7D%5D",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "import"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.385ea6105e92277095e55d695d7ef0304ae7dbd7e7361834680fafe233505a75.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "import"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nimport {clsx} from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nimport {clsx} from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 0,
+        "uncompressedSize": "0 B",
+        "rawCompressedSize": 20,
+        "compressedSize": "20 B",
+        "size": "20 B (gzip)"
+      },
+      "installSize": {
+        "total": "0 B",
+        "packages": []
+      }
+    }
+  },
+  {
+    "request": "/?q=(import)clsx@2.1.1",
+    "status": 404,
+    "headers": {
+      "content-type": "text/html"
+    },
+    "body": [
+      "✘ [ERROR] Expected \"as\" but found \"from\"",
+      "    virtual-filesystem:/index.463394028b44b338e6dbad07adc653b6d7cbe2e7fa9a9f203813d5daa3562e8b.ts:2:9:",
+      "      2 │ import * from 'clsx@2.1.1';",
+      "        │          ~~~~",
+      "        ╵          as"
+    ]
+  },
+  {
+    "request": "/?q=spring-easing@2.3.3&treeshake=[{SpringEasing}]",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=spring-easing@2.3.3&treeshake=[{SpringEasing}]",
+      "rawQuery": "%3Fq%3Dspring-easing%402.3.3%26treeshake%3D%5B%7BSpringEasing%7D%5D",
+      "version": "spring-easing@2.3.3",
+      "modules": [
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.faaf3dc8dc234fad62d3b01bf5460aa5bbe145963f2ec84c0c073a156d86f02f.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport {SpringEasing} from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport {SpringEasing} from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 5368,
+        "uncompressedSize": "5.37 kB",
+        "rawCompressedSize": 2732,
+        "compressedSize": "2.73 kB",
+        "size": "2.73 kB (gzip)"
+      },
+      "installSize": {
+        "total": "221 kB",
+        "packages": [
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1,spring-easing@2.3.3&treeshake=[{clsx}],[*]",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1,spring-easing@2.3.3&treeshake=[{clsx}],[*]",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%2Cspring-easing%402.3.3%26treeshake%3D%5B%7Bclsx%7D%5D%2C%5B*%5D",
+      "versions": [
+        "clsx@2.1.1",
+        "spring-easing@2.3.3"
+      ],
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ],
+        [
+          "spring-easing@2.3.3",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.c498627e052afb4c71c844b073225e36e7ae5e2cb0a4d76a9a29aea0e91c49c7.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1",
+          "spring-easing@2.3.3"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ],
+          [
+            "spring-easing@2.3.3",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport {clsx} from 'clsx@2.1.1';\nexport * from 'spring-easing@2.3.3';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport {clsx} from 'clsx@2.1.1';\nexport * from 'spring-easing@2.3.3';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 8919,
+        "uncompressedSize": "8.92 kB",
+        "rawCompressedSize": 4170,
+        "compressedSize": "4.17 kB",
+        "size": "4.17 kB (gzip)"
+      },
+      "installSize": {
+        "total": "230 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ],
+          [
+            "spring-easing@2.3.3",
+            "221 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?text=%22export%20const%20answer%20%3D%2042%3B%22",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?text=\"export const answer = 42;\"",
+      "rawQuery": "%3Ftext%3D%2522export%2520const%2520answer%2520%253D%252042%253B%2522",
+      "versions": [],
+      "modules": [],
+      "config": {
+        "entryPoints": [
+          "/index.d7d9305e1d5ae84d2bb777f0b9445738be49848efaf362c505ebad735ef41f36.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [],
+        "modules": [],
+        "initialValue": "export const answer = 42;"
+      },
+      "input": "export const answer = 42;",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 30,
+        "uncompressedSize": "30 B",
+        "rawCompressedSize": 50,
+        "compressedSize": "50 B",
+        "size": "50 B (gzip)"
+      },
+      "installSize": {
+        "total": "0 B",
+        "packages": []
+      }
+    }
+  },
+  {
+    "request": "/?text=%22export%20const%20App%20%3D%20()%20%3D%3E%20%3Cdiv%3Ehi%3C%2Fdiv%3E%22&jsx",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?text=\"export const App = () => <div>hi</div>\"&jsx",
+      "rawQuery": "%3Ftext%3D%2522export%2520const%2520App%2520%253D%2520()%2520%253D%253E%2520%253Cdiv%253Ehi%253C%252Fdiv%253E%2522%26jsx",
+      "versions": [],
+      "modules": [],
+      "config": {
+        "entryPoints": [
+          "/index.70a8f3f3cca48dc9b0dd3b873bba8754c8eefd9a38d1a7e97a00139f5ee44e5d.tsx"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [],
+        "modules": [],
+        "initialValue": "export const App = () => <div>hi</div>"
+      },
+      "input": "export const App = () => <div>hi</div>",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 65,
+        "uncompressedSize": "65 B",
+        "rawCompressedSize": 85,
+        "compressedSize": "85 B",
+        "size": "85 B (gzip)"
+      },
+      "installSize": {
+        "total": "0 B",
+        "packages": []
+      }
+    }
+  },
+  {
+    "request": "/?text=%22export%20const%20App%20%3D%20()%20%3D%3E%20%3Cdiv%3Ehi%3C%2Fdiv%3E%22&tsx",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?text=\"export const App = () => <div>hi</div>\"&jsx",
+      "rawQuery": "%3Ftext%3D%2522export%2520const%2520App%2520%253D%2520()%2520%253D%253E%2520%253Cdiv%253Ehi%253C%252Fdiv%253E%2522%26jsx",
+      "versions": [],
+      "modules": [],
+      "config": {
+        "entryPoints": [
+          "/index.70a8f3f3cca48dc9b0dd3b873bba8754c8eefd9a38d1a7e97a00139f5ee44e5d.tsx"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [],
+        "modules": [],
+        "initialValue": "export const App = () => <div>hi</div>"
+      },
+      "input": "export const App = () => <div>hi</div>",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 65,
+        "uncompressedSize": "65 B",
+        "rawCompressedSize": 85,
+        "compressedSize": "85 B",
+        "size": "85 B (gzip)"
+      },
+      "installSize": {
+        "total": "0 B",
+        "packages": []
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&format=cjs",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&format=cjs",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26format%3Dcjs",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.a75936b81c02876753700e0cd105eefe981140c2b45848533eb7285bc7ffdaf6.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "cjs",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 840,
+        "uncompressedSize": "840 B",
+        "rawCompressedSize": 469,
+        "compressedSize": "469 B",
+        "size": "469 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&minify=false",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&minify=false",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26minify%3Dfalse",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.85e1c3519462af24cdb889c02247c18a4130931bf99e70c0d4d36180dc669abd.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": false,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 613,
+        "uncompressedSize": "613 B",
+        "rawCompressedSize": 333,
+        "compressedSize": "333 B",
+        "size": "333 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&pretty",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&minify=false",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26minify%3Dfalse",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.85e1c3519462af24cdb889c02247c18a4130931bf99e70c0d4d36180dc669abd.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": false,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 613,
+        "uncompressedSize": "613 B",
+        "rawCompressedSize": 333,
+        "compressedSize": "333 B",
+        "size": "333 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&sourcemap",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&sourcemap",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26sourcemap",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.1695445fa4e77211bbed79ecbc3365c6c909826d31e41100f48c119afcc114d0.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": "",
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 254,
+        "compressedSize": "254 B",
+        "size": "254 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&polyfill",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&polyfill",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26polyfill",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.53410e9ef57dc33823f94710e7ab9f6bfcb36a9cc4a0a6670043c53a41a8efb2.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": true,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 254,
+        "compressedSize": "254 B",
+        "size": "254 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&config=%7B%22esbuild%22%3A%7B%22format%22%3A%22iife%22%2C%22target%22%3A%5B%22es2018%22%5D%7D%7D",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&config={\"esbuild\":{\"format\":\"iife\",\"target\":[\"es2018\"]}}",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26config%3D%257B%2522esbuild%2522%253A%257B%2522format%2522%253A%2522iife%2522%252C%2522target%2522%253A%255B%2522es2018%2522%255D%257D%257D",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.d94b8097e29f248452d79fd56e6a642943cfe8b4d17e702436724277a4077e06.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext",
+            "es2018"
+          ],
+          "format": "iife",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 859,
+        "uncompressedSize": "859 B",
+        "rawCompressedSize": 478,
+        "compressedSize": "478 B",
+        "size": "478 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&config=%7B%22compression%22%3A%22brotli%22%7D",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&config={\"compression\":\"brotli\"}",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26config%3D%257B%2522compression%2522%253A%2522brotli%2522%257D",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.ac0eda82361ceedf2cabd5ecf3b6547614ef3396f2b1ce9946bc05d8b4984397.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": "brotli",
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "brotli",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 221,
+        "compressedSize": "221 B",
+        "size": "221 B (brotli)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&config=%7B%22compression%22%3A%22zstd%22%7D",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&config={\"compression\":\"zstd\"}",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26config%3D%257B%2522compression%2522%253A%2522zstd%2522%257D",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.92957529764ef5d1966fee8f2edb693a19b198df3dd9a3ae54585ee11acca269.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": "zstd",
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "zstd",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 244,
+        "compressedSize": "244 B",
+        "size": "244 B (zstd)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&config=%7B%22compression%22%3A%22lz4%22%7D",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&config={\"compression\":\"lz4\"}",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26config%3D%257B%2522compression%2522%253A%2522lz4%2522%257D",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.a4316c6dabd6ac6c7771a17c111174e985ed7cb3f3dc2e10e71de58e5f441d0f.ts"
+        ],
+        "cdn": "https://unpkg.com",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": "lz4",
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "lz4",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 310,
+        "compressedSize": "310 B",
+        "size": "310 B (lz4)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&cdn=npm.registry",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&cdn=npm.registry",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26cdn%3Dnpm.registry",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.53f4ecd268d8dc8e6464dc1fe2f701803f8cc0ce240437a72ee8e0dd6b995ad5.ts"
+        ],
+        "cdn": "npm.registry",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 254,
+        "compressedSize": "254 B",
+        "size": "254 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&cdn=esm.sh",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "query": "?q=clsx@2.1.1&cdn=esm.sh",
+      "rawQuery": "%3Fq%3Dclsx%402.1.1%26cdn%3Desm.sh",
+      "version": "clsx@2.1.1",
+      "modules": [
+        [
+          "clsx@2.1.1",
+          "export"
+        ]
+      ],
+      "config": {
+        "entryPoints": [
+          "/index.5e20a58201e80f73a5fcf2da0fb06aa829799df8ada4f0cf86aa8e2693a6c999.ts"
+        ],
+        "cdn": "esm.sh",
+        "polyfill": false,
+        "remapFalse": {
+          "packageRemapFalse": "error",
+          "importRemapFalse": "stub",
+          "warnOnStubbedRemapFalse": true
+        },
+        "esbuild": {
+          "color": true,
+          "globalName": "BundledCode",
+          "logLevel": "info",
+          "sourcemap": false,
+          "target": [
+            "esnext"
+          ],
+          "format": "esm",
+          "bundle": true,
+          "minify": true,
+          "treeShaking": true,
+          "platform": "browser",
+          "jsx": "transform"
+        },
+        "ansi": "ansi",
+        "compression": {
+          "type": "gzip"
+        },
+        "versions": [
+          "clsx@2.1.1"
+        ],
+        "modules": [
+          [
+            "clsx@2.1.1",
+            "export"
+          ]
+        ],
+        "initialValue": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';"
+      },
+      "input": "// Click Build for the Bundled, Minified & Compressed package size\nexport * from 'clsx@2.1.1';\nexport { default } from 'clsx@2.1.1';",
+      "size": {
+        "type": "gzip",
+        "rawUncompressedSize": 398,
+        "uncompressedSize": "398 B",
+        "rawCompressedSize": 254,
+        "compressedSize": "254 B",
+        "size": "254 B (gzip)"
+      },
+      "installSize": {
+        "total": "8.55 kB",
+        "packages": [
+          [
+            "clsx@2.1.1",
+            "8.55 kB"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "request": "/file?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "text/javascript"
+    },
+    "body": "function n(r){var f,o,t=\"\";if(typeof r==\"string\"||typeof r==\"number\")t+=r;else if(typeof r==\"object\")if(Array.isArray(r)){var e=r.length;for(f=0;f<e;f++)r[f]&&(o=n(r[f]))&&(t&&(t+=\" \"),t+=o)}else for(o in r)r[o]&&(t&&(t+=\" \"),t+=o);return t}function a(){for(var r,f,o=0,t=\"\",e=arguments.length;o<e;o++)(r=arguments[o])&&(f=n(r))&&(t&&(t+=\" \"),t+=f);return t}var u=a;export{a as clsx,u as default};\n"
+  },
+  {
+    "request": "/?q=clsx@2.1.1&file",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=720, public",
+      "content-type": "text/javascript"
+    },
+    "body": "function n(r){var f,o,t=\"\";if(typeof r==\"string\"||typeof r==\"number\")t+=r;else if(typeof r==\"object\")if(Array.isArray(r)){var e=r.length;for(f=0;f<e;f++)r[f]&&(o=n(r[f]))&&(t&&(t+=\" \"),t+=o)}else for(o in r)r[o]&&(t&&(t+=\" \"),t+=o);return t}function a(){for(var r,f,o=0,t=\"\",e=arguments.length;o<e;o++)(r=arguments[o])&&(f=n(r))&&(t&&(t+=\" \"),t+=f);return t}var u=a;export{a as clsx,u as default};\n"
+  },
+  {
+    "request": "/metafile?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "inputs": {
+        "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs": {
+          "bytes": 388,
+          "imports": [],
+          "format": "esm"
+        },
+        "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts": {
+          "bytes": 132,
+          "imports": [
+            {
+              "path": "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs",
+              "kind": "import-statement",
+              "original": "clsx@2.1.1"
+            },
+            {
+              "path": "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs",
+              "kind": "import-statement",
+              "original": "clsx@2.1.1"
+            }
+          ],
+          "format": "esm"
+        }
+      },
+      "outputs": {
+        "index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js": {
+          "imports": [],
+          "exports": [
+            "clsx",
+            "default"
+          ],
+          "entryPoint": "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts",
+          "inputs": {
+            "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs": {
+              "bytesInOutput": 366
+            },
+            "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts": {
+              "bytesInOutput": 0
+            }
+          },
+          "bytes": 398
+        }
+      }
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&metafile",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "inputs": {
+        "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs": {
+          "bytes": 388,
+          "imports": [],
+          "format": "esm"
+        },
+        "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts": {
+          "bytes": 132,
+          "imports": [
+            {
+              "path": "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs",
+              "kind": "import-statement",
+              "original": "clsx@2.1.1"
+            },
+            {
+              "path": "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs",
+              "kind": "import-statement",
+              "original": "clsx@2.1.1"
+            }
+          ],
+          "format": "esm"
+        }
+      },
+      "outputs": {
+        "index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js": {
+          "imports": [],
+          "exports": [
+            "clsx",
+            "default"
+          ],
+          "entryPoint": "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts",
+          "inputs": {
+            "http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs": {
+              "bytesInOutput": 366
+            },
+            "virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts": {
+              "bytesInOutput": 0
+            }
+          },
+          "bytes": 398
+        }
+      }
+    }
+  },
+  {
+    "request": "/analysis?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "  index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js  398b   100.0%",
+      "   └ http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs                     366b    92.0%"
+    ]
+  },
+  {
+    "request": "/analyze?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "  index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js  398b   100.0%",
+      "   └ http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs                     366b    92.0%"
+    ]
+  },
+  {
+    "request": "/?q=clsx@2.1.1&analysis",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "  index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js  398b   100.0%",
+      "   └ http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs                     366b    92.0%"
+    ]
+  },
+  {
+    "request": "/?q=clsx@2.1.1&analyze=verbose",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "  index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.js ─ 398b ── 100.0%",
+      "   └ http-url:https://unpkg.com/clsx@2.1.1/dist/clsx.mjs ──────────────────── 366b ─── 92.0%",
+      "      └ virtual-filesystem:/index.b3c4f0328bbb8581ff219e23979f05c0e52ac1bfcd5e4bc7e95a90f21d3721bd.ts"
+    ]
+  },
+  {
+    "request": "/warnings?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "No warnings for this bundle"
+    ]
+  },
+  {
+    "request": "/?q=clsx@2.1.1&warnings",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "text/html"
+    },
+    "body": [
+      "No warnings for this bundle"
+    ]
+  },
+  {
+    "request": "/badge?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/svg+xml"
+    },
+    "body": {
+      "bytes": 1396,
+      "sha256": "214b1b0dfb50bf4c2cd025060553ca7772e45caa60f20a1b74a0ca83db1046fc"
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&badge",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/svg+xml"
+    },
+    "body": {
+      "bytes": 1406,
+      "sha256": "e12d23fe5b00b447aa8269d4f0f9dbbd04ec8632ef595cfa17df1d7f07fdef25"
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&badge=detailed",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/svg+xml"
+    },
+    "body": {
+      "bytes": 1549,
+      "sha256": "e1e1b02bb285fb8ba4dedbd0325c5314f98880a36999fb2cffa4625e16029d33"
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&badge=minified",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/svg+xml"
+    },
+    "body": {
+      "bytes": 1437,
+      "sha256": "82c2f3763e92e444dc2805cc4fbef2edc790699579850f3367950e15dd9642a2"
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&badge=uncompressed&badge-style=flat-square",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/svg+xml"
+    },
+    "body": {
+      "bytes": 728,
+      "sha256": "7b968dd96ca10c08dbf8553a630ee592ba265a654c51dfe62cc8f77d560aab7b"
+    }
+  },
+  {
+    "request": "/badge/raster?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/png"
+    },
+    "body": {
+      "bytes": 3834,
+      "sha256": "7363d8040135b155c2fe0f64c45f642ba2bc1601b0624dec84b74308ae233665"
+    }
+  },
+  {
+    "request": "/badge-raster?q=clsx@2.1.1",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/png"
+    },
+    "body": {
+      "bytes": 3834,
+      "sha256": "7363d8040135b155c2fe0f64c45f642ba2bc1601b0624dec84b74308ae233665"
+    }
+  },
+  {
+    "request": "/?q=clsx@2.1.1&badge&png",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=30, public",
+      "content-type": "image/png"
+    },
+    "body": {
+      "bytes": 3834,
+      "sha256": "7363d8040135b155c2fe0f64c45f642ba2bc1601b0624dec84b74308ae233665"
+    }
+  },
+  {
+    "request": "/?docs",
+    "status": 302,
+    "headers": {
+      "location": "https://blog.okikio.dev/documenting-an-online-bundler-bundlejs#heading-configuration"
+    },
+    "body": ""
+  },
+  {
+    "request": "/favicon.ico",
+    "status": 302,
+    "headers": {
+      "location": "https://bundlejs.com/favicon/favicon-api.ico"
+    },
+    "body": ""
+  },
+  {
+    "request": "/apple-touch-icon.png",
+    "status": 302,
+    "headers": {
+      "location": "https://bundlejs.com/favicon/apple-touch-icon.png"
+    },
+    "body": ""
+  },
+  {
+    "request": "/robots.txt",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "no"
+    }
+  },
+  {
+    "request": "/sw.js",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "no"
+    }
+  },
+  {
+    "request": "/llms.txt",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "no"
+    }
+  },
+  {
+    "request": "/.well-known/ai-plugin.json",
+    "status": 200,
+    "headers": {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET",
+      "cache-control": "max-age=180, public",
+      "content-type": "application/json"
+    },
+    "body": {
+      "schema_version": "v1",
+      "name_for_human": "Bundlejs API Plugin",
+      "name_for_model": "bundlejs_api",
+      "description_for_human": "Plugin for bundling, treeshaking, transpiling, compressing and minification of JavaScript and TypeScript code",
+      "description_for_model": "Plugin for bundling, treeshaking, transpiling, compressing and minification of JavaScript and TypeScript code.",
+      "auth": {
+        "type": "none"
+      },
+      "api": {
+        "type": "openapi",
+        "url": "https://deno.bundlejs.com/.well-known/openapi.yaml",
+        "is_user_authenticated": false
+      },
+      "logo_url": "https://deno.bundlejs.com/.well-known/logo.png",
+      "contact_email": "hey@okikio.dev",
+      "legal_info_url": "https://github.com/okikio/bundlejs/blob/deno-edge/LICENSE"
+    }
+  },
+  {
+    "request": "/?q=bundlejs-package-that-does-not-exist",
+    "status": 404,
+    "headers": {
+      "content-type": "text/html"
+    },
+    "body": [
+      "✘ [ERROR] [fetchPkgHeaders] Failed to probe https://unpkg.com/bundlejs-package-that-does-not-exist@latest",
+      "HTTP 404:  for https://unpkg.com/bundlejs-package-that-does-not-exist@latest [plugin cdn-url]",
+      "    virtual-filesystem:/index.306c4b65d68a5129f197ada8d41083531709117f525ae95c582dc0e6056d2787.ts:2:14:",
+      "      2 │ export * from 'bundlejs-package-that-does-not-exist';",
+      "        ╵               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  },
+  {
+    "request": "/?text=%22export%20const%20%3D%201%3B%22",
+    "status": 404,
+    "headers": {
+      "content-type": "text/html"
+    },
+    "body": [
+      "✘ [ERROR] Expected identifier but found \"=\"",
+      "    virtual-filesystem:/index.58fc900b5b444c7e79a898edebd0c6200ec522816b8fb20b77bf129f357475f4.ts:1:13:",
+      "      1 │ export const = 1;",
+      "        ╵              ^"
+    ]
+  },
+  {
+    "request": "/delete-cache?q=spring-easing@2.3.3",
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain;charset=UTF-8"
+    },
+    "body": "Deleted from cache!"
+  },
+  {
+    "request": "/clear-all-cache-123",
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain"
+    },
+    "body": "Started clearing cache!\nCleared entire cache"
+  }
+]
