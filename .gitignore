@@ -162,3 +162,7 @@ repomix-output.xml.txt
 cloudflare/.wrangler
 # State of Wrangler on this computer
 .wrangler/
+
+# The build of Hermes
+packages/hermes/dist/
+packages/hermes/.build/

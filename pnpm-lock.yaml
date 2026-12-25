@@ -125,6 +125,8 @@ importers:
         specifier: ^2.2.3
         version: 2.2.3
 
+  packages/hermes: {}
+
   packages/tenants:
     dependencies:
       '@bundle/utils':
