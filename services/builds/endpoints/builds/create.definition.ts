@@ -34,6 +34,13 @@ const CdnSchema = schema.union([
  */
 export const EngineNameSchema = schema.string({ pattern: /^(esbuild|rolldown)(@[\w.^~<>=-]+)?$/u, maxLength: 60 });
 
+/**
+ * Where the output runs. It chooses the files of each package, and which built-in modules stay imports.
+ *
+ * `workerd` is Cloudflare Workers, with the flag `nodejs_compat`. `edge-light` is the Edge Runtime of Vercel.
+ */
+export const RuntimeSchema = schema.oneOf(["browser", "node", "deno", "bun", "workerd", "edge-light", "react-native", "electron", "neutral"]);
+
 const NameSchema = schema.string({ minLength: 1, maxLength: 200 });
 
 /** Name of an export. `default` is a name too. */
@@ -49,7 +56,7 @@ const PackageSchema = schema.object({
 export const OptionsSchema = schema.object({
   engine: schema.defaults(EngineNameSchema, () => "rolldown"),
   format: schema.defaults(schema.oneOf(["esm", "cjs", "iife"]), () => "esm" as const),
-  platform: schema.defaults(schema.oneOf(["browser", "node", "neutral"]), () => "browser" as const),
+  runtime: schema.defaults(RuntimeSchema, () => "browser" as const),
   minify: schema.defaults(schema.boolean(), () => true),
   /** Oldest JavaScript version or browser that must run the output. */
   target: schema.defaults(
@@ -65,7 +72,7 @@ export const OptionsSchema = schema.object({
   alias: schema.defaults(schema.record(NameSchema, SpecifierSchema), () => ({})),
   /** Replace a global name with a JavaScript expression: `{ "__DEV__": "false" }`. */
   define: schema.defaults(schema.record(NameSchema, schema.string({ maxLength: 10_000 })), () => ({})),
-  /** Replace the built-in modules of Node with packages for a browser. */
+  /** Replace the built-in modules and globals of Node that the runtime does not have, such as `fs` in a browser. */
   polyfill: schema.defaults(schema.boolean(), () => false),
   jsx: schema.defaults(schema.oneOf(["transform", "automatic", "preserve"]), () => "transform" as const),
   /** Package that has the JSX functions, for `automatic`. */

@@ -460,14 +460,11 @@ export function getLegacyMainFields(
   const baseFields = DEFAULT_MAIN_FIELDS[platform] ?? DEFAULT_MAIN_FIELDS.neutral;
   const fields = [...baseFields];
 
-  // For require context in non-module packages, prefer main
+  // `require` of an ES module gives an object with `default`, so `main` is safer than `module`.
+  // The file for a browser stays first: `main` is then for Node.
   if (require && !isModulePackage) {
-    // Move "main" to front
-    const mainIdx = fields.indexOf("main");
-    if (mainIdx > 0) {
-      fields.splice(mainIdx, 1);
-      fields.unshift("main");
-    }
+    fields.splice(fields.indexOf("main"), 1);
+    fields.splice(fields.indexOf("module"), 0, "main");
   }
 
   return fields;

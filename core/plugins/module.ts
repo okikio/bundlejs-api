@@ -16,7 +16,8 @@ import type { Context } from "../context/context.ts";
 import type { Engine, Plugin } from "../engine/engine.ts";
 import type { ESBUILD, LocalState } from "../types.ts";
 import { fromContext } from "../context/context.ts";
-import { extname } from "@bundle/utils/path";
+import { encodeHex } from "@std/encoding/hex";
+import { basename, extname } from "@bundle/utils/path";
 import { isData, toJson } from "../utils/data.ts";
 import { getFile } from "../utils/filesystem.ts";
 import { readWasm } from "../utils/wasm.ts";
@@ -43,6 +44,8 @@ const QUERY = /\?(?<query>raw|url|inline|init|module|instance)$/u;
 /** The bytes of a WASM file, for the code that this plugin writes. */
 const BYTES = "bundlejs:bytes";
 const MODULE = "bundlejs:module";
+/** A file next to the output. */
+const FILE = "bundlejs:file:";
 
 export interface ModulePluginOptions {
   /** Bundles CSS for `type: "css"` and `?inline`. */
@@ -52,7 +55,18 @@ export interface ModulePluginOptions {
 }
 
 export function ModulePlugin<T>(StateContext: Context<LocalState<T>>, { engine, plugins }: ModulePluginOptions): Plugin {
-  const { esbuild } = fromContext("config", StateContext)!;
+  const { esbuild, runtime } = fromContext("config", StateContext)!;
+
+  /** Cloudflare compiles WASM only when it deploys, so the file cannot be inside the JavaScript. */
+  async function emit(path: string, bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+    const hash = encodeHex(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 8);
+    const name = `${basename(path, ".wasm").replace(/[^\w.-]/gu, "_")}-${hash}.wasm`;
+    const assets = fromContext("assets", StateContext)!;
+    if (!assets.some((asset) => asset.path === `/${name}`)) {
+      assets.push({ path: `/${name}`, contents: bytes, hash, get text() { return new TextDecoder().decode(bytes); } });
+    }
+    return `./${name}`;
+  }
 
   async function read({ path, pluginData }: ESBUILD.OnLoadArgs): Promise<Uint8Array<ArrayBuffer>> {
     const found = pluginData.from === HTTP_NAMESPACE
@@ -82,6 +96,7 @@ export function ModulePlugin<T>(StateContext: Context<LocalState<T>>, { engine, 
     name: "module",
     setup(build) {
       build.onResolve({ filter: /.*/ }, async ({ path, kind, importer, namespace, resolveDir, pluginData, with: attributes }) => {
+        if (path.startsWith(FILE)) return { path: path.slice(FILE.length), external: true };
         if (path === BYTES) return { path: importer, namespace: `${TYPE_NAMESPACE}bytes`, pluginData };
         if (path === MODULE) return { path: importer, namespace: `${TYPE_NAMESPACE}module`, pluginData };
         if (kind === "entry-point" || kind === "url-token" || kind === "import-rule") return;
@@ -128,7 +143,9 @@ export function ModulePlugin<T>(StateContext: Context<LocalState<T>>, { engine, 
       // Only an ES module can wait at the top. Compiling at once is slower to start, but gives the same result.
       const isAsync = (esbuild?.format ?? "esm") === "esm";
       load("module", async (args) => {
-        readWasm(await read(args));
+        const bytes = await read(args);
+        readWasm(bytes);
+        if (runtime === "workerd") return { contents: `export { default } from "${FILE}${await emit(args.path, bytes)}";`, loader: "js" };
         return {
           contents: `import bytes from "${BYTES}";\nexport default ${isAsync ? "await WebAssembly.compile(bytes)" : "new WebAssembly.Module(bytes)"};`,
           loader: "js",

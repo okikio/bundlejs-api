@@ -5,7 +5,7 @@ import { parsePackageName } from "@bundle/utils/parse-package-name";
 const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*(["'])(?<specifier>[^"'\n]+)\1/gu;
 
 /** A path, `#private`, or a scheme without a file behind it. The core resolves these itself. */
-const OTHER = /^(?:[./#]|(?:node|data|blob|virtual):)/iu;
+const OTHER = /^(?:[./#]|(?:node|bun|cloudflare|data|blob|virtual):)/iu;
 
 /** A source that is not a plain npm name, such as `jsr:`, `unpkg:` or a URL. */
 const PREFIX = /^[a-z][\w.+-]*:/iu;

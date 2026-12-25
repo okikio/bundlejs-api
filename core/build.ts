@@ -4,9 +4,10 @@ import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
 import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 
 import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
+import { RuntimePlugin } from "./plugins/runtime.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
 import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
-import { PackagePlugin } from "./plugins/package.ts";
+import { PackagePlugin, RemapPlugin } from "./plugins/package.ts";
 import { ModulePlugin } from "./plugins/module.ts";
 import { StylePlugin } from "./plugins/style.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
@@ -213,10 +214,13 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
 
   try {
     try {
+      const runtime = RuntimePlugin(StateContext);
       const plugins: Plugin[] = [
         ModulePlugin(StateContext, { engine, plugins: () => plugins }),
         StylePlugin(StateContext),
         AliasPlugin(StateContext),
+        RemapPlugin(StateContext),
+        runtime.plugin,
         ExternalPlugin(StateContext),
         TarballPlugin(StateContext),
         PackagePlugin(StateContext, { defer: engine.defer ?? false }),
@@ -236,12 +240,14 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
         },
         outdir: "/",
         plugins,
+        globals: runtime.globals,
         ...esbuildOpts,
         // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
         // packages build in development mode.
         define: {
           "__NODE__": "false",
           "process.env.NODE_ENV": "\"production\"",
+          ...LocalConfig.polyfill && runtime.globals ? { "global": "globalThis" } : {},
           ...esbuildOpts.define,
         },
       });

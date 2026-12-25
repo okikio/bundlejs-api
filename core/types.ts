@@ -6,6 +6,7 @@ import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
 import type { record } from "./context/context.ts";
 import type { IFileSystem } from "./utils/filesystem.ts";
 import type { TarballState } from "./plugins/tar.ts";
+import type { RuntimeName } from "./utils/runtimes.ts";
 import type { ResolverConditionInputs } from "../utils/resolve-conditions.ts";
 import type { SideEffectsMatchers } from "./utils/side-effects.ts";
 import type { AsyncDisposableStack } from "@bundle/utils/dispose";
@@ -148,6 +149,9 @@ export interface BuildConfig extends CommonConfigOptions {
   esbuild?: ESBUILD.BuildOptions | ESBUILD_WASM.BuildOptions,
   resolve?: ResolverConditionInputs,
 
+  /** Where the output runs. It sets the platform and the conditions, and which built-in modules stay imports. */
+  runtime?: RuntimeName,
+
   /**
    * The package.json to use when trying to bundle files
    */
@@ -162,7 +166,7 @@ export interface BuildConfig extends CommonConfigOptions {
   installed?: Readonly<Record<string, string>>,
 
   /**
-   * Enables or disables polyfill
+   * Replace the built-in modules and globals of Node that the runtime does not have
    */
   polyfill?: boolean,
 

@@ -29,15 +29,13 @@
  */
 import type { LocalState, ESBUILD } from "../types.ts";
 import type { Plugin } from "../engine/engine.ts";
-import type { CdnResolutionState } from "./cdn.ts";
 
-import { Context, fromContext, withContext } from "../context/context.ts";
-import { CdnResolution } from "./cdn.ts";
+import { type Context, fromContext } from "../context/context.ts";
 
-import { parsePackageName } from "@bundle/utils/parse-package-name";
 import { encode } from "@bundle/utils/encode-decode";
 
 import { getCDNUrl } from "../utils/cdn-format.ts";
+import { toBuiltin } from "../utils/runtimes.ts";
 import { isAlias } from "./alias.ts";
 
 // Import polyfill utilities from centralized module
@@ -136,7 +134,8 @@ export function isExternal(id: string, external: string[] = []): string | undefi
 
   return externals.find((pattern) => {
     if (pattern === normalizedId) return true;
-    if (normalizedId.startsWith(`${pattern}/`)) return true;
+    // `process/browser.js` is a file of the npm package, and not a part of the built-in module
+    if (normalizedId.startsWith(`${pattern}/`)) return !toBuiltin(pattern) || toBuiltin(normalizedId) !== undefined;
     return false;
   });
 }
@@ -160,13 +159,6 @@ export function isExternal(id: string, external: string[] = []): string | undefi
  * // import "path" → marked external, returns empty export
  * ```
  *
- * @example With polyfills
- * ```ts
- * // Config: { polyfill: true }
- * // import "fs" → resolved to "memfs"
- * // import "path" → resolved to "path-browserify"
- * ```
- *
  * @example Custom externals
  * ```ts
  * // Config: { esbuild: { external: ["my-native-pkg"] } }
@@ -178,15 +170,13 @@ export function ExternalPlugin<T>(StateContext: Context<LocalState<T>>): Plugin 
   const host = fromContext("host", StateContext)!;
   const LocalConfig = fromContext("config", StateContext)!;
 
-  const { polyfill = false, esbuild = {} } = LocalConfig;
+  const { esbuild = {} } = LocalConfig;
   const { external = [] } = esbuild;
 
   return {
     name: EXTERNALS_NAMESPACE,
     setup(build) {
       // Intercept import paths and check if they should be external.
-      // If polyfill is enabled and the module has a polyfill, redirect
-      // to the CDN resolution. Otherwise, mark as external.
       build.onResolve({ filter: /.*/ }, (args) => {
         // Strip node: prefix for lookup
         const path = args.path.replace(/^node:/, "");
@@ -195,23 +185,9 @@ export function ExternalPlugin<T>(StateContext: Context<LocalState<T>>): Plugin 
         const externalMatch = isExternal(argPath, external);
 
         if (externalMatch) {
-          // Check if we should polyfill this module
-          if (polyfill && isAlias(argPath, PolyfillMap) && !external.includes(argPath)) {
-            const pkgDetails = parsePackageName(argPath);
-            const aliasPath = PolyfillMap[pkgDetails.name as keyof typeof PolyfillMap];
-
-            // Resolve the polyfill through CDN
-            const ctx = withContext(
-              { origin: host, build: Context.opaque(build) },
-              StateContext
-            ) as Context<CdnResolutionState<T>>;
-
-            return CdnResolution(ctx)(Object.assign({}, args, { path: aliasPath }));
-          }
-
           // Mark as external
           return {
-            path: argPath,
+            path: args.path.startsWith("node:") ? args.path : argPath,
             namespace: EXTERNALS_NAMESPACE,
             external: true,
           };

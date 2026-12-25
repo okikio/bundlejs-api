@@ -60,9 +60,13 @@ export function AliasResolution<T>(StateContext: Context<AliasResolutionState<T>
       const pkgDetails = parsePackageName(argPath);
       const aliasPath = aliases[pkgDetails.name];
 
-      if (aliasPath) {
+      // `{ "react": "react@18" }` names its own package. The answer comes back here, and must not start again.
+      const isOwn = aliasPath && path !== pkgDetails.name + pkgDetails.path &&
+        parsePackageName(getCDNUrl(aliasPath).path, { ignoreError: true }).name === pkgDetails.name;
+      if (aliasPath && !isOwn) {
+        // `react/jsx-runtime` with `{ "react": "preact/compat" }` is `preact/compat/jsx-runtime`
         return HttpResolution(StateContext)(Object.assign({}, args, {
-          path: aliasPath
+          path: aliasPath + (/^https?:/u.test(aliasPath) ? "" : pkgDetails.path)
         }));
       }
     }
@@ -79,31 +83,13 @@ export function AliasResolution<T>(StateContext: Context<AliasResolutionState<T>
 export function AliasPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   // Convert CDN values to URL origins
   const LocalConfig = fromContext("config", StateContext)!;
-  const { polyfill = false, alias: aliases = {} } = LocalConfig;
 
   return {
     name: ALIAS_NAMESPACE,
     setup(build) {
       const ctx = withContext({ build: Context.opaque(build) }, StateContext);
       
-      // Intercept import paths starting with "http:" and "https:" so
-      // esbuild doesn't attempt to map them to a file system location.
-      // Tag them with the "http-url" namespace to associate them with
-      // this plugin.
-      build.onResolve({ filter: /^node\:.*/ }, (args) => {
-        if (isAlias(args.path, aliases))
-          return AliasResolution(ctx)(args);
-
-        if (!polyfill) {
-          return {
-            path: args.path,
-            namespace: EXTERNALS_NAMESPACE,
-            external: true
-          };
-        }
-      });
-
-      // We also want to intercept all import paths inside downloaded
+      // We want to intercept all import paths inside downloaded
       // files and resolve them against the original URL. All of these
       // files will be in the "http-url" namespace. Make sure to keep
       // the newly resolved URL in the "http-url" namespace so imports

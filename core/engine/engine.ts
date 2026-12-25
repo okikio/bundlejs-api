@@ -21,6 +21,13 @@ export interface Plugin {
 export interface BuildInputType extends Omit<ESBUILD.BuildOptions, "plugins" | "write"> {
   /** Asked in order. The first plugin that returns a result decides. */
   plugins: Plugin[];
+
+  /**
+   * The module that exports each global name, such as `Buffer`. The engine imports the ones that the code uses.
+   *
+   * Give each name its own module. esbuild can keep a whole module for one name.
+   */
+  globals?: Readonly<Record<string, string>>;
 }
 
 /** Output files of one build. They stay in memory. */

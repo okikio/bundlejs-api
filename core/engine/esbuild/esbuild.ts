@@ -2,6 +2,7 @@ import type { ESBUILD } from "../../types.ts";
 import type { BuildInputType, BuildOutputType, Engine } from "../engine.ts";
 
 import * as bundled from "esbuild-wasm";
+import { greaterOrEqual, parse } from "@bundle/utils/semver";
 import { INIT_COMPLETE, INIT_ERROR, INIT_START, dispatchEvent } from "../../configs/events.ts";
 
 /** The parts of the `esbuild-wasm` package that the engine needs. */
@@ -28,17 +29,25 @@ export interface EsbuildOptions {
 
 /** esbuild does not know this year yet. It has new functions, but no new syntax. */
 const YEAR = "es2026";
+/** An older version refuses the name `from-base64`, and does not use the function. */
+const BASE64 = parse("0.27.0");
+
+/** The names of the shared input that esbuild does not know. */
+function toEsbuild({ globals, ...input }: BuildInputType, version: string) {
+  return { ...input, ...toSyntax(input, version), ...globals ? { inject: [...input.inject ?? [], ...Object.values(globals)] } : {}, write: false } as const;
+}
 
 /**
  * Choose syntax that runtimes can run.
  *
- * No runtime has decorators, and with the target `esnext` esbuild would leave them in the output.
+ * No runtime has decorators, and with the target `esnext` esbuild would leave them in the output. It would also use
+ * `Uint8Array.fromBase64`, which Node 24 does not have.
  */
-function toSyntax({ target, supported }: BuildInputType): Pick<BuildInputType, "target" | "supported"> {
+function toSyntax({ target, supported }: Pick<BuildInputType, "target" | "supported">, version: string): Pick<BuildInputType, "target" | "supported"> {
   const known = (name: string) => name === YEAR ? "esnext" : name;
   return {
     target: Array.isArray(target) ? target.map(known) : target && known(target),
-    supported: { decorators: false, ...supported },
+    supported: { decorators: false, ...greaterOrEqual(parse(version), BASE64) ? { "from-base64": false } : {}, ...supported },
   };
 }
 
@@ -85,13 +94,25 @@ export class Esbuild implements Engine {
 
   async build(input: BuildInputType): Promise<BuildOutputType> {
     await this.start();
-    return await this.#esbuild.build({ ...input, ...toSyntax(input), write: false });
+    const names = Object.keys(input.globals ?? {});
+    const run = (used: string[]) =>
+      this.#esbuild.build(toEsbuild({ ...input, globals: Object.fromEntries(used.map((name) => [name, input.globals![name]!])) }, this.version));
+
+    // esbuild loads the module of each global before it knows whether the code uses it. So build without them first, and
+    // again with the names that are in the output. A name can be there for another reason. That only costs a download.
+    let used: string[] = [];
+    while (true) {
+      const built = await run(used);
+      const found = names.filter((name) => used.includes(name) || built.outputFiles.some(({ path, text }) => path.endsWith(".js") && new RegExp(`(?<![\\w$.])${name}(?![\\w$])`, "u").test(text)));
+      if (found.length === used.length) return built;
+      used = found;
+    }
   }
 
   /** Create a build that can run again after its files change. Other engines do not have this. */
   async context(input: BuildInputType): Promise<ESBUILD.BuildContext> {
     await this.start();
-    return await this.#esbuild.context({ ...input, ...toSyntax(input), write: false }) as ESBUILD.BuildContext;
+    return await this.#esbuild.context(toEsbuild(input, this.version)) as ESBUILD.BuildContext;
   }
 
   /** Transform one file without a bundle. Other engines do not have this. */
