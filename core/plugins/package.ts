@@ -90,7 +90,6 @@ import { getResolverConditions } from '@bundle/utils/resolve-conditions';
 import { applyManifestRemappings } from '../utils/cdn-resolution.ts';
 import { computeEsbuildSideEffects } from '../utils/side-effects.ts';
 
-import { maybeStripFlow } from '../utils/flow-strip.ts';
 import { getFile, setFile } from '../utils/filesystem.ts';
 
 import { VIRTUAL_FILESYSTEM_NAMESPACE, resolveVfsPath } from './fs.ts';
@@ -303,13 +302,10 @@ export function RemapPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
 }
 
 /**
- * A `.js` file with Flow can have JSX too, and has no TypeScript.
- *
  * In React Native any `.js` file can have JSX, because Metro accepts it.
  */
-function toLoader(loader: ESBUILD.Loader, wasStripped: boolean, runtime?: RuntimeName): ESBUILD.Loader {
+function toLoader(loader: ESBUILD.Loader, runtime?: RuntimeName): ESBUILD.Loader {
   if (!/^[jt]sx?$/u.test(loader)) return loader;
-  if (wasStripped) return "jsx";
   return runtime?.startsWith("react-native") && loader !== "tsx" ? "tsx" : loader;
 }
 
@@ -330,7 +326,6 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
 
       // Shared state used by both onResolve and onLoad handlers.
       const FileSystem = fromContext('filesystem', StateContext);
-      const enableSourceMaps = !!build.initialOptions.sourcemap;
 
       // ================================================================
       // VFS namespace: enrich imports within tarball packages
@@ -509,7 +504,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
       // flow through here.
       //
       // Preprocessing:
-      //   • Flow type stripping (React Native / Expo packages ship
+      //   • Languages that need a compiler, such as Flow (React Native / Expo packages ship
       //     raw Flow annotations that esbuild can't parse)
       //   • Loader inference (file extension → esbuild loader)
       //
@@ -525,22 +520,13 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
           // `getFile` returns null when missing/invalid; empty files are OK.
           if (content === null) return;
 
-          const { contents: processedContent, wasStripped } = maybeStripFlow(
-            content as Uint8Array,
-            { url: args.path, sourceMap: enableSourceMaps },
-          );
-
-          if (wasStripped) {
-            dispatchEvent(LOGGER_INFO, `Stripped Flow types from ${args.path}`);
-          }
-
           // The caller can name the loader for an extension, as with the `loader` option of esbuild.
           const loader = (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
             inferLoader(args.path, undefined, content);
-          const type = toLoader(loader, wasStripped, LocalConfig.runtime);
-          const compiled = await languages.load(build, args, processedContent, type);
+          const type = toLoader(loader, LocalConfig.runtime);
+          const compiled = await languages.load(build, args, content as Uint8Array, type);
           return {
-            ...compiled ?? prepare(args.path, processedContent, type, options),
+            ...compiled ?? prepare(args.path, content as Uint8Array, type, options),
             resolveDir: dirname(args.path),
             pluginData: { ...args.pluginData, ...compiled?.pluginData, importer: args.path },
           };
@@ -557,7 +543,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
       //   1. Extension probing + content fetch (via determineExtension)
       //   2. Store in VFS for bundle analyzer / install-size reporting
       //   3. Asset discovery (WASM, Workers via `new URL(...)`)
-      //   4. Flow type stripping
+      //   4. Languages that need a compiler, such as Flow
       //   5. Loader inference
       //
       // CRITICAL: The final URL (after redirects) is passed in
@@ -598,21 +584,11 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
           // Files load at the same time, so add to the list and do not replace it
           fromContext("assets", StateContext)!.push(...resolvedAssets);
 
-          // Strip Flow type annotations from files that use Flow syntax.
-          const { contents: processedContent, wasStripped } = maybeStripFlow(
-            content as Uint8Array,
-            { url, sourceMap: enableSourceMaps },
-          );
-
-          if (wasStripped) {
-            dispatchEvent(LOGGER_INFO, `Stripped Flow types from ${url}`);
-          }
-
-          const type = toLoader(inferLoader(url, contentType, content), wasStripped, LocalConfig.runtime);
+          const type = toLoader(inferLoader(url, contentType, content), LocalConfig.runtime);
           const pluginData = { ...args.pluginData, url };
-          const compiled = await languages.load(build, { path: url, namespace: args.namespace, pluginData }, processedContent, type);
+          const compiled = await languages.load(build, { path: url, namespace: args.namespace, pluginData }, content as Uint8Array, type);
           return {
-            ...compiled ?? prepare(url, processedContent, type, options),
+            ...compiled ?? prepare(url, content as Uint8Array, type, options),
             // CRITICAL: Pass the final URL (after redirects) in pluginData.
             // This is used as the base for resolving relative imports.
             pluginData: compiled?.pluginData ?? pluginData,

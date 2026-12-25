@@ -6,6 +6,7 @@ import type { StartedType } from "../languages/start.ts";
 import type { CompileInputType, CompileOutputType, FileType, Language, ProjectType, TaskType } from "../languages/language.ts";
 import type { ESBUILD, LocalState } from "../types.ts";
 import { fromContext } from "../context/context.ts";
+import { flow } from "../languages/flow.ts";
 import { astro } from "../languages/astro.ts";
 import { reactCompiler, vueJsx } from "../languages/jsx.ts";
 import { mdx } from "../languages/mdx.ts";
@@ -18,8 +19,8 @@ import { getFile } from "../utils/filesystem.ts";
 import { RUNTIMES } from "../utils/runtimes.ts";
 import { determineExtension, HTTP_NAMESPACE } from "./http.ts";
 
-/** Each language that needs a compiler. The first one that knows a file compiles it. */
-const LANGUAGES: readonly Language[] = [svelte, vue, astro, mdx, styles, solid, vueJsx, reactCompiler];
+/** Each language that needs a compiler. The first one that knows a file compiles it. The types of Flow go away before all others. */
+const LANGUAGES: readonly Language[] = [flow, svelte, vue, astro, mdx, styles, solid, vueJsx, reactCompiler];
 
 /** The CSS inside a component. */
 const STYLE = "language-style";
@@ -53,17 +54,18 @@ const toText = (error: unknown): string =>
 
 const decode = (contents: string | Uint8Array) => typeof contents === "string" ? contents : new TextDecoder().decode(contents);
 
-export function createLanguages<T>(StateContext: Context<LocalState<T>>, compilers?: () => Compilers): LanguagesType {
+export function createLanguages<T>(StateContext: Context<LocalState<T>>, compilers: () => Compilers, languages: readonly Language[] = LANGUAGES): LanguagesType {
   const { runtime = "browser", installed = {}, esbuild, reactCompiler, compilers: own = [] } = fromContext("config", StateContext)!;
   const { platform, runtime: name } = RUNTIMES[runtime].resolve;
   const project: ProjectType = {
     server: platform === "node" || name === "workerd" || name === "edge-light",
     jsxImportSource: esbuild?.jsxImportSource,
     reactCompiler,
+    sourcemap: Boolean(esbuild?.sourcemap),
     version: (name) => installed[name] ?? "latest",
   };
   const find = (file: FileType): TaskType | undefined => {
-    for (const language of LANGUAGES) {
+    for (const language of languages) {
       const task = language.match(file, project);
       if (task) return task;
     }
@@ -76,7 +78,7 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
   function open(program: string): Promise<StartedType> {
     let compiler = opened.get(program);
     if (!compiler) {
-      const start = compilers!().open;
+      const start = compilers().open;
       if (!start) throw new Error("This server does not run the compilers of a project.");
       opened.set(program, compiler = start(program, { files: fromContext("filesystem", StateContext)! as FilesType, installed }));
       const closing = compiler;
@@ -181,7 +183,7 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
     const files: Record<string, string> = {};
     const input = await collect(build, place, code, task, files);
     const options = place.path.endsWith(".css") ? { ...task.options, candidates: await listCandidates() } : task.options;
-    return await compilers!().compile(task.program, { path: place.path, code: input, options, files });
+    return await compilers().compile(task.program, { path: place.path, code: input, options, files });
   }
 
   /** Compile the style blocks first, because the compiler of the component only knows CSS. */
@@ -220,7 +222,6 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
   return {
     plugin: createStylePlugin(places),
     async load(build, place, contents, loader) {
-      if (!compilers) return;
       const output = await compile(build, place, contents, loader).catch((error) => {
         throw new Error(`${place.path}: ${toText(error)}`, { cause: error });
       });

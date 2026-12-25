@@ -100,6 +100,10 @@ const PROJECTS: Record<string, { files: Record<string, string>; options?: object
     files: { "/index.tsx": `import { useState } from "react"; export function Counter({ name }: { name: string }) { const [count, set] = useState(0); return <b onClick={() => set(count + 1)}>{name}{count}</b>; }` },
     options: { reactCompiler: true, external: ["react"] }, js: /react\/compiler-runtime/u,
   },
+  "Flow, with the syntax of React Native": {
+    files: { "/index.tsx": `export * from "./view.js";`, "/view.js": `/** @flow */\nexport component View(ref: Ref, 'data-id' as id: string = "x") renders Text { return match (id) { { kind: "a", const name } => name, _ => id }; }` },
+    options: {}, js: /function \w+\(\{\s*ref/u,
+  },
   "JSX for Vue": { files: { "/index.tsx": `import { ref } from "vue"; export default () => <input v-model={ref("").value} />;` }, options: { external: ["vue"] }, js: /onUpdate:modelValue/u },
   "vanilla-extract, with a compiler of the project": {
     files: {

@@ -31,6 +31,8 @@ export interface ProjectType {
   readonly server: boolean;
   readonly jsxImportSource?: string;
   readonly reactCompiler?: boolean;
+  /** The build makes a source map. */
+  readonly sourcemap?: boolean;
   /** Range for a package of the project: the version that the build uses, or the newest. */
   version(name: string): string;
 }

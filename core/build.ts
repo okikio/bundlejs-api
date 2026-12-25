@@ -10,6 +10,7 @@ import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
 import { PackagePlugin, RemapPlugin } from "./plugins/package.ts";
 import { ModulePlugin } from "./plugins/module.ts";
 import { createLanguages } from "./plugins/language.ts";
+import type { Language } from "./languages/language.ts";
 import { type Compilers, createCompilers } from "./languages/compilers.ts";
 import { StylePlugin } from "./plugins/style.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
@@ -114,11 +115,11 @@ export type DisposableBuildResult = BuildResult & Disposable & AsyncDisposable;
  *
  * `globals` are the names that the engine must import, because the runtime does not have them.
  */
-export function createPlugins(StateContext: Context<LocalState>, { engine, cache, compilers }: Pick<BuildHost, "engine" | "cache" | "compilers">): Pick<BuildInputType, "plugins" | "globals"> {
+export function createPlugins(StateContext: Context<LocalState>, { engine, cache, compilers, languages: names }: Pick<BuildHost, "engine" | "cache" | "compilers" | "languages">): Pick<BuildInputType, "plugins" | "globals"> {
   const host = fromContext("host", StateContext) ?? DEFAULT_CDN_HOST;
   const { plugin: runtime, globals } = RuntimePlugin(StateContext);
   let own: Compilers | undefined;
-  const languages = createLanguages(StateContext, compilers === false ? undefined : () => own ??= compilers ?? createCompilers({ engine, cache }));
+  const languages = createLanguages(StateContext, () => own ??= compilers ?? createCompilers({ engine, cache }), names);
   const plugins: Plugin[] = [
     languages.plugin,
     ModulePlugin(StateContext, { engine, plugins: () => plugins }),
@@ -155,10 +156,16 @@ export interface BuildHost<E extends Engine = Engine> {
   /**
    * Compilers for Svelte, Sass and other languages. Share one between builds, because each one takes seconds to start.
    *
-   * Without them, the build starts its own in this process. `false` turns them off: such a file is then text, and Sass
-   * must be valid CSS.
+   * Without them, the build starts its own in this process.
    */
-  compilers?: Compilers | false;
+  compilers?: Compilers;
+
+  /**
+   * The languages that the build compiles. By default all.
+   *
+   * A file in another language goes to the engine as it is: a `.svelte` file is then text, and Sass must be valid CSS.
+   */
+  languages?: readonly Language[];
 }
 
 export interface BuildResultContext extends ESBUILD.BuildResult {
@@ -188,7 +195,7 @@ export interface BuildResultContext extends ESBUILD.BuildResult {
  * await result[Symbol.asyncDispose]();
  * ```
  */
-export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache, compilers }: BuildHost): Promise<DisposableBuildResult> {
+export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache, compilers, languages }: BuildHost): Promise<DisposableBuildResult> {
   // -- Per-build resource lifecycle -------------------------------------------
   // The disposable stack collects cleanup callbacks (abort controllers,
   // WASM handles, workers, …) that run in LIFO order when the build
@@ -251,7 +258,7 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
 
   try {
     try {
-      const { plugins, globals } = createPlugins(StateContext, { engine, cache, compilers });
+      const { plugins, globals } = createPlugins(StateContext, { engine, cache, compilers, languages });
       build_result = await engine.build({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
