@@ -1,3 +1,4 @@
+import type { OptionsType } from "#/resources/builds.ts";
 import { isBuiltin } from "@bundle/utils/runtime-builtins";
 import { parsePackageName } from "@bundle/utils/parse-package-name";
 
@@ -36,8 +37,9 @@ const RUNTIMES: Readonly<Record<string, string>> = { svelte: "svelte", vue: "vue
  *
  * It does not read the imports of Sass and Less, because `@import "mixins"` is mostly a file.
  */
-export function listPackages(files: Readonly<Record<string, string>>, { external, jsxImportSource }: { external: readonly string[]; jsxImportSource: string }): string[] {
-  const found = new Set<string>();
+export function listPackages(files: Readonly<Record<string, string>>, { external, jsxImportSource, compilers }: Pick<OptionsType, "external" | "jsxImportSource" | "compilers">): string[] {
+  // A compiler also has one exact version, or the same request could give another result tomorrow
+  const found = new Set<string>(compilers.map(({ use }) => use).filter((use) => !use.startsWith("/")));
   for (const [path, text] of Object.entries(files)) {
     const type = /\.(\w+)$/u.exec(path)?.[1] ?? "";
     if (RUNTIMES[type]) found.add(RUNTIMES[type]);

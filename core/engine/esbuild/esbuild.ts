@@ -103,7 +103,7 @@ export class Esbuild implements Engine {
     let used: string[] = [];
     while (true) {
       const built = await run(used);
-      const found = names.filter((name) => used.includes(name) || built.outputFiles.some(({ path, text }) => path.endsWith(".js") && new RegExp(`(?<![\\w$.])${name}(?![\\w$])`, "u").test(text)));
+      const found = names.filter((name) => used.includes(name) || built.outputFiles.some(({ path, text }) => path.endsWith(".js") && new RegExp(`(?<![\\w$.])${name}(?![\\w$])`, "u").test(text.replace(input.banner?.js ?? "", ""))));
       if (found.length === used.length) return built;
       used = found;
     }

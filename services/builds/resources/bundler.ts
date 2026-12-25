@@ -30,7 +30,7 @@ export function run(plan: PlanType, { engines, ...tools }: Tools): Promise<Outco
 }
 
 async function bundle(plan: PlanType, engine: Engine, { cache, compilers = noCompilers, compressors }: Omit<Tools, "engines">): Promise<OutcomeType> {
-  const { format, runtime, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression, quality } = plan.options;
+  const { format, runtime, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression, quality, reactCompiler, compilers: own } = plan.options;
   const files = await useFileSystem();
   for (const [path, content] of Object.entries(plan.files)) await setFile(files, path, content);
 
@@ -39,6 +39,7 @@ async function bundle(plan: PlanType, engine: Engine, { cache, compilers = noCom
     await using built = await build({
       entryPoints: [plan.entry],
       installed: plan.installed,
+      reactCompiler, compilers: own.map((compiler) => ({ ...compiler })),
       runtime, cdn, alias: { ...alias }, polyfill,
       registry: { registry, scopedRegistries: { ...registries } },
       esbuild: {

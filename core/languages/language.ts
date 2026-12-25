@@ -14,6 +14,8 @@ export interface CompileOutputType {
   /** CSS of the same file, as in Vue and Svelte. */
   readonly css?: string;
   readonly warnings?: readonly string[];
+  /** How the engine reads the result. By default the language of the task decides. */
+  readonly loader?: ESBUILD.Loader;
 }
 
 /** What the plugin knows about a file. */
@@ -28,6 +30,7 @@ export interface ProjectType {
   /** The output renders HTML text, and does not run in a page. */
   readonly server: boolean;
   readonly jsxImportSource?: string;
+  readonly reactCompiler?: boolean;
   /** Range for a package of the project: the version that the build uses, or the newest. */
   version(name: string): string;
 }

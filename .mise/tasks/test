@@ -10,7 +10,7 @@ live=(services/builds/tests/live.test.ts services/packages/tests/live.test.ts)
 
 run() {
   case "$1" in
-    unit) deno test -A --ignore="$(IFS=,; echo "${live[*]}")" utils compress services tests core/tests/2[1-9]-*.test.ts ;;
+    unit) deno test -A --ignore="$(IFS=,; echo "${live[*]}")" utils compress services tests core/tests/2[1-9]-*.test.ts core/tests/3*.test.ts ;;
     scenarios) deno test -A core/tests ;;
     live) deno test -A "${live[@]}" ;;
     edge) deno test -A edge/tests ;;
