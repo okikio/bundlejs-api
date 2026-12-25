@@ -8,6 +8,8 @@
     "./build": "./build.ts",
     "./context": "./context.ts",
     "./index": "./index.ts",
+    "./compilers": "./languages/compilers.ts",
+    "./compilers/worker": "./languages/worker.ts",
     "./engine": "./engine/engine.ts",
     "./engine/esbuild": "./engine/esbuild/esbuild.ts",
     "./engine/esbuild/versions": "./engine/esbuild/versions.ts",

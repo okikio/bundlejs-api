@@ -80,7 +80,7 @@ export async function bundle(
     metafileQuery ||
     Boolean(configObj?.esbuild?.metafile);
   
-  const result = await build(configObj, { engine, files: fs });
+  const result = await build(configObj, { engine, files: fs, compilers: false });
   const end = performance.now();
 
   let resultValue: string = result.contents[0].text;

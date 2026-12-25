@@ -3,19 +3,12 @@ import type { Disposable, AsyncDisposable } from "@bundle/utils/dispose";
 import type { BuildHost, DisposableBuildResult } from "./build.ts";
 import type { Esbuild } from "./engine/esbuild/esbuild.ts";
 
-import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
-import { ExternalPlugin } from "./plugins/external.ts";
-import { TarballPlugin } from "./plugins/tar.ts";
-import { PackagePlugin } from "./plugins/package.ts";
-import { AliasPlugin } from "./plugins/alias.ts";
-import { HttpPlugin } from "./plugins/http.ts";
-import { CdnPlugin } from "./plugins/cdn.ts";
 
 import { createConfig } from "./configs/config.ts";
-import { Context, fromContext, toContext, withContext } from "./context/context.ts";
+import { Context, fromContext, toContext } from "./context/context.ts";
 
 import { useFileSystem } from "./utils/filesystem.ts";
-import { formatBuildResult } from "./build.ts";
+import { createPlugins, formatBuildResult } from "./build.ts";
 import { explain } from "./engine/notice.ts";
 
 import { BUILD_ERROR, dispatchEvent } from "./configs/events.ts";
@@ -110,6 +103,7 @@ export async function context(opts: BuildConfig, { engine, files = useFileSystem
 
   try {
     try {
+      const { plugins, globals } = createPlugins(StateContext, { engine });
       context_result = await engine.context({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
@@ -121,15 +115,8 @@ export async function context(opts: BuildConfig, { engine, files = useFileSystem
           ".scss": "css"
         },
         outdir: "/",
-        plugins: [
-          AliasPlugin(StateContext),
-          ExternalPlugin(StateContext),
-          TarballPlugin(StateContext),
-          PackagePlugin(StateContext),
-          VirtualFileSystemPlugin(StateContext),
-          HttpPlugin(StateContext),
-          CdnPlugin(withContext({ origin: host }, StateContext)),
-        ],
+        plugins,
+        globals,
         ...esbuildOpts,
         // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
         // packages build in development mode.

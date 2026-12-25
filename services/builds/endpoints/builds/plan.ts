@@ -9,7 +9,7 @@ import { sha256 } from "@okikio/hash/digest";
 import { type PinnedType, pin } from "@bundle/utils/pin";
 import { checkPeers } from "./versions.ts";
 import { STRICT } from "#/resources/bundler.ts";
-import { imports } from "./imports.ts";
+import { listPackages } from "./imports.ts";
 
 export type RequestType = schema.Output<typeof RequestSchema>;
 
@@ -24,13 +24,14 @@ export async function plan(request: RequestType, engine: PlanType["engine"], cac
   const { engine: _, external, alias, define, registries, ...rest } = request.options;
   const options = { ...rest, external: [...external], alias: { ...alias }, define: { ...define }, registries: { ...registries } } as OptionsType;
   const registry: RegistryConfig = { registry: options.registry, scopedRegistries: options.registries };
-  const wanted = "packages" in request ? request.packages.map(({ name }) => name) : imports(request.source, options.external);
+  const sources: Record<string, string> = "files" in request ? { ...request.files } as Record<string, string> : "source" in request ? { "/index.tsx": request.source } : {};
+  const wanted = "packages" in request ? request.packages.map(({ name }) => name) : listPackages(sources, options);
   const pinned = await Promise.all(wanted.map((specifier) => pin(specifier, { cache, registry })));
   await checkPeers(pinned, { cache, registry });
 
   const { entry, files } = "packages" in request
     ? write(pinned.map((found, index) => ({ ...found, exports: request.packages[index]!.exports })))
-    : { entry: "/index.tsx", files: { "/index.tsx": request.source } };
+    : { entry: "files" in request ? request.entry : "/index.tsx", files: sources };
   // The first one counts when a request names two versions of one package.
   const installed = Object.fromEntries(pinned.filter(({ registry }) => registry === "npm").map(({ name, version }) => [name, version]).reverse());
 

@@ -90,7 +90,10 @@ export const OptionsSchema = schema.object({
 
 const AllOptionsSchema = schema.defaults(OptionsSchema, () => ({}));
 
-/** Packages or source code. Never both, because the build would have to ignore one. */
+/** `/src/App.svelte`. No `..`, because each file has one name. */
+const PathSchema = schema.string({ pattern: /^(?:\/(?!\.\.?(?:\/|$))[\w@.[\]()+ -]+)+$/u, maxLength: 300 });
+
+/** Packages, source code, or files. Never two of them, because the build would have to ignore one. */
 export const RequestSchema = schema.union([
   schema.object({
     /** Each package needs at least one registry request, so the list is short. */
@@ -98,6 +101,13 @@ export const RequestSchema = schema.union([
     options: AllOptionsSchema,
   }),
   schema.object({ source: schema.string({ minLength: 1, maxLength: 1_000_000 }), options: AllOptionsSchema }),
+  schema.object({
+    /** A project, as text by path: `{ "/index.tsx": "…", "/App.svelte": "…" }`. */
+    files: schema.record(PathSchema, schema.string({ maxLength: 1_000_000 })),
+    /** The file that the build starts with. */
+    entry: schema.defaults(PathSchema, () => "/index.tsx"),
+    options: AllOptionsSchema,
+  }),
 ]);
 
 export const Create = endpoint.post({

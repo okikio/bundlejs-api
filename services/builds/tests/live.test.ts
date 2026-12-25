@@ -74,3 +74,43 @@ describe("live, with another version of esbuild", () => {
     expect((await build("q=clsx@2.1.1&engine=esbuild@99")).status).toBe(404);
   });
 });
+
+/** The real compilers. The page shows which part of a language each project uses. */
+const PROJECTS: Record<string, { files: Record<string, string>; options?: object; js?: RegExp; css?: RegExp }> = {
+  "Solid 1": {
+    files: { "/index.tsx": `import { render } from "solid-js@1/web"; export const start = (page) => render(() => <b>{1}</b>, page);` },
+    js: /<b>/u,
+  },
+  "Solid 2": {
+    files: { "/index.tsx": `import { render } from "@solidjs/web"; import { App } from "./App"; export const start = (page) => render(() => <App />, page);`, "/App.tsx": `import { createSignal } from "solid-js"; export const App = () => { const [count] = createSignal<number>(1); return <b class="count">{count()}</b>; };` },
+    js: /<b class=/u,
+  },
+  "Svelte, with TypeScript and Sass": {
+    files: { "/index.tsx": `export { default } from "./App.svelte";`, "/App.svelte": `<script lang="ts">import { state } from "./state.svelte.ts"; let count: number = $state(1);</script><b>{count + state.count}</b><style lang="scss">$color: red; b { color: $color; }</style>`, "/state.svelte.ts": `export const state: { count: number } = $state({ count: 2 });` },
+    css: /b\.svelte-\w+\{color:red\}/u,
+  },
+  "Vue, with a scope": {
+    files: { "/index.tsx": `export { default } from "./App.vue";`, "/App.vue": `<script setup lang="ts">const count: number = 1;</script><template><b>{{ count }}</b></template><style scoped>b { color: red; }</style>` },
+    css: /b\[data-v-\w+\]\{color:red\}/u,
+  },
+  MDX: { files: { "/index.tsx": `export { default } from "./page.mdx";`, "/page.mdx": "# Title\n\n<b>text</b>" }, options: { jsx: "automatic" }, js: /Title/u },
+  Astro: { files: { "/index.tsx": `export { default } from "./Page.astro";`, "/Page.astro": `---\nconst title: string = "Title";\n---\n<b>{title}</b><style>b { color: red }</style>` }, options: { runtime: "node" }, js: /Title/u, css: /color:red/u },
+  "Bootstrap, from Sass": { files: { "/index.tsx": `import "./style.scss";`, "/style.scss": `$primary: #123456; @import "bootstrap/scss/bootstrap";` }, css: /#123456/u },
+  Less: { files: { "/index.tsx": `import "./style.less";`, "/style.less": `@import "colors"; a { b { color: @main; } }`, "/colors.less": "@main: red;" }, css: /a b\{color:red\}/u },
+  Tailwind: { files: { "/index.tsx": `import "./style.css"; export const names = "flex p-4 hover:underline";`, "/style.css": `@import "tailwindcss";` }, css: /\.p-4\{/u },
+};
+
+describe("live, with a compiler", () => {
+  for (const [name, { files, options, js, css }] of Object.entries(PROJECTS)) {
+    it(name, async () => {
+      await using api = open(cache, { wait: 120_000 });
+      const reply = await api.post({ files, options });
+      const body = await reply.json();
+      expect(body.messages).toBeUndefined();
+      expect(reply.status).toBe(200);
+      if (js) expect(await (await api.get(body.links.output)).text()).toMatch(js);
+      const style = body.files.find(({ path }: { path: string }) => path.endsWith(".css"));
+      if (css) expect(await (await api.get(`/v1/builds/${body.id}/files/${style?.path}`)).text()).toMatch(css);
+    });
+  }
+});
