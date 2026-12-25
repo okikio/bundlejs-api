@@ -102,7 +102,7 @@ describe("a request that cannot work says why", () => {
     await using api = open(registry(packages).cache);
     const reply = await api.post({ source: "export const = 1" });
     expect(reply.status).toBe(422);
-    expect((await reply.json()).messages.join()).toContain(`Expected identifier`);
+    expect((await reply.json()).messages.join()).toMatch(/Expected identifier|Unexpected token/u);
   });
 });
 

@@ -39,7 +39,7 @@ export function toRolldown(options: BuildInputType): { input: InputOptions; outp
         // Tell our plugins about `with { type: "bytes" }`
         importAttributes: true,
       },
-      logLevel: "silent",
+      logLevel: "warn",
     },
     output: {
       format: options.format ?? "esm",

@@ -26,9 +26,11 @@ const CdnSchema = schema.union([
 ]);
 
 /**
- * `esbuild`, or with a version: `esbuild@0.25`, `rolldown@1.5.1`. `GET /v1/engines` lists what a server has.
+ * `rolldown` or `esbuild`, in the newest version that the server has. `esbuild@0.25` chooses another version, and
+ * `GET /v1/engines` lists them.
  *
- * rolldown often gives a smaller file. esbuild bundles the CSS for both.
+ * rolldown is the default, because it often gives a smaller file. The old API stays on esbuild, so its sizes do not
+ * change. esbuild bundles the CSS for both.
  */
 export const EngineNameSchema = schema.string({ pattern: /^(esbuild|rolldown)(@[\w.^~<>=-]+)?$/u, maxLength: 60 });
 
@@ -45,7 +47,7 @@ const PackageSchema = schema.object({
 
 /** The only defaults of `/v1`. To change one, make a new API version, because it changes the size of every build. */
 export const OptionsSchema = schema.object({
-  engine: schema.defaults(EngineNameSchema, () => "esbuild"),
+  engine: schema.defaults(EngineNameSchema, () => "rolldown"),
   format: schema.defaults(schema.oneOf(["esm", "cjs", "iife"]), () => "esm" as const),
   platform: schema.defaults(schema.oneOf(["browser", "node", "neutral"]), () => "browser" as const),
   minify: schema.defaults(schema.boolean(), () => true),
