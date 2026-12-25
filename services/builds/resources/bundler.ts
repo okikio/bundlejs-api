@@ -2,6 +2,7 @@ import type { CompressConfig, CompressionModules } from "@bundle/compress";
 import type { Engine, Engines, ESBUILD } from "@bundle/core";
 import type { FetchCache } from "@bundle/utils/fetch-and-cache";
 import type { OutcomeType, PlanType, WarningType } from "./builds.ts";
+import { type Compilers, noCompilers } from "@bundle/core/compilers";
 import { compress } from "@bundle/compress";
 import { build, setFile, useFileSystem } from "@bundle/core";
 import { listModules, locate, type MountsType } from "./bundler/modules.ts";
@@ -11,6 +12,11 @@ export interface Tools {
   /** Bundlers that this host runs. A request chooses one by name and version. */
   readonly engines: Engines;
   readonly cache: FetchCache;
+  /**
+   * Compilers for Svelte, Sass and other languages. They are code from npm, so give a server compilers that run apart
+   * from it. Without them, files in these languages fail.
+   */
+  readonly compilers?: Compilers;
   /** Compiled compressors, for hosts that cannot compile WASM. */
   readonly compressors?: CompressionModules;
 }
@@ -23,7 +29,7 @@ export function run(plan: PlanType, { engines, ...tools }: Tools): Promise<Outco
   return engines.use(plan.engine, (engine) => bundle(plan, engine, tools));
 }
 
-async function bundle(plan: PlanType, engine: Engine, { cache, compressors }: Omit<Tools, "engines">): Promise<OutcomeType> {
+async function bundle(plan: PlanType, engine: Engine, { cache, compilers = noCompilers, compressors }: Omit<Tools, "engines">): Promise<OutcomeType> {
   const { format, runtime, minify, target, external, define, jsx, jsxImportSource, sourcemap, cdn, registry, registries, alias, polyfill, compression, quality } = plan.options;
   const files = await useFileSystem();
   for (const [path, content] of Object.entries(plan.files)) await setFile(files, path, content);
@@ -42,7 +48,7 @@ async function bundle(plan: PlanType, engine: Engine, { cache, compressors }: Om
         logLevel: "silent",
         metafile: true,
       },
-    }, { engine, files, cache });
+    }, { engine, files, cache, compilers });
     const duration = performance.now() - started;
 
     const outputs = built.outputs.map(({ path, contents }) => ({ path: path.replace(/^\//u, ""), contents: contents as Uint8Array<ArrayBuffer> }));

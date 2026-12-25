@@ -9,6 +9,8 @@ import { ExternalPlugin } from "./plugins/external.ts";
 import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
 import { PackagePlugin, RemapPlugin } from "./plugins/package.ts";
 import { ModulePlugin } from "./plugins/module.ts";
+import { createLanguages } from "./plugins/language.ts";
+import { type Compilers, createCompilers } from "./languages/compilers.ts";
 import { StylePlugin } from "./plugins/style.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
 import { HttpPlugin } from "./plugins/http.ts";
@@ -21,7 +23,7 @@ import { createConfig } from "./configs/config.ts";
 
 import { DEFAULT_CDN_HOST, getCDNUrl } from "./utils/cdn-format.ts";
 import { useFileSystem, type IFileSystem } from "./utils/filesystem.ts";
-import type { Engine, Plugin } from "./engine/engine.ts";
+import type { BuildInputType, Engine, Plugin } from "./engine/engine.ts";
 import { createNotice, explain } from "./engine/notice.ts";
 
 import { bytes } from "@bundle/utils/fmt";
@@ -107,6 +109,33 @@ export interface BuildResult extends ESBUILD.BuildResult {
  */
 export type DisposableBuildResult = BuildResult & Disposable & AsyncDisposable;
 
+/**
+ * The plugins of a build, in the order in which they answer.
+ *
+ * `globals` are the names that the engine must import, because the runtime does not have them.
+ */
+export function createPlugins(StateContext: Context<LocalState>, { engine, cache, compilers }: Pick<BuildHost, "engine" | "cache" | "compilers">): Pick<BuildInputType, "plugins" | "globals"> {
+  const host = fromContext("host", StateContext) ?? DEFAULT_CDN_HOST;
+  const { plugin: runtime, globals } = RuntimePlugin(StateContext);
+  let own: Compilers | undefined;
+  const languages = createLanguages(StateContext, compilers === false ? undefined : () => own ??= compilers ?? createCompilers({ engine, cache }));
+  const plugins: Plugin[] = [
+    languages.plugin,
+    ModulePlugin(StateContext, { engine, plugins: () => plugins }),
+    StylePlugin(StateContext),
+    AliasPlugin(StateContext),
+    RemapPlugin(StateContext),
+    runtime,
+    ExternalPlugin(StateContext),
+    TarballPlugin(StateContext),
+    PackagePlugin(StateContext, languages, { defer: engine.defer ?? false }),
+    VirtualFileSystemPlugin(StateContext),
+    HttpPlugin(StateContext),
+    CdnPlugin(withContext({ origin: host }, StateContext)),
+  ];
+  return { plugins, globals };
+}
+
 /** What a build borrows from its host. The host closes these, not the build. */
 export interface BuildHost<E extends Engine = Engine> {
   /** Bundler that runs the build. Share one engine between builds. */
@@ -122,6 +151,14 @@ export interface BuildHost<E extends Engine = Engine> {
 
   /** Downloads. Share one between builds, so that they do not fetch a package twice. */
   cache?: FetchCache;
+
+  /**
+   * Compilers for Svelte, Sass and other languages. Share one between builds, because each one takes seconds to start.
+   *
+   * Without them, the build starts its own in this process. `false` turns them off: such a file is then text, and Sass
+   * must be valid CSS.
+   */
+  compilers?: Compilers | false;
 }
 
 export interface BuildResultContext extends ESBUILD.BuildResult {
@@ -151,7 +188,7 @@ export interface BuildResultContext extends ESBUILD.BuildResult {
  * await result[Symbol.asyncDispose]();
  * ```
  */
-export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache }: BuildHost): Promise<DisposableBuildResult> {
+export async function build(opts: BuildConfig, { engine, files = useFileSystem(), cache, compilers }: BuildHost): Promise<DisposableBuildResult> {
   // -- Per-build resource lifecycle -------------------------------------------
   // The disposable stack collects cleanup callbacks (abort controllers,
   // WASM handles, workers, …) that run in LIFO order when the build
@@ -214,20 +251,7 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
 
   try {
     try {
-      const runtime = RuntimePlugin(StateContext);
-      const plugins: Plugin[] = [
-        ModulePlugin(StateContext, { engine, plugins: () => plugins }),
-        StylePlugin(StateContext),
-        AliasPlugin(StateContext),
-        RemapPlugin(StateContext),
-        runtime.plugin,
-        ExternalPlugin(StateContext),
-        TarballPlugin(StateContext),
-        PackagePlugin(StateContext, { defer: engine.defer ?? false }),
-        VirtualFileSystemPlugin(StateContext),
-        HttpPlugin(StateContext),
-        CdnPlugin(withContext({ origin: host }, StateContext)),
-      ];
+      const { plugins, globals } = createPlugins(StateContext, { engine, cache, compilers });
       build_result = await engine.build({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
@@ -240,14 +264,14 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
         },
         outdir: "/",
         plugins,
-        globals: runtime.globals,
+        globals,
         ...esbuildOpts,
         // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
         // packages build in development mode.
         define: {
           "__NODE__": "false",
           "process.env.NODE_ENV": "\"production\"",
-          ...LocalConfig.polyfill && runtime.globals ? { "global": "globalThis" } : {},
+          ...LocalConfig.polyfill && globals ? { "global": "globalThis" } : {},
           ...esbuildOpts.define,
         },
       });

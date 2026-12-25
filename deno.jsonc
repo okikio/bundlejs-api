@@ -18,6 +18,8 @@
     "@std/expect": "jsr:@std/expect@1.0.20",
     "@libs/testing": "jsr:@libs/testing@6.0.0"
   },
+  // Compilers run in a worker without permissions
+  "unstable": ["worker-options"],
   "deploy": {
     "project": "bundlejs",
     "exclude": [

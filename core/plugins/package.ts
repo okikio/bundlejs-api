@@ -99,6 +99,7 @@ import { EXCLUDED_MODULE_NAMESPACE } from './external.ts';
 import { RESOLVE_EXTENSIONS, inferLoader } from '../utils/loader.ts';
 import { prepare } from '../utils/prepare.ts';
 import type { RuntimeName } from '../utils/runtimes.ts';
+import type { LanguagesType } from './language.ts';
 import type { SyntaxOptions } from '../utils/syntax.ts';
 import { dispatchEvent, LOGGER_INFO, LOGGER_WARN } from '../configs/events.ts';
 
@@ -312,7 +313,7 @@ function toLoader(loader: ESBUILD.Loader, wasStripped: boolean, runtime?: Runtim
   return runtime?.startsWith("react-native") && loader !== "tsx" ? "tsx" : loader;
 }
 
-export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: SyntaxOptions = { defer: false }): Plugin {
+export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages: LanguagesType, syntax: SyntaxOptions = { defer: false }): Plugin {
   const { config: LocalConfig, effectiveResolveOpts, sideEffectsMatchersCache } =
     createPluginContext(StateContext);
 
@@ -536,12 +537,12 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           // The caller can name the loader for an extension, as with the `loader` option of esbuild.
           const loader = (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
             inferLoader(args.path, undefined, content);
+          const type = toLoader(loader, wasStripped, LocalConfig.runtime);
+          const compiled = await languages.load(build, args, processedContent, type);
           return {
-            ...prepare(args.path, processedContent, toLoader(loader, wasStripped, LocalConfig.runtime), options),
+            ...compiled ?? prepare(args.path, processedContent, type, options),
             resolveDir: dirname(args.path),
-            pluginData: Object.assign({}, args.pluginData, {
-              importer: args.path,
-            }),
+            pluginData: { ...args.pluginData, ...compiled?.pluginData, importer: args.path },
           };
         },
       );
@@ -607,11 +608,14 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
             dispatchEvent(LOGGER_INFO, `Stripped Flow types from ${url}`);
           }
 
+          const type = toLoader(inferLoader(url, contentType, content), wasStripped, LocalConfig.runtime);
+          const pluginData = { ...args.pluginData, url };
+          const compiled = await languages.load(build, { path: url, namespace: args.namespace, pluginData }, processedContent, type);
           return {
-            ...prepare(url, processedContent, toLoader(inferLoader(url, contentType, content), wasStripped, LocalConfig.runtime), options),
+            ...compiled ?? prepare(url, processedContent, type, options),
             // CRITICAL: Pass the final URL (after redirects) in pluginData.
             // This is used as the base for resolving relative imports.
-            pluginData: Object.assign({}, args.pluginData, { url }),
+            pluginData: compiled?.pluginData ?? pluginData,
           };
         },
       );

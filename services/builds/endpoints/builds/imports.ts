@@ -27,3 +27,23 @@ export function imports(source: string, external: readonly string[]): string[] {
   }
   return [...found];
 }
+
+/** The code that a compiler writes imports these, and the file itself does not. */
+const RUNTIMES: Readonly<Record<string, string>> = { svelte: "svelte", vue: "vue", astro: "astro", tsrx: "@solidjs/web" };
+
+/**
+ * List the packages of a project.
+ *
+ * It does not read the imports of Sass and Less, because `@import "mixins"` is mostly a file.
+ */
+export function listPackages(files: Readonly<Record<string, string>>, { external, jsxImportSource }: { external: readonly string[]; jsxImportSource: string }): string[] {
+  const found = new Set<string>();
+  for (const [path, text] of Object.entries(files)) {
+    const type = /\.(\w+)$/u.exec(path)?.[1] ?? "";
+    if (RUNTIMES[type]) found.add(RUNTIMES[type]);
+    if (type === "css" && /@import\s+["']tailwindcss|@tailwind\s/u.test(text)) found.add("tailwindcss");
+    if (/^(?:[cm]?[jt]sx?|svelte|vue|astro|mdx?|tsrx)$/u.test(type)) for (const name of imports(text, external)) found.add(name);
+    if (/^[jt]sx$/u.test(type) && /^(?:solid-js|@solidjs\/web)(?:@|$)/u.test(jsxImportSource)) found.add(jsxImportSource);
+  }
+  return [...found].filter((name) => !external.includes(name));
+}
