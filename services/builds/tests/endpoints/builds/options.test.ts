@@ -56,11 +56,11 @@ for (const engine of ["esbuild", "rolldown"]) {
       expect(build.size.raw).toBe(total);
     });
 
-    it("registry chooses who knows the versions", async () => {
+    it("registry chooses who knows the versions, and sends the files too", async () => {
       await using found = await output(`export * from "left";`, { registry: "https://npm.example.com" });
       const hosts = found.requests.map((url) => new URL(url).hostname);
-      expect(hosts).toContain("npm.example.com");
-      expect(hosts).not.toContain("registry.npmjs.org");
+      // A CDN only has the packages of npm. Another package with the same name there would get into the build
+      expect([...new Set(hosts)]).toEqual(["npm.example.com"]);
     });
 
     it("cdn chooses who sends the files", async () => {

@@ -3,7 +3,7 @@ import type { Builds, JobType } from "#/resources/builds.ts";
 import * as problem from "@okikio/http/problem";
 import * as response from "@okikio/http/response";
 import { Build, Conflict, EngineUnavailable, Failed, PackageNotFound, RegistryUnavailable, Running } from "./contracts.ts";
-import { plan, type RequestType } from "./plan.ts";
+import { plan, type RequestType, type SpaceType } from "./plan.ts";
 import { status } from "./present.ts";
 import { PackageError, RegistryError } from "@bundle/utils/pin";
 import { ConflictError } from "./versions.ts";
@@ -13,19 +13,21 @@ export interface Host extends Pick<Tools, "engines" | "cache"> {
   readonly builds: Builds;
   /** How long a request waits for its build before it gets a progress URL, in milliseconds. */
   readonly wait: number;
+  /** Absent for the public builds. */
+  readonly space?: SpaceType;
 }
 
 /** Seconds that a client waits before it asks for the state of a build again. */
 const RETRY_AFTER = "2";
 
 /** Run a request, for `POST` and for a link. Both give the same reply. */
-export function startFor({ builds, engines, cache, wait }: Host) {
+export function startFor({ builds, engines, cache, wait, space }: Host) {
   return async (request: RequestType, headers: Record<string, string> = {}) => {
     let job: JobType;
     try {
       const engine = await engines.find(request.options.engine);
       if (!engine) return problem.create(EngineUnavailable);
-      job = await builds.run(await plan(request, engine, cache), wait);
+      job = await builds.run(await plan(request, engine, cache, space), wait);
     } catch (error) {
       return refuse(error);
     }

@@ -90,7 +90,7 @@ import { satisfies, tryParse, tryParseRange } from "@bundle/utils/semver";
 import { EXCLUDED_MODULE_NAMESPACE } from "./external.ts";
 import { dispatchEvent, LOGGER_WARN } from "../configs/events.ts";
 
-import { getCDNUrl, getCDNStyle, DEFAULT_CDN_HOST } from "../utils/cdn-format.ts";
+import { getCDNUrl, getCDNStyle, DEFAULT_CDN_HOST, NPM_REGISTRY } from "../utils/cdn-format.ts";
 import { getLegacyMainFields, getResolverConditions } from "@bundle/utils/resolve-conditions";
 
 // JSR (jsr.io) support
@@ -390,11 +390,11 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
       const { path: _argPath, origin } = getCDNUrl(argPath, effectiveCdn);
 
       // npm standard CDNs, e.g. unpkg, skypack, esm.sh, etc...
-      const NPM_CDN = getCDNStyle(origin) === "npm";
+      let NPM_CDN = getCDNStyle(origin) === "npm";
 
       // npm registry tarball mode — fetch whole-package tarballs directly
       // from registry.npmjs.org instead of individual files from a CDN.
-      const REGISTRY_CDN = getCDNStyle(origin) === "registry";
+      let REGISTRY_CDN = getCDNStyle(origin) === "registry";
 
       // Heavily based off of https://github.com/egoist/play-esbuild/blob/main/src/lib/esbuild.ts
       const parsed = parsePackageName(_argPath, { defaultVersion: null });
@@ -425,12 +425,6 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
         effectiveExtraSubpath = spec.target.path;
       }
 
-      // Skypack chooses the file and the version itself, and has no other files of the package.
-      if (new URL(origin).hostname === "cdn.skypack.dev") {
-        const target = `${effectiveName}${effectiveAssumedVersion === "latest" ? "" : `@${effectiveAssumedVersion}`}`;
-        return await skypack(target, joinSubpath(effectiveExtraSubpath, parsedSubpath), args, StateContext);
-      }
-
       // Resolve the appropriate registry for this package's scope, e.g.:
       //   @jsr/std__path  → https://npm.jsr.io   (if configured via .npmrc)
       //   react           → https://registry.npmjs.org   (default)
@@ -438,6 +432,19 @@ export function CdnResolution<T>(StateContext: Context<CdnResolutionState<T>>) {
       // tarball's origin as the fallback so API calls (version resolution,
       // manifest fetch) go through the same registry.
       const registry = getRegistryForPackage(effectiveName, registryConfig, propagatedRegistry);
+
+      // A CDN such as unpkg only has the packages of the public registry. A package from another registry must come from
+      // there. If not, the CDN learns a private name, and somebody can publish that name in public and get into the build.
+      if (new URL(registry).hostname !== new URL(NPM_REGISTRY).hostname) {
+        NPM_CDN = false;
+        REGISTRY_CDN = true;
+      }
+
+      // Skypack chooses the file and the version itself, and has no other files of the package.
+      if (new URL(origin).hostname === "cdn.skypack.dev" && !REGISTRY_CDN) {
+        const target = `${effectiveName}${effectiveAssumedVersion === "latest" ? "" : `@${effectiveAssumedVersion}`}`;
+        return await skypack(target, joinSubpath(effectiveExtraSubpath, parsedSubpath), args, StateContext);
+      }
 
       // ======================================================================
       // URL-based dependencies - route through build.resolve()

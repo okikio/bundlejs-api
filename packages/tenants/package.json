@@ -1,0 +1,17 @@
+{
+  "name": "@bundle/tenants",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./registries": "./registries.ts",
+    "./spaces": "./spaces.ts",
+    "./vault": "./vault.ts"
+  },
+  "dependencies": {
+    "@bundle/utils": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@std/encoding": "npm:@jsr/std__encoding@^1.0.11"
+  }
+}
