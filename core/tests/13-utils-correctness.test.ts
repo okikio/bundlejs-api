@@ -494,13 +494,13 @@ describe("resolve-conditions: getResolverConditions", () => {
     expect(c.browser).toBe(false);
   });
 
-  test("react-native runtime disables browser field", () => {
+  test("react-native reads the browser field, as Metro does", () => {
     const c = getResolverConditions(
       { kind: "import-statement" },
       { platform: "neutral", runtime: "react-native" }
     );
     expect(c.conditions).toContain("react-native");
-    expect(c.browser).toBe(false);
+    expect(c.browser).toBe(true);
   });
 
   test("electron-renderer uses browser field", () => {

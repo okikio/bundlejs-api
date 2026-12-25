@@ -52,7 +52,8 @@
     "@std/yaml": "npm:@jsr/std__yaml@^1.0.10",
     "esbuild": "^0.28.2",
     "esbuild-wasm": "^0.28.2",
-    "flow-remove-types": "^2.331.0"
+    "flow-remove-types": "^2.331.0",
+    "hermes-parser": "^0.36.1"
   },
   "devDependencies": {
     "rolldown": "1.6.0"

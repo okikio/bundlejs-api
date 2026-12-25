@@ -37,9 +37,9 @@ export const EngineNameSchema = schema.string({ pattern: /^(esbuild|rolldown)(@[
 /**
  * Where the output runs. It chooses the files of each package, and which built-in modules stay imports.
  *
- * `workerd` is Cloudflare Workers, with the flag `nodejs_compat`. `edge-light` is the Edge Runtime of Vercel.
+ * `react-native` is iOS. `workerd` is Cloudflare Workers, with the flag `nodejs_compat`. `edge-light` is the Edge Runtime of Vercel.
  */
-export const RuntimeSchema = schema.oneOf(["browser", "node", "deno", "bun", "workerd", "edge-light", "react-native", "electron", "neutral"]);
+export const RuntimeSchema = schema.oneOf(["browser", "node", "deno", "bun", "workerd", "edge-light", "react-native", "react-native-android", "electron", "neutral"]);
 
 const NameSchema = schema.string({ minLength: 1, maxLength: 200 });
 
@@ -63,7 +63,8 @@ export const OptionsSchema = schema.object({
     schema.string({ pattern: /^(esnext|es\d{4}|(chrome|deno|edge|firefox|ios|node|opera|safari)[\d.]+)$/u }),
     () => "esnext",
   ),
-  cdn: schema.defaults(CdnSchema, () => "unpkg" as const),
+  /** The runtime chooses the default: `npm` for React Native, and `unpkg` for the others. */
+  cdn: schema.optional(CdnSchema),
   /** Another npm registry. It must be public, because a build is saved and must not contain a token. */
   registry: schema.optional(UrlSchema),
   /** Registry for each scope: `{ "@jsr": "https://npm.jsr.io" }`. */
@@ -74,7 +75,8 @@ export const OptionsSchema = schema.object({
   define: schema.defaults(schema.record(NameSchema, schema.string({ maxLength: 10_000 })), () => ({})),
   /** Replace the built-in modules and globals of Node that the runtime does not have, such as `fs` in a browser. */
   polyfill: schema.defaults(schema.boolean(), () => false),
-  jsx: schema.defaults(schema.oneOf(["transform", "automatic", "preserve"]), () => "transform" as const),
+  /** The runtime chooses the default: `automatic` for React Native, and `transform` for the others. */
+  jsx: schema.optional(schema.oneOf(["transform", "automatic", "preserve"])),
   /** Package that has the JSX functions, for `automatic`. */
   jsxImportSource: schema.defaults(NameSchema, () => "react"),
   /** Add a source map to the files of the build. It is not part of the size. */

@@ -262,8 +262,8 @@ export function getRuntimeDefaults(
   switch (runtime) {
     case "react-native":
       // Metro bundler uses "react-native" condition
-      // Not browser, so disable browser field mapping
-      return { conditions: ["react-native"], browserField: false };
+      // and reads the `browser` field where a package has no `react-native` field
+      return { conditions: ["react-native"], browserField: true };
 
     case "electron-main":
       // Main process is Node-like
@@ -447,6 +447,9 @@ export function getLegacyMainFields(
   args: { kind: ImportKind },
   esbuildOpts: ResolverConditionInputs
 ): string[] {
+  // The order of Metro. `module` is often a build for the web.
+  if (esbuildOpts.runtime === "react-native" && !esbuildOpts.mainFields?.length) return ["react-native", "browser", "main", "module"];
+
   // User-specified mainFields take precedence
   if (esbuildOpts.mainFields?.length) {
     return esbuildOpts.mainFields;
