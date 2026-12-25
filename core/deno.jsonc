@@ -39,12 +39,15 @@
     "@logtape/logtape": "jsr:@logtape/logtape@^2",
     "flow-remove-types": "npm:flow-remove-types@^2",
     "@std/encoding": "jsr:@std/encoding@^1",
+    "@std/jsonc": "jsr:@std/jsonc@^1",
+    "@std/toml": "jsr:@std/toml@^1",
+    "@std/yaml": "jsr:@std/yaml@^1",
     "@std/media-types": "jsr:@std/media-types@^1",
     "@std/path": "jsr:@std/path@^1",
     "@std/tar": "jsr:@std/tar@^0",
     "esbuild-wasm": "npm:esbuild-wasm@0.28.2/esm/browser.js",
     "esbuild-wasm/esbuild.wasm": "npm:esbuild-wasm@0.28.2/esbuild.wasm",
     "esbuild": "npm:esbuild@0.28.2",
-    "rolldown": "npm:rolldown@1.5.1"
+    "rolldown": "npm:rolldown@1.6.0"
   }
 }

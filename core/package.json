@@ -44,14 +44,17 @@
     "@bundle/utils": "workspace:*",
     "@logtape/logtape": "^2.4.3",
     "@std/encoding": "npm:@jsr/std__encoding@^1.0.11",
+    "@std/jsonc": "npm:@jsr/std__jsonc@^1.0.2",
     "@std/media-types": "npm:@jsr/std__media-types@^1.1.0",
     "@std/path": "npm:@jsr/std__path@^1.1.6",
     "@std/tar": "npm:@jsr/std__tar@^0.1.10",
+    "@std/toml": "npm:@jsr/std__toml@^1.0.11",
+    "@std/yaml": "npm:@jsr/std__yaml@^1.0.10",
     "esbuild": "^0.28.2",
     "esbuild-wasm": "^0.28.2",
     "flow-remove-types": "^2.331.0"
   },
   "devDependencies": {
-    "rolldown": "1.5.1"
+    "rolldown": "1.6.0"
   }
 }

@@ -26,6 +26,22 @@ export interface EsbuildOptions {
   worker?: boolean;
 }
 
+/** esbuild does not know this year yet. It has new functions, but no new syntax. */
+const YEAR = "es2026";
+
+/**
+ * Choose syntax that runtimes can run.
+ *
+ * No runtime has decorators, and with the target `esnext` esbuild would leave them in the output.
+ */
+function toSyntax({ target, supported }: BuildInputType): Pick<BuildInputType, "target" | "supported"> {
+  const known = (name: string) => name === YEAR ? "esnext" : name;
+  return {
+    target: Array.isArray(target) ? target.map(known) : target && known(target),
+    supported: { decorators: false, ...supported },
+  };
+}
+
 /**
  * esbuild as an {@link Engine}.
  *
@@ -69,13 +85,13 @@ export class Esbuild implements Engine {
 
   async build(input: BuildInputType): Promise<BuildOutputType> {
     await this.start();
-    return await this.#esbuild.build({ ...input, write: false });
+    return await this.#esbuild.build({ ...input, ...toSyntax(input), write: false });
   }
 
   /** Create a build that can run again after its files change. Other engines do not have this. */
   async context(input: BuildInputType): Promise<ESBUILD.BuildContext> {
     await this.start();
-    return await this.#esbuild.context({ ...input, write: false }) as ESBUILD.BuildContext;
+    return await this.#esbuild.context({ ...input, ...toSyntax(input), write: false }) as ESBUILD.BuildContext;
   }
 
   /** Transform one file without a bundle. Other engines do not have this. */

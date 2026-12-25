@@ -7,6 +7,7 @@ import { VirtualFileSystemPlugin } from "./plugins/fs.ts";
 import { ExternalPlugin } from "./plugins/external.ts";
 import { TarballPlugin, type TarballMount } from "./plugins/tar.ts";
 import { PackagePlugin } from "./plugins/package.ts";
+import { ModulePlugin } from "./plugins/module.ts";
 import { StylePlugin } from "./plugins/style.ts";
 import { AliasPlugin } from "./plugins/alias.ts";
 import { HttpPlugin } from "./plugins/http.ts";
@@ -19,7 +20,7 @@ import { createConfig } from "./configs/config.ts";
 
 import { DEFAULT_CDN_HOST, getCDNUrl } from "./utils/cdn-format.ts";
 import { useFileSystem, type IFileSystem } from "./utils/filesystem.ts";
-import type { Engine } from "./engine/engine.ts";
+import type { Engine, Plugin } from "./engine/engine.ts";
 import { createNotice, explain } from "./engine/notice.ts";
 
 import { bytes } from "@bundle/utils/fmt";
@@ -212,6 +213,17 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
 
   try {
     try {
+      const plugins: Plugin[] = [
+        ModulePlugin(StateContext, { engine, plugins: () => plugins }),
+        StylePlugin(StateContext),
+        AliasPlugin(StateContext),
+        ExternalPlugin(StateContext),
+        TarballPlugin(StateContext),
+        PackagePlugin(StateContext, { defer: engine.defer ?? false }),
+        VirtualFileSystemPlugin(StateContext),
+        HttpPlugin(StateContext),
+        CdnPlugin(withContext({ origin: host }, StateContext)),
+      ];
       build_result = await engine.build({
         entryPoints: LocalConfig?.entryPoints ?? [],
         loader: {
@@ -223,16 +235,7 @@ export async function build(opts: BuildConfig, { engine, files = useFileSystem()
           ".scss": "css"
         },
         outdir: "/",
-        plugins: [
-          StylePlugin(StateContext),
-          AliasPlugin(StateContext),
-          ExternalPlugin(StateContext),
-          TarballPlugin(StateContext),
-          PackagePlugin(StateContext),
-          VirtualFileSystemPlugin(StateContext),
-          HttpPlugin(StateContext),
-          CdnPlugin(withContext({ origin: host }, StateContext)),
-        ],
+        plugins,
         ...esbuildOpts,
         // After the options of the caller, which would replace the defaults as a whole. Without `NODE_ENV`,
         // packages build in development mode.

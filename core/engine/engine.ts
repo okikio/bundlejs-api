@@ -39,6 +39,11 @@ export interface Engine extends AsyncDisposable {
   /** Version of the bundler. A new version can change the output for the same input. */
   readonly version: string;
 
+  /** The engine that bundles CSS, when this one cannot. */
+  readonly css?: Engine;
+  /** The engine runs `import defer` itself. */
+  readonly defer?: boolean;
+
   /** Run one build. Builds may run at the same time. Rejects with `errors` when the source is not valid. */
   build(input: BuildInputType): Promise<BuildOutputType>;
 
