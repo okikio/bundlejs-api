@@ -29,7 +29,8 @@ export function createConfig<T extends "transform" | "build" | "context", O exte
 function toRuntime({ runtime }: BuildConfig): BuildConfig {
   if (!runtime) return {};
   const { platform, ...resolve } = RUNTIMES[runtime].resolve;
-  return { resolve, esbuild: { platform } };
+  const { cdn, ...defaults } = RUNTIMES[runtime].defaults ?? {};
+  return { ...cdn ? { cdn } : {}, resolve, esbuild: { platform, ...defaults } };
 }
 
 /** An option that is `undefined` means the default, so it must not replace one. */

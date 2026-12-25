@@ -98,6 +98,7 @@ import { HTTP_NAMESPACE, determineExtension, fetchAssets, toFileUrl } from './ht
 import { EXCLUDED_MODULE_NAMESPACE } from './external.ts';
 import { RESOLVE_EXTENSIONS, inferLoader } from '../utils/loader.ts';
 import { prepare } from '../utils/prepare.ts';
+import type { RuntimeName } from '../utils/runtimes.ts';
 import type { SyntaxOptions } from '../utils/syntax.ts';
 import { dispatchEvent, LOGGER_INFO, LOGGER_WARN } from '../configs/events.ts';
 
@@ -300,6 +301,17 @@ export function RemapPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
   };
 }
 
+/**
+ * A `.js` file with Flow can have JSX too, and has no TypeScript.
+ *
+ * In React Native any `.js` file can have JSX, because Metro accepts it.
+ */
+function toLoader(loader: ESBUILD.Loader, wasStripped: boolean, runtime?: RuntimeName): ESBUILD.Loader {
+  if (!/^[jt]sx?$/u.test(loader)) return loader;
+  if (wasStripped) return "jsx";
+  return runtime?.startsWith("react-native") && loader !== "tsx" ? "tsx" : loader;
+}
+
 export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: SyntaxOptions = { defer: false }): Plugin {
   const { config: LocalConfig, effectiveResolveOpts, sideEffectsMatchersCache } =
     createPluginContext(StateContext);
@@ -317,7 +329,6 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
 
       // Shared state used by both onResolve and onLoad handlers.
       const FileSystem = fromContext('filesystem', StateContext);
-      const Assets = fromContext('assets', StateContext) ?? [];
       const enableSourceMaps = !!build.initialOptions.sourcemap;
 
       // ================================================================
@@ -526,7 +537,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           const loader = (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
             inferLoader(args.path, undefined, content);
           return {
-            ...prepare(args.path, processedContent, loader, options),
+            ...prepare(args.path, processedContent, toLoader(loader, wasStripped, LocalConfig.runtime), options),
             resolveDir: dirname(args.path),
             pluginData: Object.assign({}, args.pluginData, {
               importer: args.path,
@@ -583,7 +594,8 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
             })
             .map(result => result.value);
 
-          toContext("assets", Assets.concat(resolvedAssets), StateContext);
+          // Files load at the same time, so add to the list and do not replace it
+          fromContext("assets", StateContext)!.push(...resolvedAssets);
 
           // Strip Flow type annotations from files that use Flow syntax.
           const { contents: processedContent, wasStripped } = maybeStripFlow(
@@ -596,7 +608,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           }
 
           return {
-            ...prepare(url, processedContent, inferLoader(url, contentType, content), options),
+            ...prepare(url, processedContent, toLoader(inferLoader(url, contentType, content), wasStripped, LocalConfig.runtime), options),
             // CRITICAL: Pass the final URL (after redirects) in pluginData.
             // This is used as the base for resolving relative imports.
             pluginData: Object.assign({}, args.pluginData, { url }),

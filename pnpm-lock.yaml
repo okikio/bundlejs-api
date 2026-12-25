@@ -93,6 +93,9 @@ importers:
       flow-remove-types:
         specifier: ^2.331.0
         version: 2.331.0
+      hermes-parser:
+        specifier: ^0.36.1
+        version: 0.36.1
     devDependencies:
       rolldown:
         specifier: 1.6.0

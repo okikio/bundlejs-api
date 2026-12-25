@@ -169,10 +169,10 @@ describe("05 · Platform-Specific Remapping", () => {
   });
 
   describe("5.7 — getRuntimeDefaults covers all runtimes", () => {
-    test("react-native: browserField false", () => {
+    test("react-native reads the browser field, as Metro does", () => {
       const d = getRuntimeDefaults("react-native");
       expect(d.conditions).toContain("react-native");
-      expect(d.browserField).toBe(false);
+      expect(d.browserField).toBe(true);
     });
 
     test("electron-main: adds electron + node", () => {

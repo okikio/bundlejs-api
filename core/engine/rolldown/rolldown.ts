@@ -112,6 +112,9 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
 
   const entries = new Set<string>();
   const data = new Map<string, DataType>();
+  /** What an entry exports with `export *`: the text of the import, and then the ID. */
+  const starred = new Set<string>();
+  const whole = new Set<string>();
 
   return {
     name: "bundlejs",
@@ -139,6 +142,7 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
       // The first import of a module decides, as in esbuild.
       if (!modules.has(id)) modules.set(id, { ...found, resolveDir: "" });
       if (isEntry) entries.add(id);
+      if (importerId !== undefined && entries.has(importerId) && starred.has(path)) whole.add(id);
       return { id, moduleSideEffects: found.sideEffects ? undefined : false };
     },
 
@@ -173,12 +177,19 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
         default: {
           const code = toText(contents);
           const isEntry = entries.has(id) && /^tsx?$/u.test(loader);
-          return { code: isEntry ? await dropMissingDefaults(this, styles, id, code) : code, moduleType: toModuleType(loader, module.path) };
+          // The names of these exports are only known when the code runs, so rolldown would drop the whole package
+          if (entries.has(id)) for (const { groups } of code.matchAll(EVERY_EXPORT)) starred.add(groups!.specifier!);
+          const isKept = whole.has(id) && isCommonJs(code);
+          return { ...isKept ? { moduleSideEffects: "no-treeshake" as const } : {}, code: isEntry ? await dropMissingDefaults(this, styles, id, code) : code, moduleType: toModuleType(loader, module.path) };
         }
       }
     },
   };
 }
+
+/** `export * from "x"` */
+const EVERY_EXPORT = /(?<![\w$.])export\s*\*\s*from\s*(["'])(?<specifier>[^"'\n]+)\1/gu;
+const isCommonJs = (code: string) => /\bexports\b/u.test(code) && !/^\s*(?:import|export)\b/mu.test(code);
 
 /** `export { default } from "x"` and `export { default as y } from "x"`, as a statement of its own. */
 const DEFAULT_EXPORT = /(?<![\w$.])export\s*\{\s*default(?:\s+as\s+[\w$]+)?\s*\}\s*from\s*(["'])(?<specifier>[^"'\n]+)\1;?/gu;

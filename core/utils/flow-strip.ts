@@ -31,6 +31,7 @@
  * @module
  */
 
+import { rewriteSyntax } from "./flow-syntax.ts";
 import flowRemoveTypes from "flow-remove-types"
 
 const textDecoder = new TextDecoder();
@@ -299,6 +300,11 @@ export function stripFlowTypes(
     try {
       const result = flowRemoveTypes(text, { pretty, all });
       const code = result.toString();
+
+      // Only this form keeps each position. The file then needs no source map.
+      const positions = pretty ? flowRemoveTypes(text, { all }).toString() : code;
+      const rewritten = rewriteSyntax(text, positions);
+      if (rewritten !== positions) return { code: rewritten };
 
       // Generate source map when requested.
       // `flow-remove-types` only produces meaningful mappings when
