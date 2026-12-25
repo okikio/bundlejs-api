@@ -71,13 +71,13 @@ describe("12 · Runtime-Specific Condition Sets", () => {
       expect(conds.conditions).toContain("node");
     });
 
-    test("react-native reads the browser field, as Metro does", () => {
+    test("disables browserField", () => {
       const conds = getResolverConditions(
         importArgs("import-statement"),
         resolveOpts({ runtime: "deno" as ResolveRuntime }),
       );
 
-      expect(conds.browser).toBe(true);
+      expect(conds.browser).toBe(false);
     });
 
     test("getRuntimeDefaults reports deno", () => {
@@ -177,13 +177,13 @@ describe("12 · Runtime-Specific Condition Sets", () => {
       expect(conds.conditions).toContain("react-native");
     });
 
-    test("disables browserField", () => {
+    test("reads the browser field, as Metro does", () => {
       const conds = getResolverConditions(
         importArgs("import-statement"),
         resolveOpts({ runtime: "react-native" as ResolveRuntime }),
       );
 
-      expect(conds.browser).toBe(false);
+      expect(conds.browser).toBe(true);
     });
   });
 
