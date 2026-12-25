@@ -1,3 +1,4 @@
+import { flow } from "@bundle/core/languages/flow";
 import type { Engine, ESBUILD } from "@bundle/core";
 import type { Config } from "./types.ts";
 import { headers } from "./constants.ts";
@@ -80,7 +81,7 @@ export async function bundle(
     metafileQuery ||
     Boolean(configObj?.esbuild?.metafile);
   
-  const result = await build(configObj, { engine, files: fs, compilers: false });
+  const result = await build(configObj, { engine, files: fs, languages: [flow] });
   const end = performance.now();
 
   let resultValue: string = result.contents[0].text;

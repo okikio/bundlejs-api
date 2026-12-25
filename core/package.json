@@ -8,8 +8,10 @@
     "./build": "./build.ts",
     "./context": "./context.ts",
     "./index": "./index.ts",
+    "./languages/flow": "./languages/flow.ts",
     "./compilers": "./languages/compilers.ts",
     "./compilers/worker": "./languages/worker.ts",
+    "./compilers/cloudflare": "./languages/cloudflare.ts",
     "./engine": "./engine/engine.ts",
     "./engine/esbuild": "./engine/esbuild/esbuild.ts",
     "./engine/esbuild/versions": "./engine/esbuild/versions.ts",
@@ -29,7 +31,6 @@
     "./utils": "./utils/index.ts",
     "./utils/cdn-format": "./utils/cdn-format.ts",
     "./utils/filesystem": "./utils/filesystem.ts",
-    "./utils/flow-strip": "./utils/flow-strip.ts",
     "./utils/loader": "./utils/loader.ts",
     "./utils/resolve-conditions": "./utils/resolve-conditions.ts",
     "./utils/types": "./utils/types.ts",
@@ -53,9 +54,7 @@
     "@std/toml": "npm:@jsr/std__toml@^1.0.11",
     "@std/yaml": "npm:@jsr/std__yaml@^1.0.10",
     "esbuild": "^0.28.2",
-    "esbuild-wasm": "^0.28.2",
-    "flow-remove-types": "^2.331.0",
-    "hermes-parser": "^0.36.1"
+    "esbuild-wasm": "^0.28.2"
   },
   "devDependencies": {
     "rolldown": "1.6.0"

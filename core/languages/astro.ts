@@ -21,7 +21,8 @@ import { emnapiAsyncWorkPlugin, emnapiTSFNPlugin, instantiateNapiModule, WASI } 
 import { createContext } from "@emnapi/runtime";
 ${END}
 async function start() {
-  const memory = new WebAssembly.Memory({ initial: 4000, maximum: 65536, shared: true });
+  // Its own loader asks for 250 MB, and a Worker of Cloudflare has 128 MB. This is little more than the least it accepts.
+  const memory = new WebAssembly.Memory({ initial: 1024, maximum: 65536, shared: true });
   const { napiModule } = await instantiateNapiModule(await (await fetch(wasmURL)).arrayBuffer(), {
     context: createContext(), wasi: new WASI({ version: "preview1" }), asyncWorkPoolSize: 0, plugins: [emnapiAsyncWorkPlugin, emnapiTSFNPlugin],
     onCreateWorker() { throw new Error("The compiler of Astro asked for a thread."); },

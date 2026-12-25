@@ -1,32 +1,30 @@
 /** Packages for React Native have Flow, JSX in `.js`, and one file for each system. */
 import { afterAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
-import { rewriteSyntax } from "../utils/flow-syntax.ts";
-import { maybeStripFlow } from "../utils/flow-strip.ts";
+import { flow } from "../languages/flow.ts";
 import { bundle, openEngines, run } from "./run.ts";
 
-const flow = (source: string) => {
-  const { contents } = maybeStripFlow(new TextEncoder().encode(`/** @flow */\n${source}`));
-  return (typeof contents === "string" ? contents : new TextDecoder().decode(contents)).replace(/\s+/gu, " ").trim();
-};
+describe("a file with the types of Flow", () => {
+  const project = { server: false, version: () => "latest" };
+  const isFlow = (code: string, path = "/a.js", loader: "js" | "ts" = "js") => Boolean(flow.match({ path, code, loader }, project));
 
-describe("syntax of Flow", () => {
-  it("a component is a function with its props", () => {
-    expect(flow(`export default component View(ref: Ref, 'data-id' as id: string = "x", size?: number, ...rest: Props) renders Text { return id; }`))
-      .toContain(`export default function View({ref , 'data-id': id = "x", size , ...rest }) { return id; }`);
-    expect(flow(`component Empty() { return 1; }`)).toContain("function Empty() { return 1; }");
+  it("says so in the comments before the code", () => {
+    expect(isFlow("/**\n * @flow strict\n */\nlet a: number = 1;")).toBe(true);
+    expect(isFlow("// Copyright\n\n/* @flow */\nlet a;")).toBe(true);
+    // Babel has such a text in the middle, and is not Flow
+    expect(isFlow(`let a = 1; /* @flow */ let b = "// @flow";`)).toBe(false);
   });
-  it("a hook is a function", () => expect(flow(`export hook useSize(a: number): number { return a; }`)).toContain("export function useSize(a ) { return a; }"));
-  it("an enum uses the package of Metro", () => {
-    expect(flow(`enum Mode { On = 1, Off = 0 }`)).toContain(`const Mode = require("flow-enums-runtime")({ On: 1, Off: 0 });`);
-    expect(flow(`export enum Mode { On, Off }`)).toContain(`export const Mode = require("flow-enums-runtime").Mirrored(["On","Off"]);`);
+  it("or has syntax that only Flow has", () => {
+    expect(isFlow(`import typeof Text from "./text";`)).toBe(true);
+    expect(isFlow("export opaque type Id = string;")).toBe(true);
+    expect(isFlow("const a = (b: $ReadOnly<{}>) => b;")).toBe(true);
+    expect(isFlow("const a = (b /*: $Keys<T> */) => b;")).toBe(false);
+    expect(isFlow(`throw new Error("opaque type is not allowed, or $ReadOnly");`)).toBe(false);
   });
-  it("`match` compares values", () => {
-    const source = `export default [1, 2, 3].map((n) => match (n) { 1 | 2 => "low", _ => "high" });`;
-    expect(flow(source)).toContain(`((value) => value === 1 || value === 2 ? ("low") : ("high"))(n)`);
-    expect(flow(`match (a) { Mode.On => { f(); } _ => { g(); } }`)).toContain("{ const value = a; if (value === Mode.On) { f(); } else { g(); } }");
+  it("or is in React Native", () => {
+    expect(isFlow("let a;", "https://unpkg.com/react-native@0.90.0/index.js")).toBe(true);
+    expect(isFlow("let a;", "https://unpkg.com/react-native@0.90.0/index.ts", "ts")).toBe(false);
   });
-  it("does not parse a file without this syntax", () => expect(rewriteSyntax("this is not code", "same")).toBe("same"));
 });
 
 describe("react-native", () => {

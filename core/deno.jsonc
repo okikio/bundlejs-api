@@ -24,7 +24,6 @@
     "./utils/filesystem": "./utils/filesystem.ts",
     "./utils": "./utils/index.ts",
     "./utils/loader": "./utils/loader.ts",
-    "./utils/flow-strip": "./utils/flow-strip.ts",
     "./utils/resolve-conditions": "./utils/resolve-conditions.ts",
     "./utils/types": "./utils/types.ts",
     "./context/context": "./context/context.ts",
@@ -37,7 +36,6 @@
   },
   "imports": {
     "@logtape/logtape": "jsr:@logtape/logtape@^2",
-    "flow-remove-types": "npm:flow-remove-types@^2",
     "@std/encoding": "jsr:@std/encoding@^1",
     "@std/jsonc": "jsr:@std/jsonc@^1",
     "@std/toml": "jsr:@std/toml@^1",
