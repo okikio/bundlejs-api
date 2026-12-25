@@ -11,6 +11,13 @@ export interface LoaderType {
 export interface DynamicWorkerOptions {
   /** Longest CPU time for one file, in milliseconds. */
   readonly limit?: number;
+  /**
+   * Who the compilers are for. Set it for compilers of a project.
+   *
+   * Two builds with the same compiler share one Dynamic Worker, and its memory. A compiler from a stranger could keep the
+   * source of one tenant there, and give it to the next. With a scope, each tenant has its own.
+   */
+  readonly scope?: string;
 }
 
 /** Errors cross as text, because the caller only needs the message. */
@@ -91,11 +98,11 @@ function takeWasm(code: string): { code: string; files: Uint8Array<ArrayBuffer>[
  * const compilers = createCompilers({ engine, cache, starter: inDynamicWorker(env.LOADER) });
  * ```
  */
-export function inDynamicWorker(loader: LoaderType, { limit = 30_000 }: DynamicWorkerOptions = {}): Starter {
+export function inDynamicWorker(loader: LoaderType, { limit = 30_000, scope = "" }: DynamicWorkerOptions = {}): Starter {
   return {
     isolated: true,
     async start(text) {
-      const id = `compiler-${encodeHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))}`;
+      const id = `compiler-${encodeHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(scope + "\0" + text)))}`;
       const { code, files } = takeWasm(text);
       const names = files.map((_, index) => `${index}.wasm`);
       const worker = () => loader.get(id, () => Promise.resolve({

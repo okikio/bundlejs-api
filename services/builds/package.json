@@ -12,7 +12,8 @@
     "./handlers": "./endpoints/endpoint.handlers.ts",
     "./resources/bundler": "./resources/bundler.ts",
     "./resources/builds": "./resources/builds.ts",
-    "./resources/memory": "./resources/memory.ts"
+    "./resources/memory": "./resources/memory.ts",
+    "./resources/space": "./resources/space.ts"
   },
   "imports": {
     "#/*": "./*"
@@ -20,6 +21,7 @@
   "dependencies": {
     "@bundle/compress": "workspace:*",
     "@bundle/core": "workspace:*",
+    "@bundle/tenants": "workspace:*",
     "@bundle/utils": "workspace:*",
     "@logtape/logtape": "^2.4.3",
     "@okikio/collection": "0.1.4",
@@ -29,5 +31,8 @@
     "@okikio/server": "0.1.4",
     "@std/async": "npm:@jsr/std__async@^1.5.1",
     "@std/cache": "npm:@jsr/std__cache@^0.2.4"
+  },
+  "devDependencies": {
+    "@std/tar": "npm:@jsr/std__tar@^0.1.10"
   }
 }

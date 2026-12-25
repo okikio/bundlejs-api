@@ -10,6 +10,7 @@
     "./index": "./index.ts",
     "./languages/flow": "./languages/flow.ts",
     "./compilers": "./languages/compilers.ts",
+    "./compilers/start": "./languages/start.ts",
     "./compilers/worker": "./languages/worker.ts",
     "./compilers/cloudflare": "./languages/cloudflare.ts",
     "./engine": "./engine/engine.ts",

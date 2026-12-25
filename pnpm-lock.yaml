@@ -125,6 +125,18 @@ importers:
         specifier: ^2.2.3
         version: 2.2.3
 
+  packages/tenants:
+    dependencies:
+      '@bundle/utils':
+        specifier: workspace:*
+        version: link:../../utils
+      '@logtape/logtape':
+        specifier: ^2.4.3
+        version: 2.4.3
+      '@std/encoding':
+        specifier: npm:@jsr/std__encoding@^1.0.11
+        version: '@jsr/std__encoding@1.0.11'
+
   services/badges:
     dependencies:
       '@bundle/builds':
@@ -157,6 +169,9 @@ importers:
       '@bundle/core':
         specifier: workspace:*
         version: link:../../core
+      '@bundle/tenants':
+        specifier: workspace:*
+        version: link:../../packages/tenants
       '@bundle/utils':
         specifier: workspace:*
         version: link:../../utils
@@ -184,6 +199,10 @@ importers:
       '@std/cache':
         specifier: npm:@jsr/std__cache@^0.2.4
         version: '@jsr/std__cache@0.2.4'
+    devDependencies:
+      '@std/tar':
+        specifier: npm:@jsr/std__tar@^0.1.10
+        version: '@jsr/std__tar@0.1.10'
 
   services/gateway:
     dependencies:

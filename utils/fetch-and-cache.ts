@@ -89,6 +89,8 @@ export interface FetchOptions {
 export interface FetchCacheOptions {
   /** Persistent store. Without one, responses stay in memory until the cache is dropped. */
   storage?: CacheStorage;
+  /** Name of the bucket in the store. Give each tenant its own. @default "EXTERNAL_FETCHES" */
+  name?: string;
   /** Sends the requests. @default globalThis.fetch */
   fetch?: typeof fetch;
 }
@@ -118,6 +120,7 @@ export interface FetchCacheOptions {
  */
 export class FetchCache {
   readonly #storage?: CacheStorage;
+  readonly #name: string;
   readonly #fetch: typeof fetch;
   readonly #memory = new LruCache<string, SnapshotType>(MEMORY_CAPACITY);
   /** Requested URL to final URL. Lets a request for an alias find its stored file. */
@@ -128,6 +131,7 @@ export class FetchCache {
 
   constructor(options: FetchCacheOptions = {}) {
     this.#storage = options.storage;
+    this.#name = options.name ?? STORAGE_NAME;
     // Look up the global on each call, so that a host can replace it after construction.
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
   }
@@ -159,7 +163,7 @@ export class FetchCache {
     this.#memory.clear();
     this.#redirects.clear();
     this.#bucket = undefined;
-    await this.#storage?.delete(STORAGE_NAME);
+    await this.#storage?.delete(this.#name);
   }
 
   /** Send a request. An error status rejects, because an error page is never a package file. */
@@ -232,7 +236,7 @@ export class FetchCache {
   }
 
   #open(): Promise<Cache> | undefined {
-    return this.#bucket ??= this.#storage?.open(STORAGE_NAME);
+    return this.#bucket ??= this.#storage?.open(this.#name);
   }
 }
 

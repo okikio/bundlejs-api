@@ -187,9 +187,9 @@ export function parseNpmrc(content: string, options?: { extractAuth?: boolean })
     // Only parsed when opt-in via extractAuth flag.
     if (line.startsWith("//")) {
       if (extractAuth) {
-        const authMatch = /^\/\/([^:]+\/?):_authToken\s*=\s*(.+)$/.exec(line);
+        const authMatch = /^\/\/([^/:]+(?::\d+)?(?:\/.*?)?):_authToken\s*=\s*(.+)$/.exec(line);
         if (authMatch) {
-          const registryKey = authMatch[1]; // e.g., "npm.mycompany.com/"
+          const registryKey = authMatch[1]; // e.g., "npm.mycompany.com/", also with a port
           const token = interpolateEnvVars(authMatch[2].trim());
           // Only store non-empty tokens (env vars may resolve to empty)
           if (token) {
