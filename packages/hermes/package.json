@@ -1,0 +1,16 @@
+{
+  "name": "@bundle/hermes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The ahead-of-time compiler of React Native, as WebAssembly",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": ["dist", "index.js", "index.d.ts"]
+}

@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 #MISE description="Run tests"
-#USAGE flag "--suite <suite>" default="unit" help="unit: no network. scenarios: how packages resolve. live: real registries. workers: in workerd. edge: replies of the old API" { choices "unit" "scenarios" "live" "workers" "edge" "all" }
+#USAGE flag "--suite <suite>" default="unit" help="unit: no network. scenarios: how packages resolve. live: real registries. hermes: after `mise run build --kind hermes`. workers: in workerd. edge: replies of the old API" { choices "unit" "scenarios" "live" "workers" "edge" "hermes" "all" }
 #USAGE flag "--engine <engine>" default="esbuild" help="Engine for the scenarios in core/tests" { choices "esbuild" "rolldown" }
 #USAGE arg "[path]" var=#true help="Run only these files or folders, and not a suite"
 set -euo pipefail
 export ENGINE="$usage_engine"
 
+hermes=packages/hermes/hermes.test.ts
 live=(services/builds/tests/live.test.ts services/packages/tests/live.test.ts)
 
 run() {
   case "$1" in
-    unit) deno test -A --ignore="$(IFS=,; echo "${live[*]}")" utils compress packages services tests core/tests/2[1-9]-*.test.ts core/tests/3*.test.ts ;;
+    unit) deno test -A --ignore="$(IFS=,; echo "${live[*]}"),$hermes" utils compress packages services tests core/tests/2[1-9]-*.test.ts core/tests/3*.test.ts ;;
     scenarios) deno test -A core/tests ;;
     live) deno test -A "${live[@]}" ;;
+    hermes) deno test -A "$hermes" ;;
     edge) deno test -A edge/tests ;;
     workers) (cd cloudflare && node --test tests/*.test.ts) ;;
     all) for suite in unit edge workers scenarios live; do run "$suite"; done ;;
