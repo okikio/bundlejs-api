@@ -1,4 +1,4 @@
-import type { ModuleInfo, OutputAsset, OutputChunk, Plugin as RolldownPlugin, PluginContext, rolldown as rolldownType, VERSION } from "rolldown";
+import type { ModuleInfo, OutputAsset, OutputChunk, Plugin as RolldownPlugin, PluginContext, rolldown as rolldownType, VERSION, RolldownLog } from "rolldown";
 import type { ESBUILD } from "../../types.ts";
 import type { BuildInputType, BuildOutputType, Engine } from "../engine.ts";
 
@@ -58,14 +58,17 @@ export class Rolldown implements Engine {
     const chain = await Chain.open(input.plugins, input);
     const graph = new Map<string, ModuleInfo>();
     const styles = new Styles(chain, input, this.css);
+    const logs: ESBUILD.PartialMessage[] = [];
     try {
-      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain, styles, input.alias ?? {}, input.metafile ? graph : undefined)] });
+      const bundle = await this.#rolldown({ ...inputOptions, cwd: "/",
+        onLog: (level, log) => void (level === "warn" && logs.push(toMessage(log))),
+        plugins: [adapt(chain, styles, input.alias ?? {}, input.metafile ? graph : undefined)] });
       try {
         const { output } = await bundle.generate(outputOptions);
         const css = await bundleStyles(output, styles);
         return {
           errors: [],
-          warnings: distinct([...chain.warnings, ...css.flatMap(({ built }) => built.warnings)]) as ESBUILD.Message[],
+          warnings: distinct([...chain.warnings, ...logs, ...css.flatMap(({ built }) => built.warnings)]) as ESBUILD.Message[],
           outputFiles: [...await Promise.all(output.map(toFile)), ...css.flatMap(({ built }) => built.outputFiles)],
           ...input.metafile ? { metafile: css.reduce(addStyles, toMetafile(output, graph)) } : {},
         } as unknown as BuildOutputType;
@@ -266,6 +269,15 @@ async function toFile(file: OutputAsset | OutputChunk): Promise<ESBUILD.OutputFi
 }
 
 /** Give rolldown's errors esbuild's shape, so that callers report both in one way. */
+/** `[EVAL] Use of direct eval...` and a picture of the code. The reply has the position apart, so keep the first line. */
+function toMessage({ message, id, loc }: RolldownLog): ESBUILD.PartialMessage {
+  const file = loc?.file ?? id;
+  return {
+    text: message.split("\n", 1)[0]!.replace(/^\[\w+\]\s*/u, ""),
+    location: file && loc ? { file, line: loc.line, column: loc.column } : null,
+  };
+}
+
 function toFailure(error: unknown, warnings: ESBUILD.PartialMessage[]): unknown {
   // rolldown collects all errors of a build in `errors`. An error that a plugin threw is in `cause`.
   const { errors } = error as { errors?: Error[] };
