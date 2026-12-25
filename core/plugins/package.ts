@@ -94,7 +94,7 @@ import { maybeStripFlow } from '../utils/flow-strip.ts';
 import { getFile, setFile } from '../utils/filesystem.ts';
 
 import { VIRTUAL_FILESYSTEM_NAMESPACE, resolveVfsPath } from './fs.ts';
-import { HTTP_NAMESPACE, determineExtension, fetchAssets } from './http.ts';
+import { HTTP_NAMESPACE, determineExtension, fetchAssets, toFileUrl } from './http.ts';
 import { EXCLUDED_MODULE_NAMESPACE } from './external.ts';
 import { RESOLVE_EXTENSIONS, inferLoader } from '../utils/loader.ts';
 import { prepare } from '../utils/prepare.ts';
@@ -267,9 +267,45 @@ export function buildExclusionResult(
  *   sideEffects: false }                                // ← computed
  * ```
  */
+/**
+ * Obey a package that replaces one of its dependencies, as in `"browser": { "fs": false, "ws": "./ws.js" }`.
+ *
+ * It must run before the plugins that know the built-in modules, or `fs` stays an import that no browser has.
+ */
+export function RemapPlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
+  const { config, effectiveResolveOpts } = createPluginContext(StateContext);
+  return {
+    name: "remap",
+    setup(build) {
+      build.onResolve({ filter: /^[^./#]/ }, async (args) => {
+        const { manifest, packageRoot, packageBaseUrl, remapped } = args.pluginData ?? {};
+        if (!manifest || remapped === args.path || /^[a-z]+:\/\//iu.test(args.path)) return;
+
+        const { path, excluded, matchedField } = applyManifestRemappings(
+          args.path.replace(/^node:/u, ""), manifest, getResolverConditions(args, effectiveResolveOpts),
+        );
+        // The author left this out on purpose, so it is no reason for a warning
+        if (excluded) {
+          return buildExclusionResult(path, matchedField, manifest, { ...config, remapFalse: { ...config.remapFalse, warnOnStubbedRemapFalse: false } }, args.pluginData, args.path);
+        }
+        if (!matchedField) return;
+
+        // A path in the manifest starts at the folder of the package
+        const target = !path.startsWith(".") ? path : packageRoot ? resolve(packageRoot, path) : packageBaseUrl ? urlJoin(packageBaseUrl, path) : undefined;
+        if (!target) return;
+        const { importer, kind, namespace, resolveDir } = args;
+        return await build.resolve(target, { importer, kind, namespace, resolveDir, pluginData: { ...args.pluginData, remapped: target } });
+      });
+    },
+  };
+}
+
 export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: SyntaxOptions = { defer: false }): Plugin {
   const { config: LocalConfig, effectiveResolveOpts, sideEffectsMatchersCache } =
     createPluginContext(StateContext);
+
+  const hasNode = LocalConfig.runtime && ["node", "bun", "electron"].includes(LocalConfig.runtime);
+  const options = { ...syntax, shim: Boolean(LocalConfig.polyfill && hasNode) };
 
   return {
     name: PACKAGE_NAMESPACE,
@@ -325,8 +361,13 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           if (!relativePath) return;
 
           // ── Manifest field remappings ─────────────────────────
-          const { path: remappedRelPath, excluded, matchedField } =
-            applyManifestRemappings(relativePath, manifest, conditions);
+          // The manifest has the full name of a file, and the import often leaves out `.js`
+          const probe = (path: string) => resolveVfsPath(FileSystem!, path, resolveExtensions, true);
+          const direct = applyManifestRemappings(relativePath, manifest, conditions);
+          const real = direct.matchedField ? null : await probe(candidate);
+          const { path: remappedRelPath, excluded, matchedField } = real
+            ? applyManifestRemappings(toPackageRelative(real, packageRoot) ?? relativePath, manifest, conditions)
+            : direct;
 
           if (excluded) {
             return buildExclusionResult(
@@ -336,15 +377,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           }
 
           // If remapped, compute the new absolute VFS path.
-          let finalCandidate = candidate;
-          if (remappedRelPath !== relativePath) {
-            finalCandidate = resolve(packageRoot, remappedRelPath.replace(/^\.\//, ''));
-          }
-
-          // Probe VFS for the actual file (extension probing, index fallback).
-          const resolved = await resolveVfsPath(
-            FileSystem!, finalCandidate, resolveExtensions, true,
-          );
+          const resolved = matchedField ? await probe(resolve(packageRoot, remappedRelPath.replace(/^\.\//, ''))) : real;
 
           // File not found in VFS → fall through to VFSPlugin (it may
           // resolve differently, or produce a clean "not found" error).
@@ -385,7 +418,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
       // ================================================================
       build.onResolve(
         { filter: /^(https?:\/\/|[.\/])/, namespace: HTTP_NAMESPACE },
-        (args): ESBUILD.OnResolveResult | undefined => {
+        async (args): Promise<ESBUILD.OnResolveResult | undefined> => {
           const packageBaseUrl: string | undefined = args.pluginData?.packageBaseUrl;
           const manifest: Partial<PackageJson | FullPackageVersion> | undefined =
             args.pluginData?.manifest;
@@ -419,8 +452,12 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           if (!relativePath) return;
 
           // ── Manifest field remappings ─────────────────────────
-          const { path: remappedRelPath, excluded, matchedField } =
-            applyManifestRemappings(relativePath, manifest, conditions);
+          // The manifest has the full name of a file, and the import often leaves out `.js`
+          const direct = applyManifestRemappings(relativePath, manifest, conditions);
+          let finalUrl = direct.matchedField ? resolvedUrl : await toFileUrl(resolvedUrl, StateContext);
+          const { path: remappedRelPath, excluded, matchedField } = direct.matchedField
+            ? direct
+            : applyManifestRemappings(toPackageRelative(finalUrl, packageBaseUrl) ?? relativePath, manifest, conditions);
 
           if (excluded) {
             return buildExclusionResult(
@@ -430,14 +467,13 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           }
 
           // If remapped, reconstruct the URL.
-          let finalUrl = resolvedUrl;
-          if (remappedRelPath !== relativePath) {
-            finalUrl = packageBaseUrl + remappedRelPath.replace(/^\.\//, '');
+          if (matchedField) {
+            finalUrl = await toFileUrl(packageBaseUrl + remappedRelPath.replace(/^\.\//, ''), StateContext);
           }
 
           // ── sideEffects computation ───────────────────────────
           const packageId = packageIdFrom(manifest);
-          const effectiveRelPath = remappedRelPath || relativePath;
+          const effectiveRelPath = toPackageRelative(finalUrl, packageBaseUrl) ?? (remappedRelPath || relativePath);
           const sideEffects = computeEsbuildSideEffects(
             manifest,
             '/' + effectiveRelPath.replace(/^\.\//, ''),
@@ -490,7 +526,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           const loader = (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
             inferLoader(args.path, undefined, content);
           return {
-            ...prepare(args.path, processedContent, loader, syntax),
+            ...prepare(args.path, processedContent, loader, options),
             resolveDir: dirname(args.path),
             pluginData: Object.assign({}, args.pluginData, {
               importer: args.path,
@@ -560,7 +596,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: S
           }
 
           return {
-            ...prepare(url, processedContent, inferLoader(url, contentType, content), syntax),
+            ...prepare(url, processedContent, inferLoader(url, contentType, content), options),
             // CRITICAL: Pass the final URL (after redirects) in pluginData.
             // This is used as the base for resolving relative imports.
             pluginData: Object.assign({}, args.pluginData, { url }),

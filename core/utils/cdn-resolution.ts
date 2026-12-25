@@ -332,21 +332,6 @@ export function resolveLegacy(
         fields: legacyFields,
       });
 
-      // Case: browser field is `false` - module excluded
-      // IMPORTANT: Only treat this as browser exclusion if the manifest
-      // actually has a "browser" field. When no fields match at all
-      // (e.g. empty manifest), legacy() also returns falsy — that's NOT
-      // a browser exclusion, it just means "nothing found yet".
-      if (!withBrowser) {
-        const hasBrowserField = "browser" in manifest && manifest.browser !== undefined;
-        if (hasBrowserField) {
-          result.excluded = true;
-          result.exclusionReason = "field-remapping";
-          return result;
-        }
-        // No browser field in manifest → fall through to Step 2
-      }
-
       // Case: browser field is a string - direct entry point
       if (typeof withBrowser === "string") {
         result.entryPoint = withBrowser;
@@ -363,16 +348,7 @@ export function resolveLegacy(
       // THIS IS THE CRITICAL FIX
       // The object is NOT entry points - it's a remapping table
       if (typeof withBrowser === "object" && withBrowser !== null) {
-        const values = Object.values(withBrowser);
-        const allFalse = values.length > 0 && values.every(v => v === false);
-
-        if (allFalse) {
-          // Package has no browser support
-          result.excluded = true;
-          result.exclusionReason = "field-remapping";
-          return result;
-        }
-
+        // `{ "fs": false }` leaves out one import, and not the package. Many packages have only such entries.
         // Store remappings for later application
         result.pathRemappings = withBrowser as PathRemappings;
         // Fall through to get actual entry point from non-browser fields
@@ -398,6 +374,10 @@ export function resolveLegacy(
         const validEntry = Object.entries(entryPoint).find(([, v]) => v && typeof v === "string");
         result.entryPoint = validEntry ? (validEntry[1] as string) : null;
       }
+    }
+
+    if (result.entryPoint && applyPathRemapping(result.entryPoint, result.pathRemappings) === false) {
+      return { ...result, entryPoint: null, excluded: true, exclusionReason: "field-remapping" };
     }
 
     // Step 3: Fallback to unpkg/bin (runs when Step 2 found nothing)

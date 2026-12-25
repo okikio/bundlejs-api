@@ -266,6 +266,8 @@ export function getEndingVariants(path: string): string[] {
     return [""];
   }
 
+  // A URL that ends with a slash is a folder. unpkg answers it with a page that lists the files.
+  if (path.endsWith("/")) return FileEndings.filter(Boolean).map((extension) => `index${extension}`);
   return AllEndingVariants;
 }
 
@@ -331,6 +333,10 @@ export async function determineExtension<T>(
         return { url, contentType };
       } else {
         const { url, contentType, content } = await fetchPkg(testUrl, { cacheMode: 'normal', signal: abort?.signal, scope, cache });
+        // A CDN can also send that page for a folder without a slash
+        if (contentType?.startsWith("text/html") && !/\.html?$/iu.test(new URL(testUrl).pathname)) {
+          throw new Error(`${testUrl} is a web page, and not a module.`);
+        }
         return { url, contentType, content };
       }
     } catch (e) {
@@ -350,6 +356,18 @@ export async function determineExtension<T>(
 
   // TypeScript: unreachable, but needed for type safety
   throw new Error(`[determineExtension] Failed to resolve ${path}`);
+}
+
+/**
+ * Find the real URL of a file in a package, for an import such as `./lib/stream` or `./`.
+ *
+ * Without it, `./stream` and `./stream.js` are two modules. The bundle then has the file twice, and an `instanceof`
+ * between the two copies fails. The download is not extra work, because the build reads it from the cache.
+ */
+export async function toFileUrl<T>(url: string, StateContext: Context<LocalState<T>>): Promise<string> {
+  if (hasRecognizedExplicitExtension(url)) return url;
+  // A file that does not exist is an error for the step that loads it, which has the better message
+  return await determineExtension(url, { headersOnly: false, StateContext }).then((found) => found.url, () => url);
 }
 
 // ============================================================================

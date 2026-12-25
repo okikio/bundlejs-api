@@ -4,6 +4,7 @@ import type { TransformConfig } from "../transform.ts";
 import { BUILD_CONFIG } from "../build.ts";
 import { TRANSFORM_CONFIG } from "../transform.ts";
 
+import { RUNTIMES } from "../utils/runtimes.ts";
 import { deepMerge } from "@bundle/utils/deep-object";
 
 /**
@@ -19,9 +20,18 @@ export function createConfig<T extends "transform" | "build" | "context", O exte
   if (type === "transform") {
     return deepMerge<TransformConfig>(structuredClone(TRANSFORM_CONFIG), opts as TransformConfig, { arrays: "replace" });
   } else {
-    return deepMerge<BuildConfig>(structuredClone(BUILD_CONFIG), withoutUndefined(opts as BuildConfig), { arrays: "replace" });
+    const config = withoutUndefined(opts as BuildConfig);
+    return deepMerge<BuildConfig>(deepMerge(structuredClone(BUILD_CONFIG), toRuntime(config)), config, { arrays: "replace" });
   }
 }
+
+/** What the runtime decides. The caller can still replace each part. */
+function toRuntime({ runtime }: BuildConfig): BuildConfig {
+  if (!runtime) return {};
+  const { platform, ...resolve } = RUNTIMES[runtime].resolve;
+  return { resolve, esbuild: { platform } };
+}
+
 /** An option that is `undefined` means the default, so it must not replace one. */
 function withoutUndefined({ esbuild, ...options }: BuildConfig = {}): BuildConfig {
   const defined = <Value extends object>(value: Value) =>
