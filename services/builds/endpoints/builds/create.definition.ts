@@ -67,8 +67,8 @@ const CompilerSchema = schema.object({
   options: schema.optional(schema.json()),
   /** How to read the result. With it, no other compiler reads the file. */
   loader: schema.optional(schema.oneOf(["js", "jsx", "ts", "tsx", "css", "local-css", "json", "text"])),
-  /** Let the compiler run the file with `load()`, for files that are code for the build. */
-  run: schema.defaults(schema.boolean(), () => false),
+  /** Let the compiler run files with `load()`: the file itself, or the files that a glob names. */
+  run: schema.defaults(schema.union([schema.boolean(), schema.string()]), () => false),
 });
 
 export const OptionsSchema = schema.object({

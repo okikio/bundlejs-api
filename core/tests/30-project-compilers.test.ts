@@ -11,7 +11,7 @@ import { build, setFile, useFileSystem } from "../mod.ts";
 import { offline, openEngines, run } from "./run.ts";
 
 describe("the files of a compiler", () => {
-  const matches = (files: string, path: string) => toFilter({ files, use: "x" }).test(path);
+  const matches = (files: string, path: string) => toFilter(files).test(path);
   it("are a glob from the root", () => {
     expect(matches("**/*.graphql", "/a/b.graphql")).toBe(true);
     expect(matches("**/*.graphql", "/b.graphql")).toBe(true);
@@ -68,6 +68,27 @@ describe("a compiler of the project", () => {
         }, { compilers: [{ files: "**/*.build.ts", use: "/run.ts", run: true, loader: "js" }] });
         expect((await run(js)).default).toBe("0,7,14");
         expect(js).not.toContain("secret");
+      });
+
+      it("runs other files, such as macros of Bun", async () => {
+        const macros = `
+          const IMPORT = /import \\{ (\\w+) \\} from "([^"]+)" with \\{ type: "macro" \\};/;
+          export default async ({ code, load }) => {
+            const [statement, name, path] = IMPORT.exec(code) ?? [];
+            if (!statement) return { code };
+            const macro = (await load(path))[name];
+            return { code: code.replace(statement, "").replace(new RegExp(name + "\\\\((.*?)\\\\)", "g"), (_, args) => JSON.stringify(macro(...JSON.parse("[" + args + "]")))) };
+          };`;
+        const sources = { "/index.tsx": `import { twice } from "/twice.macro.ts" with { type: "macro" }; export default [twice(4), twice(5)];`, "/twice.macro.ts": "export const twice = (value: number) => value * 2;", "/macros.ts": macros };
+        const { js } = await bundle(sources, { compilers: [{ files: "/index.tsx", use: "/macros.ts", run: "**/*.macro.ts" }] });
+        expect((await run(js)).default).toEqual([8, 10]);
+        expect(js).not.toContain("* 2");
+        expect(await fail(sources, { compilers: [{ files: "/index.tsx", use: "/macros.ts" }] })).toContain("`run` does not name /twice.macro.ts");
+      });
+
+      it("reads the other files of the project", async () => {
+        const { js } = await bundle({ ...page, "/list.ts": `export default ({ files }) => ({ code: "export default " + JSON.stringify(Object.keys(files).sort()) });` }, { compilers: [{ files: "**/*.shout", use: "/list.ts", loader: "js" }] });
+        expect((await run(js)).default).toEqual(["/a.shout", "/index.tsx", "/list.ts"]);
       });
 
       it("names the file of an error, and the export that is missing", async () => {

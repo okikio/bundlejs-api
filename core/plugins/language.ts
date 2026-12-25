@@ -69,7 +69,7 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
     }
   };
 
-  const filters = own.map((compiler) => [toFilter(compiler), compiler] as const);
+  const filters = own.map((compiler) => [toFilter(compiler.files), compiler] as const);
   const opened = new Map<string, Promise<StartedType>>();
 
   /** Start a compiler of the project once for this build, and stop it with the build. */
@@ -89,8 +89,8 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
   async function runOwn(path: string, code: string, matching: readonly ProjectCompilerType[]): Promise<CompileOutputType> {
     let result: CompileOutputType = { code };
     for (const compiler of matching) {
-      const { compile } = await open(toProgram(compiler, path));
-      const files = compiler.as === "rollup" ? await listFiles() : undefined;
+      const files = await listFiles();
+      const { compile } = await open(toProgram(compiler, Object.keys(files).sort()));
       const output = await compile({ path, code: result.code, files, options: (compiler.options ?? {}) as CompileInputType["options"] });
       if (typeof output?.code !== "string") throw new Error(`${compiler.use} returned no code.`);
       result = {

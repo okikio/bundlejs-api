@@ -30,7 +30,7 @@ export interface ProjectCompilerType {
   /**
    * What the import is.
    *
-   * - `compiler`: a function that gets `{ path, code, options }` and returns `{ code, css, loader, warnings }`.
+   * - `compiler`: a function that gets `{ path, code, options, files }` and returns `{ code, css, loader, warnings }`.
    * - `babel`, `babel-preset`: a plugin or a preset of Babel.
    * - `rollup`: a function that makes a plugin of Rollup, Vite or unplugin. Only its `load` and `transform` run, and
    *   `fs` has the files of the project.
@@ -46,20 +46,27 @@ export interface ProjectCompilerType {
    */
   readonly loader?: ESBUILD.Loader;
   /**
-   * Let the compiler run the file, with `await load()`. It returns the exports.
+   * Let the compiler run files of the project. `await load()` runs the file itself, and `await load(path)` another one.
+   * Both return the exports.
    *
-   * For files that are code for the build, such as the styles of vanilla-extract.
+   * `true` is for files that are code for the build, such as the styles of vanilla-extract. A glob names other files, such
+   * as the macros of Bun: `**\/*.macro.ts`.
    */
-  readonly run?: boolean;
+  readonly run?: boolean | string;
 }
 
-export const toFilter = ({ files }: ProjectCompilerType): RegExp => globToRegExp(files.replace(/^(?!\/)/u, "/"), { extended: true, globstar: true });
+export const toFilter = (glob: string): RegExp => globToRegExp(glob.replace(/^(?!\/)/u, "/"), { extended: true, globstar: true });
 
-const COMPILER = (from: string, name: string, path?: string) => `
+const COMPILER = (from: string, name: string, paths: readonly string[]) => `
 import * as given from ${JSON.stringify(from)};
 const compile = given[${JSON.stringify(name)}];
 if (typeof compile !== "function") throw new Error(${JSON.stringify(`${from} has no function with the name ${name}.`)});
-export default (input) => compile({ ...input${path ? `, load: () => import(${JSON.stringify(path)})` : ""} });`;
+const modules = { ${paths.map((path) => `${JSON.stringify(path)}: () => import(${JSON.stringify(path)})`).join(", ")} };
+const load = (path) => {
+  if (!Object.hasOwn(modules, path)) throw new Error("\`run\` does not name " + path + ".");
+  return modules[path]();
+};
+export default (input) => compile({ ...input, load: (path = input.path) => load(path) });`;
 
 /** The part of a Rollup plugin that works on one file. Vite and unplugin make plugins with the same shape. */
 const ROLLUP = (from: string, name: string) => `
@@ -101,8 +108,8 @@ export default async ({ path, code, options, files }) => {
   return { code, warnings };
 };`;
 
-/** Write the module that runs a compiler of the project. `path` is the file, if the compiler may run it. */
-export function toProgram({ use, as = "compiler", name = "default", run = false }: ProjectCompilerType, path: string): string {
+/** Write the module that runs a compiler of the project. `paths` has all files of the project. */
+export function toProgram({ files, use, as = "compiler", name = "default", run = false }: ProjectCompilerType, paths: readonly string[]): string {
   switch (as) {
     case "babel":
       return toBabel(use);
@@ -111,6 +118,6 @@ export function toProgram({ use, as = "compiler", name = "default", run = false 
     case "rollup":
       return ROLLUP(use, name);
     case "compiler":
-      return COMPILER(use, name, run ? path : undefined);
+      return COMPILER(use, name, run === false ? [] : paths.filter((path) => toFilter(run === true ? files : run).test(path)));
   }
 }

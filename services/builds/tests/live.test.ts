@@ -120,6 +120,30 @@ const PROJECTS: Record<string, { files: Record<string, string>; options?: object
     },
     options: { compilers: [{ files: "**/*.css.ts", use: "/tools/styles.ts", loader: "js", run: true }] }, css: /\{color:red\}/u,
   },
+  "Panda CSS, with a compiler that reads the whole project": {
+    files: {
+      "/index.tsx": `import { css } from "./styled-system/css"; import "./panda.css"; export default css({ color: "red.500" });`,
+      "/styled-system/css.ts": `export const css = (styles: object) => Object.keys(styles).join();`,
+      "/panda.css": "@layer utilities;",
+      "/tools/panda.ts": `
+        import { mergeConfigs } from "@pandacss/config@1/merge";
+        import { Generator } from "@pandacss/generator@1";
+        import { Project } from "@pandacss/parser@1";
+        import { preset as base } from "@pandacss/preset-base@1";
+        import { preset as panda } from "@pandacss/preset-panda@1";
+        export default ({ files }) => {
+          const config = { ...mergeConfigs([{ outdir: "styled-system" }, panda, base]), cwd: "/" };
+          const context = new Generator({ config, hooks: {}, dependencies: [], path: "/panda.config.ts", serialized: "", deserialize: () => config, tsconfig: {} });
+          const paths = Object.keys(files).filter((path) => path.endsWith(".tsx"));
+          const project = new Project({ useInMemoryFileSystem: true, getFiles: () => paths, readFile: (path) => files[path], hooks: {}, parserOptions: { ...context.parserOptions, join: (...parts) => parts.join("/") } });
+          for (const path of paths) project.parseSourceFile(path, context.parserOptions.encoder);
+          const sheet = context.createSheet();
+          context.appendParserCss(sheet);
+          return { code: context.getCss(sheet) };
+        };`,
+    },
+    options: { compilers: [{ files: "/panda.css", use: "/tools/panda.ts", loader: "css" }] }, css: /color:var\(--colors-red-500\)/u,
+  },
   "Emotion, with a plugin of Babel": {
     files: { "/index.tsx": `import { css } from "@emotion/css"; export const box = css\`color: red;\`;` },
     options: { external: ["@emotion/css"], compilers: [{ files: "**/*.tsx", use: "@emotion/babel-plugin", as: "babel", options: { autoLabel: "always", labelFormat: "mine-[local]" } }] }, js: /mine-box/u,
