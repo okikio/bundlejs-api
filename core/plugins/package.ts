@@ -97,6 +97,8 @@ import { VIRTUAL_FILESYSTEM_NAMESPACE, resolveVfsPath } from './fs.ts';
 import { HTTP_NAMESPACE, determineExtension, fetchAssets } from './http.ts';
 import { EXCLUDED_MODULE_NAMESPACE } from './external.ts';
 import { RESOLVE_EXTENSIONS, inferLoader } from '../utils/loader.ts';
+import { prepare } from '../utils/prepare.ts';
+import type { SyntaxOptions } from '../utils/syntax.ts';
 import { dispatchEvent, LOGGER_INFO, LOGGER_WARN } from '../configs/events.ts';
 
 /** Package Plugin namespace (for identification; the plugin itself resolves into VFS/HTTP namespaces). */
@@ -265,7 +267,7 @@ export function buildExclusionResult(
  *   sideEffects: false }                                // ← computed
  * ```
  */
-export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
+export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, syntax: SyntaxOptions = { defer: false }): Plugin {
   const { config: LocalConfig, effectiveResolveOpts, sideEffectsMatchersCache } =
     createPluginContext(StateContext);
 
@@ -484,11 +486,11 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
             dispatchEvent(LOGGER_INFO, `Stripped Flow types from ${args.path}`);
           }
 
+          // The caller can name the loader for an extension, as with the `loader` option of esbuild.
+          const loader = (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
+            inferLoader(args.path, undefined, content);
           return {
-            contents: processedContent,
-            // The caller can name the loader for an extension, as with the `loader` option of esbuild.
-            loader: (LocalConfig.esbuild?.loader as Record<string, ESBUILD.Loader> | undefined)?.[extname(args.path)] ??
-              inferLoader(args.path, undefined, content),
+            ...prepare(args.path, processedContent, loader, syntax),
             resolveDir: dirname(args.path),
             pluginData: Object.assign({}, args.pluginData, {
               importer: args.path,
@@ -558,8 +560,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>): Plugin {
           }
 
           return {
-            contents: processedContent,
-            loader: inferLoader(url, contentType, content),
+            ...prepare(url, processedContent, inferLoader(url, contentType, content), syntax),
             // CRITICAL: Pass the final URL (after redirects) in pluginData.
             // This is used as the base for resolving relative imports.
             pluginData: Object.assign({}, args.pluginData, { url }),

@@ -31,11 +31,13 @@ export function toRolldown(options: BuildInputType): { input: InputOptions; outp
       platform,
       external: options.external,
       treeshake: options.treeShaking ?? true,
-      transform: { define, target, jsx: toJsx(options) },
+      transform: { define, target: toTarget(target), jsx: toJsx(options) },
       experimental: {
         // Load only the re-exported modules that the build uses. `{ debounce }`
         // from lodash-es needs 19 files in place of 644.
         lazyBarrel: true,
+        // Tell our plugins about `with { type: "bytes" }`
+        importAttributes: true,
       },
       logLevel: "silent",
     },
@@ -52,6 +54,13 @@ export function toRolldown(options: BuildInputType): { input: InputOptions; outp
       entryFileNames: "[name].js",
     },
   };
+}
+
+/** No runtime has decorators, and `esnext` would leave them in the output. The newest year does not. */
+const NEWEST = "es2026";
+function toTarget(target: BuildInputType["target"] = NEWEST): string | string[] {
+  const known = (name: string) => name === "esnext" ? NEWEST : name;
+  return typeof target === "string" ? known(target) : target.map(known);
 }
 
 function toInput(entries: BuildInputType["entryPoints"]): InputOptions["input"] {

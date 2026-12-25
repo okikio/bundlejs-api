@@ -43,12 +43,13 @@ export class Rolldown implements Engine {
   readonly name = "rolldown";
   readonly version: string;
   readonly #rolldown: RolldownModule["rolldown"];
-  readonly #css: Engine | undefined;
+  readonly css: Engine | undefined;
+  readonly defer = true;
 
   /** `css` bundles the CSS files. The host owns it. Without it, a package with CSS fails. */
   constructor({ rolldown, VERSION }: RolldownModule, { css }: { css?: Engine } = {}) {
     this.version = VERSION;
-    this.#css = css;
+    this.css = css;
     this.#rolldown = rolldown;
   }
 
@@ -56,7 +57,7 @@ export class Rolldown implements Engine {
     const { input: inputOptions, output: outputOptions } = toRolldown(input);
     const chain = await Chain.open(input.plugins, input);
     const graph = new Map<string, ModuleInfo>();
-    const styles = new Styles(chain, input, this.#css);
+    const styles = new Styles(chain, input, this.css);
     try {
       const bundle = await this.#rolldown({ ...inputOptions, cwd: "/", plugins: [adapt(chain, styles, input.alias ?? {}, input.metafile ? graph : undefined)] });
       try {
@@ -112,7 +113,7 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
   return {
     name: "bundlejs",
     ...graph ? { moduleParsed: (info) => void graph.set(info.id, info) } : {},
-    async resolveId(path, importerId, { isEntry, kind }) {
+    async resolveId(path, importerId, { isEntry, kind, attributes }) {
       const inline = readData(path);
       if (inline) {
         data.set(path, inline);
@@ -126,6 +127,7 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
         resolveDir: importer?.resolveDir ?? "/",
         pluginData: importer?.pluginData,
         kind: isEntry ? "entry-point" : kind as ESBUILD.ImportKind,
+        with: attributes,
       });
       if (found.errors.length) return fail(found.errors);
       if (found.external) return { id: found.path, external: true };
@@ -138,6 +140,8 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
     },
 
     async load(id) {
+      // rolldown adds the attributes to the ID that it gets from `resolveId`
+      id = id.replace(/\?attributes=.*$/u, "");
       const module = modules.get(id);
       const loaded = module && (data.get(id) ?? await chain.load(module));
       if (!loaded) return;
@@ -159,6 +163,8 @@ function adapt(chain: Chain, styles: Styles, alias: Record<string, string>, grap
         // rolldown takes source as text, which would damage these bytes.
         case "dataurl":
           return toModule(`data:${contentType(extname(module.path)) ?? "application/octet-stream"};base64,${encodeBase64(toBytes(contents))}`);
+        case "binary":
+          return { code: `export default /* @__PURE__ */ Uint8Array.from(atob("${encodeBase64(toBytes(contents))}"), (char) => char.charCodeAt(0));`, moduleType: "js" };
         case "base64":
           return toModule(encodeBase64(toBytes(contents)));
         default: {

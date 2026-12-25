@@ -52,6 +52,16 @@ export async function resolveVfsPath<T>(
 	if (await fileExists(fs, candidate))
 		return candidate;
 
+	// TypeScript code writes `./a.js` for the file `./a.ts`, because that is its name after the build.
+	const compiled = /\.([cm]?)js(x?)$/u.exec(candidate);
+	if (compiled) {
+		const [ending, kind, jsx] = compiled;
+		for (const ext of kind ? [`.${kind}ts`] : jsx ? [".tsx"] : [".ts", ".tsx"]) {
+			const source = candidate.slice(0, -ending.length) + ext;
+			if (await fileExists(fs, source)) return source;
+		}
+	}
+
 	// 2) Extension probing.
 	//
 	// Historically this only probed truly extensionless imports (e.g. "./foo"

@@ -19,6 +19,12 @@ export function createConfig<T extends "transform" | "build" | "context", O exte
   if (type === "transform") {
     return deepMerge<TransformConfig>(structuredClone(TRANSFORM_CONFIG), opts as TransformConfig, { arrays: "replace" });
   } else {
-    return deepMerge<BuildConfig>(structuredClone(BUILD_CONFIG), opts as BuildConfig, { arrays: "replace" });
+    return deepMerge<BuildConfig>(structuredClone(BUILD_CONFIG), withoutUndefined(opts as BuildConfig), { arrays: "replace" });
   }
+}
+/** An option that is `undefined` means the default, so it must not replace one. */
+function withoutUndefined({ esbuild, ...options }: BuildConfig = {}): BuildConfig {
+  const defined = <Value extends object>(value: Value) =>
+    Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as Value;
+  return { ...defined(options), ...esbuild ? { esbuild: defined(esbuild) } : {} };
 }
