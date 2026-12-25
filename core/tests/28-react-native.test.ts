@@ -2,6 +2,7 @@
 import { afterAll, describe, it } from "@std/testing/bdd";
 import { expect } from "@std/expect";
 import { flow } from "../languages/flow.ts";
+import { readSize } from "../utils/image.ts";
 import { bundle, openEngines, run } from "./run.ts";
 
 describe("a file with the types of Flow", () => {
@@ -27,6 +28,24 @@ describe("a file with the types of Flow", () => {
   });
 });
 
+describe("size of an image", () => {
+  const read = (base64: string) => readSize(Uint8Array.from(atob(base64), (text) => text.charCodeAt(0)));
+  for (const [type, base64] of Object.entries({
+    "PNG": "iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAIAAADUVFKvAAAAEUlEQVR4XmP8z4ACmFC5GHwAL5EBBSXqx9wAAAAASUVORK5CYII=",
+    "GIF": "R0lGODdhBQADAIEAAP8AAAAAAAAAAAAAACwAAAAABQADAAAICAABCBxIsGBAADs=",
+    "JPEG": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAADAAUDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBtFFFI0P/Z",
+    "WebP": "UklGRjIAAABXRUJQVlA4ICYAAABwAQCdASoFAAMADMDOJaACdAFAAAD+3FHSXS5Df6u/O36ntgAAAA==",
+    "WebP without loss": "UklGRhwAAABXRUJQVlA4TA8AAAAvBIAAAAcQ/Y/+ByKi/wEA",
+    "WebP with alpha": "UklGRlYAAABXRUJQVlA4WAoAAAAQAAAABAAAAgAAQUxQSAoAAAABB1CyiAhERP8DVlA4ICYAAABwAQCdASoFAAMADMDOJaACdAFAAAD+3FHSXS5Df6u/O36ntgAAAA==",
+  })) {
+    it(type, () => expect(read(base64)).toEqual({ width: 5, height: 3 }));
+  }
+  it("is absent for a file that ends too early, or is something else", () => {
+    expect(readSize(new Uint8Array([0xff, 0xd8, 0xff]))).toBeUndefined();
+    expect(readSize(new TextEncoder().encode("this is a text and not an image"))).toBeUndefined();
+  });
+});
+
 describe("react-native", () => {
   const { engines, close } = openEngines();
   afterAll(close);
@@ -47,6 +66,14 @@ describe("react-native", () => {
       it("a `.js` file can have JSX", async () => {
         const { js } = await bundle(engine, { "/index.tsx": `export { default } from "./view";`, "/view.js": `export default <view-check />;` }, { runtime: "react-native", esbuild: { external: ["react"] } });
         expect(js).toContain("react/jsx-runtime");
+      });
+      it("an image is a source with its size", async () => {
+        const image = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAUAAAADCAIAAADUVFKvAAAAEUlEQVR4XmP8z4ACmFC5GHwAL5EBBSXqx9wAAAAASUVORK5CYII="), (text) => text.charCodeAt(0));
+        const sources = { "/index.tsx": `import logo from "./a.png"; export default [logo, require("./a.png")];`, "/a.png": image };
+        const { default: [logo, same] } = await run((await bundle(engine, sources, { runtime: "react-native" })).js) as { default: { uri: string }[] };
+        expect(logo).toMatchObject({ width: 5, height: 3 });
+        expect(logo!.uri).toMatch(/^data:image\/png;base64,iVBOR/u);
+        expect(same).toBe(logo);
       });
       it("keeps a CommonJS file behind `export *`", async () => {
         const { js } = await bundle(engine, { "/index.tsx": `export * from "./c.cjs";`, "/c.cjs": `exports.name = "still here";` });

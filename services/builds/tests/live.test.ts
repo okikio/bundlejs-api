@@ -96,6 +96,19 @@ const PROJECTS: Record<string, { files: Record<string, string>; options?: object
   MDX: { files: { "/index.tsx": `export { default } from "./page.mdx";`, "/page.mdx": "# Title\n\n<b>text</b>" }, options: { jsx: "automatic" }, js: /Title/u },
   Astro: { files: { "/index.tsx": `export { default } from "./Page.astro";`, "/Page.astro": `---\nconst title: string = "Title";\n---\n<b>{title}</b><style>b { color: red }</style>` }, options: { runtime: "node" }, js: /Title/u, css: /color:red/u },
   "Bootstrap, from Sass": { files: { "/index.tsx": `import "./style.scss";`, "/style.scss": `$primary: #123456; @import "bootstrap/scss/bootstrap";` }, css: /#123456/u },
+  "Vue, with a CSS module": {
+    files: { "/index.tsx": `export { default } from "./A.vue";`, "/A.vue": `<script setup lang="ts">const x: number = 1;</script><template><b :class="$style.big">{{ x }}</b></template><style module>.big { color: red }</style>` },
+    options: { external: ["vue"] }, js: /\$style:\{big:[`"']big_\w+/u, css: /\.big_\w+\{color:red\}/u,
+  },
+  "Tailwind, with a plugin and a file of the project": {
+    files: {
+      "/index.tsx": `import "./a.css"; export const names = "prose tall-3 text-brand";`,
+      "/a.css": `@import "tailwindcss"; @plugin "@tailwindcss/typography"; @plugin "./tall.ts"; @config "./tailwind.config.ts";`,
+      "/tall.ts": `import plugin from "tailwindcss/plugin"; export default plugin(({ matchUtilities }) => matchUtilities({ tall: (value) => ({ height: value + "px" }) }, { values: { 3: "300" } }));`,
+      "/tailwind.config.ts": `export default { theme: { extend: { colors: { brand: "#123456" } } } };`,
+    },
+    options: {}, css: /(?=[\s\S]*\.prose)(?=[\s\S]*\.tall-3\{height:300px\})(?=[\s\S]*#123456)/u,
+  },
   "React Compiler": {
     files: { "/index.tsx": `import { useState } from "react"; export function Counter({ name }: { name: string }) { const [count, set] = useState(0); return <b onClick={() => set(count + 1)}>{name}{count}</b>; }` },
     options: { reactCompiler: true, external: ["react"] }, js: /react\/compiler-runtime/u,

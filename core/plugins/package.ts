@@ -314,7 +314,7 @@ export function PackagePlugin<T>(StateContext: Context<LocalState<T>>, languages
     createPluginContext(StateContext);
 
   const hasNode = LocalConfig.runtime && ["node", "bun", "electron"].includes(LocalConfig.runtime);
-  const options = { ...syntax, shim: Boolean(LocalConfig.polyfill && hasNode) };
+  const options = { ...syntax, shim: Boolean(LocalConfig.polyfill && hasNode), native: LocalConfig.runtime?.startsWith("react-native") };
 
   return {
     name: PACKAGE_NAMESPACE,

@@ -44,6 +44,7 @@ export function listPackages(files: Readonly<Record<string, string>>, { external
     const type = /\.(\w+)$/u.exec(path)?.[1] ?? "";
     if (RUNTIMES[type]) found.add(RUNTIMES[type]);
     if (type === "css" && /@import\s+["']tailwindcss|@tailwind\s/u.test(text)) found.add("tailwindcss");
+    if (type === "css") for (const { groups } of text.matchAll(/@plugin\s+["'](?<name>[^."'\/][^"']*)["']/gu)) found.add(groups!.name!);
     if (/^(?:[cm]?[jt]sx?|svelte|vue|astro|mdx?|tsrx)$/u.test(type)) for (const name of imports(text, external)) found.add(name);
     if (/^[jt]sx$/u.test(type) && /^(?:solid-js|@solidjs\/web)(?:@|$)/u.test(jsxImportSource)) found.add(jsxImportSource);
   }

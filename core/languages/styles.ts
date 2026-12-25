@@ -30,19 +30,29 @@ export default async ({ path, code, files }) => {
   return { code: (await less.render(code, { filename: path, javascriptEnabled: false })).css };
 };`;
 
-const toTailwind = (version: string) => `
+/** `@plugin "x"` and `@config "./x"`: the code that a style of Tailwind loads. */
+const MODULE = /@(?:plugin|config)\s+["'](?<name>[^"']+)["']/gu;
+
+/** `names` has each module as the style names it, and what to import for it. */
+const toTailwind = (version: string, names: ReadonlyMap<string, string>) => `
 import { compile } from "tailwindcss@${version}";
+${[...names.values()].map((from, index) => `import * as module${index} from ${JSON.stringify(from)};`).join("\n")}
+const modules = { ${[...names.keys()].map((name, index) => `${JSON.stringify(name)}: module${index}`).join(", ")} };
+const unwrap = (value) => typeof value === "object" && value !== null && "default" in value ? unwrap(value.default) : value;
 export default async ({ code, files, options: { candidates } }) => {
   const { build } = await compile(code, { loadStylesheet: async (id, base) => {
     if (!(id in files)) throw new Error(id + " does not exist");
     return { path: id, base, content: files[id] };
+  }, loadModule: async (id, base) => {
+    if (!(id in modules)) throw new Error(id + " is not in the first style file");
+    return { path: id, base, module: unwrap(modules[id]) };
   } });
   return { code: build(candidates) };
 };`;
 
 const IMPORT = /@(?:use|forward|import)\s+(?:\([^)]*\)\s*)?(?:url\(\s*)?["'](?<specifier>[^"']+)["']/gu;
 
-/** Sass finds \`a\` as \`a.scss\`, as the partial \`_a.scss\`, or as the index of a folder. */
+/** Sass finds `a` as `a.scss`, as the partial `_a.scss`, or as the index of a folder. */
 function toCandidates(extensions: readonly string[]) {
   return (specifier: string): string[] => {
     if (/^(?:sass:|https?:|data:|\/\/)/u.test(specifier)) return [];
@@ -66,12 +76,17 @@ export const styles: Language = {
         };
       case ".less":
         return { program: LESS, loader: css, options: {}, imports: { pattern: IMPORT, candidates: toCandidates([".less", ".css"]) } };
-      case ".css":
+      case ".css": {
         if (!/@import\s+(?:url\(\s*)?["']tailwindcss|@tailwind\s|@theme\b/u.test(code)) return;
+        const modules = new Map([...code.matchAll(MODULE)].map(({ groups }) => {
+          const name = groups!.name!;
+          return [name, name.startsWith(".") ? new URL(name, `file://${path}`).pathname : name];
+        }));
         return {
-          program: toTailwind(version("tailwindcss")), loader: css, options: {},
+          program: toTailwind(version("tailwindcss"), modules), loader: css, options: {}, project: modules.size > 0,
           imports: { pattern: IMPORT, candidates: (specifier) => [/^tailwindcss$/u.test(specifier) ? "tailwindcss/index.css" : /^tailwindcss\/[\w-]+$/u.test(specifier) ? `${specifier}.css` : specifier] },
         };
+      }
     }
   },
 };
