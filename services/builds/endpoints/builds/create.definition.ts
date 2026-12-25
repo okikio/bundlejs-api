@@ -53,6 +53,24 @@ const PackageSchema = schema.object({
 });
 
 /** The only defaults of `/v1`. To change one, make a new API version, because it changes the size of every build. */
+/** `/src/App.svelte`. No `..`, because each file has one name. */
+const PathSchema = schema.string({ pattern: /^(?:\/(?!\.\.?(?:\/|$))[\w@.[\]()+ -]+)+$/u, maxLength: 300 });
+
+/** A compiler that the project brings: a package, or a file of the project. */
+const CompilerSchema = schema.object({
+  /** Which files it reads, as a glob from the root: `**\/*.graphql`. */
+  files: schema.string({ minLength: 1, maxLength: 300 }),
+  use: schema.union([PathSchema, SpecifierSchema]),
+  /** What `use` has: a function, or a plugin that exists already. */
+  as: schema.defaults(schema.oneOf(["compiler", "babel", "babel-preset", "rollup"]), () => "compiler" as const),
+  name: schema.defaults(NameSchema, () => "default"),
+  options: schema.optional(schema.json()),
+  /** How to read the result. With it, no other compiler reads the file. */
+  loader: schema.optional(schema.oneOf(["js", "jsx", "ts", "tsx", "css", "local-css", "json", "text"])),
+  /** Let the compiler run files with `load()`: the file itself, or the files that a glob names. */
+  run: schema.defaults(schema.union([schema.boolean(), schema.string()]), () => false),
+});
+
 export const OptionsSchema = schema.object({
   engine: schema.defaults(EngineNameSchema, () => "rolldown"),
   format: schema.defaults(schema.oneOf(["esm", "cjs", "iife"]), () => "esm" as const),
@@ -86,12 +104,13 @@ export const OptionsSchema = schema.object({
   compression: schema.defaults(schema.oneOf(["gzip", "brotli", "zstd", "lz4"]), () => "gzip" as const),
   /** How hard to compress, for brotli (default 6) and zstd (default 3). gzip and lz4 have one level. */
   quality: schema.optional(schema.number({ integer: true, minimum: 1, maximum: 11 })),
+  /** Let React Compiler change the components. */
+  reactCompiler: schema.defaults(schema.boolean(), () => false),
+  /** Compilers of your own, in the order in which they run. A server can refuse them. */
+  compilers: schema.defaults(schema.array(CompilerSchema, { maxLength: 10 }), () => []),
 });
 
 const AllOptionsSchema = schema.defaults(OptionsSchema, () => ({}));
-
-/** `/src/App.svelte`. No `..`, because each file has one name. */
-const PathSchema = schema.string({ pattern: /^(?:\/(?!\.\.?(?:\/|$))[\w@.[\]()+ -]+)+$/u, maxLength: 300 });
 
 /** Packages, source code, or files. Never two of them, because the build would have to ignore one. */
 export const RequestSchema = schema.union([

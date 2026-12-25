@@ -6,6 +6,7 @@ import type { FullPackageVersion, PackageJson } from "@bundle/utils/types";
 import type { record } from "./context/context.ts";
 import type { IFileSystem } from "./utils/filesystem.ts";
 import type { TarballState } from "./plugins/tar.ts";
+import type { ProjectCompilerType } from "./languages/project.ts";
 import type { RuntimeName } from "./utils/runtimes.ts";
 import type { ResolverConditionInputs } from "../utils/resolve-conditions.ts";
 import type { SideEffectsMatchers } from "./utils/side-effects.ts";
@@ -164,6 +165,13 @@ export interface BuildConfig extends CommonConfigOptions {
    * share one copy of React. A dependency that needs another version still gets its own.
    */
   installed?: Readonly<Record<string, string>>,
+
+  /** Compilers that the project brings, in the order in which they run. They run before the ones of bundlejs. */
+  compilers?: readonly ProjectCompilerType[],
+
+  /** Let React Compiler change the components, so that they render less often. */
+  reactCompiler?: boolean,
+
 
   /**
    * Replace the built-in modules and globals of Node that the runtime does not have

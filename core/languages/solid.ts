@@ -1,17 +1,6 @@
 import type { FileType, Language, ProjectType, TaskType } from "./language.ts";
+import { toBabel } from "./babel.ts";
 import { extensionOf } from "./language.ts";
-
-/** Solid compiles JSX to templates, and has no `createElement`. The syntax of TypeScript stays, for the engine. */
-const toProgram = (plugin: string, kind: "plugins" | "presets") => `
-import { transform } from "@babel/standalone@7";
-import plugin from "${plugin}";
-export default ({ path, code, options }) => {
-  const result = transform(code, {
-    filename: path, babelrc: false, configFile: false, ${kind}: [[plugin, options]], parserOpts: { plugins: ["jsx", "typescript"] },
-  });
-  // A \`.tsrx\` file can have a style with a scope
-  return { code: result.code, css: result.metadata?.css };
-};`;
 
 const ONE = /["'](solid-js(?:@[^/"']+)?)\/(?:web|h)["']/u;
 const TWO = /["'](@solidjs\/web(?:@[^/"']+)?)["']/u;
@@ -36,6 +25,7 @@ function findModule(code: string, { jsxImportSource = "", version }: ProjectType
   return isOne ? `solid-js${range ? `@${range}` : ""}/web` : `@solidjs/web${range ? `@${range}` : ""}`;
 }
 
+/** Solid compiles JSX to templates, and has no `createElement`. */
 export const solid: Language = {
   name: "solid",
   match({ path, code }: FileType, project): TaskType | undefined {
@@ -47,7 +37,7 @@ export const solid: Language = {
 
     const options = { generate: project.server ? "ssr" : "dom", hydratable: project.server, moduleName };
     return {
-      program: moduleName.startsWith("@") ? toProgram("@solidjs/babel-plugin@2", "plugins") : toProgram("babel-preset-solid@1", "presets"),
+      program: moduleName.startsWith("@") ? toBabel("@solidjs/babel-plugin@2") : toBabel("babel-preset-solid@1", "presets"),
       options,
       loader: "ts",
     };

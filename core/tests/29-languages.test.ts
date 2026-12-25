@@ -4,9 +4,10 @@ import { expect } from "@std/expect";
 import type { CompileInputType, FileType, ProjectType } from "../languages/language.ts";
 import type { Compilers } from "../languages/compilers.ts";
 import { astro } from "../languages/astro.ts";
+import { reactCompiler, vueJsx } from "../languages/jsx.ts";
 import { solid } from "../languages/solid.ts";
 import { svelte } from "../languages/svelte.ts";
-import { startInWorker } from "../languages/worker.ts";
+import { inWorker } from "../languages/worker.ts";
 import { build, setFile, useFileSystem } from "../mod.ts";
 import { offline, openEngines, run } from "./run.ts";
 
@@ -36,6 +37,16 @@ describe("the choice of a compiler", () => {
   it("Svelte renders text on a server, and reads modules", () => {
     expect(svelte.match(file("/A.svelte"), project({}, { server: true }))?.options).toEqual({ isModule: false, isTypeScript: false, generate: "server" });
     expect(svelte.match(file("/a.svelte.ts"), project())?.options).toEqual({ isModule: true, isTypeScript: true, generate: "client" });
+  });
+  it("React Compiler only runs when the project asks for it, and fits the version of React", () => {
+    const code = `import { useState } from "react@18";`;
+    expect(reactCompiler.match(file("/a.tsx", code), project())).toBeUndefined();
+    expect(reactCompiler.match(file("/a.tsx", code), project({}, { reactCompiler: true }))?.options.target).toBe("18");
+    expect(reactCompiler.match(file("/a.tsx"), project({ react: "19.3.1" }, { reactCompiler: true }))?.options.target).toBe("19");
+  });
+  it("Vue has JSX of its own", () => {
+    expect(vueJsx.match(file("/a.tsx", `import { ref } from "vue";`), project())?.program).toContain("@vue/babel-plugin-jsx");
+    expect(vueJsx.match(file("/a.ts", `import { ref } from "vue";`), project())).toBeUndefined();
   });
   it("Astro changed its compiler in version 7", () => {
     expect(astro.match(file("/A.astro"), project({ astro: "5.18.0" }))?.program).toContain("@astrojs/compiler@4");
@@ -99,18 +110,17 @@ describe("a compiler in a worker", () => {
   const input: CompileInputType = { path: "/a", code: "a", options: {} };
 
   it("returns the result, and the text of an error", async () => {
-    const start = startInWorker();
-    const compile = await start(`export default ({ code }) => { if (code === "bad") throw new Error("it is bad"); return { code: code + "!" }; };`);
+    const { compile } = await inWorker().start(`export default ({ code }) => { if (code === "bad") throw new Error("it is bad"); return { code: code + "!" }; };`);
     expect((await compile(input)).code).toBe("a!");
     await expect(compile({ ...input, code: "bad" })).rejects.toThrow("it is bad");
   });
   it("stops an endless loop, and then works again", async () => {
-    const compile = await startInWorker({ limit: 300 })(`export default ({ code }) => { while (code === "loop"); return { code }; };`);
+    const { compile } = await inWorker({ limit: 300 }).start(`export default ({ code }) => { while (code === "loop"); return { code }; };`);
     await expect(compile({ ...input, code: "loop" })).rejects.toThrow("300 ms");
     expect((await compile(input)).code).toBe("a");
   });
   it("has no permissions in Deno", async () => {
-    const compile = await startInWorker()(`export default () => ({ code: Deno.readTextFileSync("/etc/hostname") });`);
+    const { compile } = await inWorker().start(`export default () => ({ code: Deno.readTextFileSync("/etc/hostname") });`);
     await expect(compile(input)).rejects.toThrow(/read access|allow-read/u);
   });
 });

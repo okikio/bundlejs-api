@@ -1,12 +1,15 @@
 /** Compile the files that no engine reads: Solid, Svelte, Vue, Astro, MDX, Sass, Less and Tailwind. */
 import type { Context } from "../context/context.ts";
 import type { Plugin, PluginBuild } from "../engine/engine.ts";
-import type { Compilers } from "../languages/compilers.ts";
-import type { FileType, Language, ProjectType, TaskType } from "../languages/language.ts";
+import type { Compilers, FilesType } from "../languages/compilers.ts";
+import type { StartedType } from "../languages/start.ts";
+import type { CompileInputType, CompileOutputType, FileType, Language, ProjectType, TaskType } from "../languages/language.ts";
 import type { ESBUILD, LocalState } from "../types.ts";
 import { fromContext } from "../context/context.ts";
 import { astro } from "../languages/astro.ts";
+import { reactCompiler, vueJsx } from "../languages/jsx.ts";
 import { mdx } from "../languages/mdx.ts";
+import { type ProjectCompilerType, toFilter, toProgram } from "../languages/project.ts";
 import { solid } from "../languages/solid.ts";
 import { styles } from "../languages/styles.ts";
 import { svelte } from "../languages/svelte.ts";
@@ -16,7 +19,7 @@ import { RUNTIMES } from "../utils/runtimes.ts";
 import { determineExtension, HTTP_NAMESPACE } from "./http.ts";
 
 /** Each language that needs a compiler. The first one that knows a file compiles it. */
-const LANGUAGES: readonly Language[] = [svelte, vue, astro, mdx, styles, solid];
+const LANGUAGES: readonly Language[] = [svelte, vue, astro, mdx, styles, solid, vueJsx, reactCompiler];
 
 /** The CSS inside a component. */
 const STYLE = "language-style";
@@ -44,14 +47,19 @@ const toKey = (path: string) => path.replace(/^(https?):\/\//u, "/$1/");
 
 const toFolder = (path: string) => path.replace(/\/[^/]*$/u, "") || "/";
 
+/** A compiler that does not build rejects with a list of messages. */
+const toText = (error: unknown): string =>
+  error instanceof Error ? error.message : typeof error === "object" && error !== null && "messages" in error ? [error.messages].flat().join("\n") : String(error);
+
 const decode = (contents: string | Uint8Array) => typeof contents === "string" ? contents : new TextDecoder().decode(contents);
 
 export function createLanguages<T>(StateContext: Context<LocalState<T>>, compilers?: () => Compilers): LanguagesType {
-  const { runtime = "browser", installed = {}, esbuild } = fromContext("config", StateContext)!;
+  const { runtime = "browser", installed = {}, esbuild, reactCompiler, compilers: own = [] } = fromContext("config", StateContext)!;
   const { platform, runtime: name } = RUNTIMES[runtime].resolve;
   const project: ProjectType = {
     server: platform === "node" || name === "workerd" || name === "edge-light",
     jsxImportSource: esbuild?.jsxImportSource,
+    reactCompiler,
     version: (name) => installed[name] ?? "latest",
   };
   const find = (file: FileType): TaskType | undefined => {
@@ -60,6 +68,40 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
       if (task) return task;
     }
   };
+
+  const filters = own.map((compiler) => [toFilter(compiler.files), compiler] as const);
+  const opened = new Map<string, Promise<StartedType>>();
+
+  /** Start a compiler of the project once for this build, and stop it with the build. */
+  function open(program: string): Promise<StartedType> {
+    let compiler = opened.get(program);
+    if (!compiler) {
+      const start = compilers!().open;
+      if (!start) throw new Error("This server does not run the compilers of a project.");
+      opened.set(program, compiler = start(program, { files: fromContext("filesystem", StateContext)! as FilesType, installed }));
+      const closing = compiler;
+      fromContext("scope", StateContext)!.defer(async () => void await closing.then((it) => it[Symbol.asyncDispose](), () => {}));
+    }
+    return compiler;
+  }
+
+  /** Run the compilers of the project on a file. The next one gets the result of the one before. */
+  async function runOwn(path: string, code: string, matching: readonly ProjectCompilerType[]): Promise<CompileOutputType> {
+    let result: CompileOutputType = { code };
+    for (const compiler of matching) {
+      const files = await listFiles();
+      const { compile } = await open(toProgram(compiler, Object.keys(files).sort()));
+      const output = await compile({ path, code: result.code, files, options: (compiler.options ?? {}) as CompileInputType["options"] });
+      if (typeof output?.code !== "string") throw new Error(`${compiler.use} returned no code.`);
+      result = {
+        code: output.code,
+        css: [result.css, output.css].filter(Boolean).join("\n"),
+        loader: compiler.loader ?? output.loader ?? result.loader,
+        warnings: [...result.warnings ?? [], ...output.warnings ?? []],
+      };
+    }
+    return result;
+  }
 
   /** Where each file with a {@link URL_PREFIX} was. */
   const places: PlaceType[] = [];
@@ -121,12 +163,18 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
     return { path: found.path, namespace: found.namespace, pluginData: { ...found.pluginData, ...isWeb ? { url: found.path } : {} }, code };
   }
 
+  /** The text files of the project, without the ones from packages. */
+  async function listFiles(): Promise<Record<string, string>> {
+    const files = fromContext("filesystem", StateContext)!;
+    const paths = [...(await files.files()).keys()].filter((path) => !path.includes("__tarballs__") && !/\/bundlejs-compiler-/u.test(path));
+    const texts = await Promise.all(paths.map(async (path) => [path, await getFile(files, path, "string") as string | null] as const));
+    return Object.fromEntries(texts.filter((entry): entry is [string, string] => entry[1] !== null && !entry[1].includes("\0")));
+  }
+
   /** Words of the project that can be names of Tailwind. It ignores the ones that it does not know. */
   async function listCandidates(): Promise<string[]> {
-    const files = fromContext("filesystem", StateContext)!;
-    const paths = [...(await files.files()).keys()].filter((path) => /\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx?|html)$/u.test(path) && !path.includes("__tarballs__"));
-    const texts = await Promise.all(paths.map(async (path) => await getFile(files, path, "string") as string));
-    return [...new Set(texts.flatMap((text) => text?.match(/[^\s"'`<>{}=;]+/gu) ?? []))];
+    const texts = Object.entries(await listFiles()).filter(([path]) => /\.(?:[cm]?[jt]sx?|vue|svelte|astro|mdx?|html)$/u.test(path));
+    return [...new Set(texts.flatMap(([, text]) => text.match(/[^\s"'`<>{}=;]+/gu) ?? []))];
   }
 
   async function run(build: PluginBuild, place: PlaceType, code: string, task: TaskType) {
@@ -149,21 +197,37 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
     });
   }
 
+  async function compile(build: PluginBuild, place: PlaceType, contents: string | Uint8Array, loader: ESBUILD.Loader): Promise<CompileOutputType | undefined> {
+    // Not the files of packages, and not the program of the compiler itself
+    const matching = place.pluginData?.manifest || !place.path.startsWith("/") ? [] : filters.filter(([filter]) => filter.test(place.path)).map(([, compiler]) => compiler);
+    let code = decode(contents);
+    const first = matching.length ? await runOwn(place.path, code, matching) : undefined;
+    if (first?.loader) return first;
+    if (first) code = first.code;
+
+    const task = find({ path: place.path, code, loader });
+    if (!task) return first;
+    const isComponent = /\.(?:svelte|vue|astro)$/u.test(place.path.replace(/[?#].*$/u, ""));
+    const output = await run(build, place, isComponent ? await toCss(build, place, code) : code, task);
+    return {
+      code: output.code,
+      css: [first?.css, output.css].filter(Boolean).join("\n"),
+      loader: output.loader ?? task.loader,
+      warnings: [...first?.warnings ?? [], ...output.warnings ?? []],
+    };
+  }
+
   return {
     plugin: createStylePlugin(places),
     async load(build, place, contents, loader) {
       if (!compilers) return;
-      const code = decode(contents);
-      const task = find({ path: place.path, code, loader });
-      if (!task) return;
-
-      const isComponent = /\.(?:svelte|vue|astro)$/u.test(place.path.replace(/[?#].*$/u, ""));
-      const output = await run(build, place, isComponent ? await toCss(build, place, code) : code, task).catch((error) => {
-        throw new Error(`${place.path}: ${error instanceof Error ? error.message : error}`, { cause: error });
+      const output = await compile(build, place, contents, loader).catch((error) => {
+        throw new Error(`${place.path}: ${toText(error)}`, { cause: error });
       });
+      if (!output) return;
       return {
         contents: output.css ? `import "${STYLE_IMPORT}";\n${output.code}` : output.code,
-        loader: task.loader,
+        loader: output.loader ?? loader,
         warnings: output.warnings?.map((text) => ({ text, location: { file: place.path } })),
         ...output.css ? { pluginData: { ...place.pluginData, style: output.css, styleOf: place } } : {},
       };

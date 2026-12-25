@@ -68,7 +68,7 @@ export function RuntimePlugin<T>(StateContext: Context<LocalState<T>>): Pick<Bui
         const isNative = builtin !== undefined && name !== undefined && hasBuiltin(target, builtin);
         if (builtin !== undefined && !isNative && !external.includes(path) && !external.includes(builtin)) {
           if (!polyfill || !toPolyfill(builtin)) return { path, external: true };
-          if (toProperty(builtin)) return { path: builtin, namespace: PROPERTY };
+          if (builtin === "path" || toProperty(builtin)) return { path: builtin, namespace: PROPERTY };
           return await build.resolve(toPolyfill(builtin)!, { kind, namespace, importer, resolveDir, pluginData });
         }
         if (!isNative && !isPrivate(path)) return;
@@ -79,6 +79,8 @@ export function RuntimePlugin<T>(StateContext: Context<LocalState<T>>): Pick<Bui
       });
 
       build.onLoad({ filter: /.*/, namespace: PROPERTY }, ({ path }) => {
+        // The package has `win32: null`, and picomatch reads `win32.sep` as soon as it starts
+        if (path === "path") return { contents: `const path = require("path-browserify"); path.win32 ??= path; module.exports = path;`, loader: "js" };
         const [module, property] = toProperty(path)!;
         return { contents: `module.exports = require("node:${module}").${property};`, loader: "js" };
       });

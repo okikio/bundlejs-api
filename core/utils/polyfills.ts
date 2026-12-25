@@ -16,7 +16,6 @@ const PACKAGES: Readonly<Record<string, string>> = {
   fs: "memfs",
   http: "stream-http",
   https: "https-browserify",
-  os: "os-browserify",
   path: "path-browserify",
   "path/posix": "path-browserify",
   process: "process/browser.js",

@@ -21,8 +21,8 @@ const MAX_PLAN = 8_000_000;
 
 export async function plan(request: RequestType, engine: PlanType["engine"], cache: FetchCache): Promise<PlanType> {
   // Plain objects, because a host can send a plan to another process, and schema output has no prototype.
-  const { engine: _, external, alias, define, registries, ...rest } = request.options;
-  const options = { ...rest, external: [...external], alias: { ...alias }, define: { ...define }, registries: { ...registries } } as OptionsType;
+  const { engine: _, external, alias, define, registries, compilers, ...rest } = request.options;
+  const options = { ...rest, external: [...external], alias: { ...alias }, define: { ...define }, registries: { ...registries }, compilers: compilers.map((compiler) => ({ ...compiler })) } as OptionsType;
   const registry: RegistryConfig = { registry: options.registry, scopedRegistries: options.registries };
   const sources: Record<string, string> = "files" in request ? { ...request.files } as Record<string, string> : "source" in request ? { "/index.tsx": request.source } : {};
   const wanted = "packages" in request ? request.packages.map(({ name }) => name) : listPackages(sources, options);

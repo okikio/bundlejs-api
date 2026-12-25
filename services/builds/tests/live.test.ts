@@ -96,6 +96,62 @@ const PROJECTS: Record<string, { files: Record<string, string>; options?: object
   MDX: { files: { "/index.tsx": `export { default } from "./page.mdx";`, "/page.mdx": "# Title\n\n<b>text</b>" }, options: { jsx: "automatic" }, js: /Title/u },
   Astro: { files: { "/index.tsx": `export { default } from "./Page.astro";`, "/Page.astro": `---\nconst title: string = "Title";\n---\n<b>{title}</b><style>b { color: red }</style>` }, options: { runtime: "node" }, js: /Title/u, css: /color:red/u },
   "Bootstrap, from Sass": { files: { "/index.tsx": `import "./style.scss";`, "/style.scss": `$primary: #123456; @import "bootstrap/scss/bootstrap";` }, css: /#123456/u },
+  "React Compiler": {
+    files: { "/index.tsx": `import { useState } from "react"; export function Counter({ name }: { name: string }) { const [count, set] = useState(0); return <b onClick={() => set(count + 1)}>{name}{count}</b>; }` },
+    options: { reactCompiler: true, external: ["react"] }, js: /react\/compiler-runtime/u,
+  },
+  "JSX for Vue": { files: { "/index.tsx": `import { ref } from "vue"; export default () => <input v-model={ref("").value} />;` }, options: { external: ["vue"] }, js: /onUpdate:modelValue/u },
+  "vanilla-extract, with a compiler of the project": {
+    files: {
+      "/index.tsx": `export { box } from "./box.css.ts";`,
+      "/box.css.ts": `import { style } from "@vanilla-extract/css"; import { red } from "./colors"; export const box = style({ color: red });`,
+      "/colors.ts": `export const red = "red";`,
+      "/tools/styles.ts": `
+        import { setAdapter } from "@vanilla-extract/css/adapter";
+        import { setFileScope } from "@vanilla-extract/css/fileScope";
+        import { transformCss } from "@vanilla-extract/css/transformCss";
+        export default async ({ path, load }) => {
+          const cssObjs = [], localClassNames = [];
+          setAdapter({ appendCss: (css) => cssObjs.push(css), registerClassName: (name) => localClassNames.push(name), registerComposition() {}, markCompositionUsed() {}, onEndFileScope() {}, getIdentOption: () => "short" });
+          setFileScope(path);
+          const values = Object.entries(await load()).map(([name, value]) => "export const " + name + " = " + JSON.stringify(value) + ";");
+          return { code: values.join(""), css: transformCss({ cssObjs, localClassNames, composedClassLists: [] }).join("") };
+        };`,
+    },
+    options: { compilers: [{ files: "**/*.css.ts", use: "/tools/styles.ts", loader: "js", run: true }] }, css: /\{color:red\}/u,
+  },
+  "Panda CSS, with a compiler that reads the whole project": {
+    files: {
+      "/index.tsx": `import { css } from "./styled-system/css"; import "./panda.css"; export default css({ color: "red.500" });`,
+      "/styled-system/css.ts": `export const css = (styles: object) => Object.keys(styles).join();`,
+      "/panda.css": "@layer utilities;",
+      "/tools/panda.ts": `
+        import { mergeConfigs } from "@pandacss/config@1/merge";
+        import { Generator } from "@pandacss/generator@1";
+        import { Project } from "@pandacss/parser@1";
+        import { preset as base } from "@pandacss/preset-base@1";
+        import { preset as panda } from "@pandacss/preset-panda@1";
+        export default ({ files }) => {
+          const config = { ...mergeConfigs([{ outdir: "styled-system" }, panda, base]), cwd: "/" };
+          const context = new Generator({ config, hooks: {}, dependencies: [], path: "/panda.config.ts", serialized: "", deserialize: () => config, tsconfig: {} });
+          const paths = Object.keys(files).filter((path) => path.endsWith(".tsx"));
+          const project = new Project({ useInMemoryFileSystem: true, getFiles: () => paths, readFile: (path) => files[path], hooks: {}, parserOptions: { ...context.parserOptions, join: (...parts) => parts.join("/") } });
+          for (const path of paths) project.parseSourceFile(path, context.parserOptions.encoder);
+          const sheet = context.createSheet();
+          context.appendParserCss(sheet);
+          return { code: context.getCss(sheet) };
+        };`,
+    },
+    options: { compilers: [{ files: "/panda.css", use: "/tools/panda.ts", loader: "css" }] }, css: /color:var\(--colors-red-500\)/u,
+  },
+  "Emotion, with a plugin of Babel": {
+    files: { "/index.tsx": `import { css } from "@emotion/css"; export const box = css\`color: red;\`;` },
+    options: { external: ["@emotion/css"], compilers: [{ files: "**/*.tsx", use: "@emotion/babel-plugin", as: "babel", options: { autoLabel: "always", labelFormat: "mine-[local]" } }] }, js: /mine-box/u,
+  },
+  "SVG as a component, with a plugin of Rollup": {
+    files: { "/index.tsx": `export { default } from "./icon.svg";`, "/icon.svg": `<svg width="1"><path d="M0 0h9v9z" /></svg>` },
+    options: { external: ["react"], jsx: "automatic", compilers: [{ files: "**/*.svg", use: "@svgr/rollup", as: "rollup", loader: "jsx" }] }, js: /path/u,
+  },
   Less: { files: { "/index.tsx": `import "./style.less";`, "/style.less": `@import "colors"; a { b { color: @main; } }`, "/colors.less": "@main: red;" }, css: /a b\{color:red\}/u },
   Tailwind: { files: { "/index.tsx": `import "./style.css"; export const names = "flex p-4 hover:underline";`, "/style.css": `@import "tailwindcss";` }, css: /\.p-4\{/u },
 };
