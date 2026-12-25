@@ -183,7 +183,8 @@ export function createLanguages<T>(StateContext: Context<LocalState<T>>, compile
     const files: Record<string, string> = {};
     const input = await collect(build, place, code, task, files);
     const options = place.path.endsWith(".css") ? { ...task.options, candidates: await listCandidates() } : task.options;
-    return await compilers().compile(task.program, { path: place.path, code: input, options, files });
+    const { compile } = task.project ? await open(task.program) : { compile: (input: CompileInputType) => compilers().compile(task.program, input) };
+    return await compile({ path: place.path, code: input, options, files });
   }
 
   /** Compile the style blocks first, because the compiler of the component only knows CSS. */

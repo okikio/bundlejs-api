@@ -48,6 +48,8 @@ export interface TaskType {
   readonly options: Readonly<Record<string, unknown>>;
   /** How the engine reads the result. */
   readonly loader: ESBUILD.Loader;
+  /** The program has code that the project chose, so it needs the same care as a compiler of the project. */
+  readonly project?: boolean;
   /** The compiler reads other files: how to find them in the code, and which names a file can have. */
   readonly imports?: { readonly pattern: RegExp; candidates(specifier: string): readonly string[] };
 }
